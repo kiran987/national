@@ -21,7 +21,7 @@ Online registration opens **soon**, and strict player caps apply to every divisi
 
 - **Event:** [National Smash Open 2027](/programs/tournaments/badminton/national-smash-open-2027/)
 - **Date:** Saturday, February 27, 2027
-- **Time:** 8:00 AM – 6:00 PM Sharp (Check-in & warm-ups at 7:30 AM)
+- **Time:** 8:00 AM – 6:00 PM (Check-in & warm-ups at 7:30 AM)
 - **Venue:** KHS Gymnasium, University of Regina — 3925 Goldenrod Loop (or 3737 Wascana Pkwy), Regina, SK S4S 0A2
 - **Scale:** 8 Dedicated Indoor Courts · 20 Championship Brackets · Youth & Adult Divisions
 - **Sanction Status:** Independent Open Championship *(No Provincial or National membership required)*
