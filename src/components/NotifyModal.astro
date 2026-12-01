@@ -3,6 +3,11 @@ import RecaptchaNotice from './RecaptchaNotice.astro';
 
 const programsList = [
   {
+    iconSvg: `<svg class="w-5 h-5 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>`,
+    name: 'National Smash Open 2027',
+    sub: 'Badminton Tournament · Feb 27, 2027 · Registration opens Dec 7'
+  },
+  {
     iconSvg: `<svg class="w-5 h-5 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="3"/><path d="M9 21h6M10 21l1-7M14 21l-1-7M8.5 14h7"/></svg>`,
     name: 'National Smart Chess',
     sub: 'Ages 6–16 · Strategy & Focus'
@@ -303,7 +308,7 @@ const ageRanges = [
         target.getAttribute('href') === '#notify-modal' ||
         target.getAttribute('href') === '/notify/' ||
         target.getAttribute('href') === '/notify' ||
-        (target.textContent?.trim().toLowerCase().startsWith('notify me') && !target.closest('#notify-form-el') && !target.closest('#modal-notify-form'));
+        (target.textContent?.trim().toLowerCase().startsWith('notify me') && !target.closest('form'));
 
       if (isNotifyBtn) {
         e.preventDefault();
