@@ -13,7 +13,7 @@ interface Props {
 
 const {
   title,
-  description = "National Athletics Academy Inc. (NAA Canada) — Regina's premier non-profit multi-sport academy. Structured youth training across Basketball, Volleyball, Badminton, Martial Arts, Track & Field, and Little Kids Soccer.",
+  description = "National Athletics Academy Inc. (NAA Canada) — a non-profit multi-sport academy in Regina, Saskatchewan. Structured youth training across Basketball, Volleyball, Badminton, Martial Arts, Track & Field, and Little Kids Soccer.",
   ogImage = '/images/naa-logo.png',
   canonical,
   schemaGraph = [],
@@ -22,16 +22,25 @@ const {
 
 const siteUrl = 'https://naacanada.org';
 const pageUrl = canonical ?? `${siteUrl}${Astro.url.pathname}`;
-const fullTitle = title.includes('National Athletics Academy') ? title : `${title} | National Athletics Academy | NAA Canada`;
+// Keep <title> short enough for search results: strip the long brand suffix and use a short one if it fits.
+const TITLE_MAX = 60;
+const suffixRe = /\s*\|\s*National Athletics Academy(?:\s*\|\s*NAA Canada)?(?:\s+Regina|\s+Inc\.)?\s*$/;
+const stripped = title.replace(suffixRe, '').replace(/\s*\|\s*NAA$/, '').trim();
+const hasBrand = stripped.includes('National Athletics Academy');
+let fullTitle = title;
+if (stripped && stripped !== title) {
+  fullTitle = title.length <= TITLE_MAX ? title : (stripped.length + 6 <= TITLE_MAX ? `${stripped} | NAA` : stripped);
+} else if (!hasBrand) {
+  fullTitle = stripped.length + 6 <= TITLE_MAX ? `${stripped} | NAA` : stripped;
+}
 
 const baseSchemaGraph = [
   {
-    "@type": ["SportsOrganization", "NGO", "SportsClub", "NonprofitOrganization", "SportsActivityLocation"],
+    "@type": ["SportsOrganization", "NonprofitOrganization"],
     "@id": "https://naacanada.org/#organization",
     "name": "National Athletics Academy",
     "legalName": "National Athletics Academy Inc.",
     "alternateName": "NAA Canada",
-    "nonprofitStatus": "https://schema.org/NonprofitType",
     "url": "https://naacanada.org",
     "logo": "https://naacanada.org/images/naa-logo.png",
     "image": "https://naacanada.org/images/naa-logo.png",
@@ -39,7 +48,6 @@ const baseSchemaGraph = [
     "foundingDate": "2026",
     "telephone": "+1-306-330-9559",
     "email": "info@naacanada.org",
-    "priceRange": "$$",
     "sameAs": [
       "https://www.facebook.com/naacanada",
       "https://www.instagram.com/naa.canada"
@@ -52,11 +60,6 @@ const baseSchemaGraph = [
       "addressRegion": "SK",
       "postalCode": "S4R 2X7",
       "addressCountry": "CA"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 50.4674,
-      "longitude": -104.6041
     },
     "areaServed": [
       {

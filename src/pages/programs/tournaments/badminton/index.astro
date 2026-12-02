@@ -18,8 +18,8 @@ const tournaments = [
     statusTone: 'open',
     date: 'Saturday, February 27, 2027',
     scheduleLines: ['Saturday, Feb 27, 2027: 8:00 AM – 6:00 PM'],
-    venue: 'KHS Gymnasium, University of Regina',
-    address: '3925 Goldenrod Loop (or 3737 Wascana Pkwy), Regina, SK S4S 0A2',
+    venue: 'Green and Gold Gym, University of Regina',
+    address: '3737 Wascana Parkway, Regina, SK S4S 0A2',
     image: '/images/programs/badminton-action-1.webp',
     summary:
       'The ultimate one-day showdown on 8 courts. 20 championship brackets across Youth (U11–U19) and Adult Open divisions — fast-paced match flow, custom medals & trophies, and no provincial or national membership required.',
@@ -49,16 +49,16 @@ const tournaments = [
       'Saturday, June 19, 2027: 8:00 AM – 7:30 PM',
       'Sunday, June 20, 2027: 8:00 AM – 6:00 PM',
     ],
-    venue: 'KHS Gymnasium, University of Regina',
-    address: '3925 Goldenrod Loop (or 3737 Wascana Pkwy), Regina, SK S4S 0A2',
+    venue: 'Green and Gold Gym, University of Regina',
+    address: '3737 Wascana Parkway, Regina, SK S4S 0A2',
     image: '/images/programs/badminton-action-2.webp',
     summary:
-      'Our flagship two-day summer championship built as a premier, prestigious tournament destination for youth and adult competitors across the Prairies. Extended two-day championship format on 8 dedicated courts at the University of Regina.',
+      'Our flagship two-day summer championship open to youth and adult competitors. Extended two-day championship format on 8 dedicated courts at the University of Regina.',
     notice:
       'Registration opens March 1, 2027. Full division prospectus, bracket structures & entry package will be published at registration launch.',
     facts: [
       '2-Day Championship',
-      '8 Courts · KHS Gym',
+      '8 Courts · Green and Gold Gym',
       'Youth & Adult Divisions',
       'Prestigious Crown & Trophies',
       'Reg Opens Mar 1, 2027',
@@ -71,10 +71,10 @@ const tournaments = [
 
 const locationSchema = {
   '@type': 'SportsActivityLocation',
-  name: 'KHS Gymnasium, University of Regina',
+  name: 'Green and Gold Gym, University of Regina',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: '3925 Goldenrod Loop (or 3737 Wascana Pkwy)',
+    streetAddress: '3737 Wascana Parkway',
     addressLocality: 'Regina',
     addressRegion: 'SK',
     postalCode: 'S4S 0A2',
@@ -99,7 +99,7 @@ const eventsSchema = tournaments.map((t) => ({
 
 <Layout
   title="Badminton Tournaments | Annual Winter & Summer Championships | National Athletics Academy"
-  description="NAA's continuous annual badminton championship circuit at KHS Gymnasium, University of Regina — Winter Championship (Feb 27, 2027) and 2-Day Summer Grand Championship (June 19–20, 2027)."
+  description="NAA's annual badminton championships at Green and Gold Gym, University of Regina: Winter Championship (Feb 27, 2027) and 2-Day Summer Grand Championship (June 19–20, 2027)."
   schemaGraph={eventsSchema}
 >
   <Header />
@@ -133,7 +133,7 @@ const eventsSchema = tournaments.map((t) => ({
         </h1>
 
         <p class="text-slate-200 text-base sm:text-lg leading-relaxed mb-8">
-          Held continuously every year at the University of Regina's <strong class="text-white">KHS Gymnasium</strong>, NAA's prestigious two-event annual badminton circuit brings together youth prodigies and adult open competitors for a <strong class="text-amber-300">1-Day Winter Showdown</strong> in February and a flagship <strong class="text-amber-300">2-Day Summer Grand Championship</strong> in June.
+          Held continuously every year at the University of Regina's <strong class="text-white">Green and Gold Gym</strong>, NAA's prestigious two-event annual badminton circuit brings together youth prodigies and adult open competitors for a <strong class="text-amber-300">1-Day Winter Showdown</strong> in February and a flagship <strong class="text-amber-300">2-Day Summer Grand Championship</strong> in June.
         </p>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -151,7 +151,7 @@ const eventsSchema = tournaments.map((t) => ({
           </div>
           <div class="rounded-2xl bg-white/8 border border-white/15 p-3.5 sm:p-4">
             <div class="text-xs uppercase tracking-wider text-amber-300 font-bold">Host Arena</div>
-            <div class="text-sm sm:text-base font-extrabold text-white mt-0.5">KHS Gym, U of R</div>
+            <div class="text-sm sm:text-base font-extrabold text-white mt-0.5">Green and Gold Gym, U of R</div>
           </div>
         </div>
       </div>
@@ -167,7 +167,7 @@ const eventsSchema = tournaments.map((t) => ({
           Winter &amp; Summer Championships
         </h2>
         <p class="text-slate-600 text-sm sm:text-base mt-2">
-          Both championships return every year at the University of Regina KHS Gymnasium, building a lasting competitive tradition across Saskatchewan.
+          Both championships return every year at the University of Regina Green and Gold Gym, building a lasting competitive tradition across Saskatchewan.
         </p>
       </div>
 
@@ -288,7 +288,7 @@ const eventsSchema = tournaments.map((t) => ({
               Two Continuous Annual Championships — Built for the Long Term
             </h3>
             <p class="text-sm sm:text-base text-white/85 leading-relaxed">
-              Every Winter and every Summer, NAA brings athletes back to the 8 courts at the University of Regina's KHS Gymnasium. Whether competing in the high-intensity 1-day February showdown or the flagship 2-day June championship weekend, athletes can count on a permanent, prestigious tournament calendar year after year.
+              Every Winter and every Summer, NAA brings athletes back to the 8 courts at the University of Regina's Green and Gold Gym. Whether competing in the high-intensity 1-day February showdown or the flagship 2-day June championship weekend, athletes can count on a permanent, prestigious tournament calendar year after year.
             </p>
           </div>
           <div class="lg:col-span-4 flex flex-col gap-3">

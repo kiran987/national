@@ -14,6 +14,9 @@ export default defineConfig({
         !page.includes('/programs/archive/'),
     }),
   ],
+  redirects: {
+    '/blog/badminton-fastest-growing-youth-sport-regina/': '/blog/why-badminton-works-for-new-young-players-regina/',
+  },
   build: {
     // Inline the (small) stylesheet so it is not a render-blocking request
     inlineStylesheets: 'always',

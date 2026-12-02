@@ -3,7 +3,7 @@ title: "National Spike Winter 2027 Volleyball Registration Is Open: Juniors & El
 slug: "spike-winter-2027-volleyball-registration-open"
 date: "2026-11-02"
 author: "National Athletics Academy"
-excerpt: "Winter 2027 registration for National Spike is open. Spike Juniors (ages 8–12) and Spike Elite (ages 13–16) train Tuesdays and Thursdays at the U of R Green Gym. See times, prices and how to register."
+excerpt: "National Spike Winter 2027 registration is open for ages 8–16. Tuesdays and Thursdays at the U of R Green Gym. See times, prices and how to register."
 category: "Announcements"
 tags: ["registration", "winter 2027", "volleyball", "national spike", "spike juniors", "spike elite"]
 featured: true

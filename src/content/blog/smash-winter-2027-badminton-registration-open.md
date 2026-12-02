@@ -3,7 +3,7 @@ title: "National Smash Winter 2027 Badminton Registration Is Open: Juniors, Elit
 slug: "smash-winter-2027-badminton-registration-open"
 date: "2026-11-02"
 author: "National Athletics Academy"
-excerpt: "Winter 2027 registration for National Smash is open. Three tiers, two evenings a week, ten sessions at the University of Regina Green Gym. Here is how each tier works, what it costs and how to register."
+excerpt: "National Smash Winter 2027 registration is open: three tiers, two evenings a week, ten sessions at the University of Regina Green Gym. See tiers, prices and how to register."
 category: "Announcements"
 tags: ["registration", "winter 2027", "badminton", "national smash", "smash juniors", "smash elite", "smash pro"]
 featured: true

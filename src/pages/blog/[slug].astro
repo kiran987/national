@@ -55,11 +55,43 @@ function getCatStyle(cat: string) {
 const wordCount = post.body ? post.body.split(/\s+/).length : 0;
 const readTime = Math.max(1, Math.ceil(wordCount / 220));
 const cs = getCatStyle(post.data.category);
+
+const postUrl = `https://naacanada.org/blog/${post.data.slug}/`;
+const postIso = `${post.data.date}T12:00:00-06:00`;
+const blogSchema = [
+  {
+    '@type': 'BlogPosting',
+    '@id': `${postUrl}#article`,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
+    url: postUrl,
+    headline: post.data.title.slice(0, 110),
+    description: post.data.excerpt,
+    datePublished: postIso,
+    dateModified: postIso,
+    image: ['https://naacanada.org/images/naa-logo.png'],
+    articleSection: post.data.category,
+    keywords: post.data.tags.join(', '),
+    wordCount,
+    inLanguage: 'en-CA',
+    author: { '@id': 'https://naacanada.org/#organization' },
+    publisher: { '@id': 'https://naacanada.org/#organization' },
+    isPartOf: { '@id': 'https://naacanada.org/#website' },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://naacanada.org/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://naacanada.org/blog/' },
+      { '@type': 'ListItem', position: 3, name: post.data.title, item: postUrl },
+    ],
+  },
+];
 ---
 
 <Layout
   title={post.data.title}
   description={post.data.excerpt}
+  schemaGraph={blogSchema}
 >
   <Header />
 
@@ -78,7 +110,7 @@ const cs = getCatStyle(post.data.category);
           {post.data.category}
         </span>
         <span class="article-hero__divider">·</span>
-        <span class="article-hero__date">{formatDate(post.data.date)}</span>
+        <time class="article-hero__date" datetime={post.data.date}>{formatDate(post.data.date)}</time>
         <span class="article-hero__divider">·</span>
         <span class="article-hero__read">{readTime} min read</span>
       </div>

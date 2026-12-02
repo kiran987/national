@@ -3,7 +3,7 @@ title: "Multi-Sport vs. Single-Sport for Kids Under 12 — The Case for Sampling
 slug: "multi-sport-vs-single-sport-kids-under-12"
 date: "2026-09-20"
 author: "National Athletics Academy"
-excerpt: "Early specialisation in a single sport is a growing problem in Canadian youth athletics. Here is why we built NAA to encourage kids to try multiple programs — and what the research actually says."
+excerpt: "Why we built NAA to encourage kids under 12 to try multiple sports instead of specialising early, and what the research says about sampling."
 category: "Youth Development"
 tags: ["multi-sport", "youth specialisation", "long-term athlete development", "LTAD", "physical literacy"]
 featured: false

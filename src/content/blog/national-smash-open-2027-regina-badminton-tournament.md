@@ -3,13 +3,13 @@ title: "Announcing National Smash Open 2027 — Regina's Ultimate 8-Court Badmin
 slug: "national-smash-open-2027-regina-badminton-tournament"
 date: "2026-10-16"
 author: "National Athletics Academy"
-excerpt: "One venue. Eight courts. Twenty championship brackets across Youth (U11–U19) and Adult Open divisions at the University of Regina KHS Gymnasium on Saturday, February 27, 2027. Registration opens soon."
+excerpt: "Eight courts, twenty brackets across Youth (U11–U19) and Adult Open divisions, at the University of Regina Green and Gold Gym on Saturday, February 27, 2027."
 category: "Announcements"
 tags: ["badminton", "tournament", "national smash open 2027", "regina", "university of regina", "youth sports"]
 featured: true
 ---
 
-**Bring your smash. Claim your glory.** On **Saturday, February 27, 2027**, National Athletics Academy is bringing the most electric single-day badminton championship of the year to the **KHS Gymnasium at the University of Regina**.
+**Bring your smash. Claim your glory.** On **Saturday, February 27, 2027**, National Athletics Academy is bringing the most electric single-day badminton championship of the year to the **Green and Gold Gym at the University of Regina**.
 
 Built for both rising junior prodigies (`U11` through `U19`) and competitive adult players (`MS`, `WS`, `MD`, `WD`, `XD`), **[National Smash Open 2027](/programs/tournaments/badminton/national-smash-open-2027/)** is a streamlined, high-energy one-day showdown across **8 dedicated indoor courts** and **20 championship brackets**.
 
@@ -22,7 +22,7 @@ Online registration opens **soon**, and strict player caps apply to every divisi
 - **Event:** [National Smash Open 2027](/programs/tournaments/badminton/national-smash-open-2027/)
 - **Date:** Saturday, February 27, 2027
 - **Time:** 8:00 AM – 6:00 PM (Check-in & warm-ups at 7:30 AM)
-- **Venue:** KHS Gymnasium, University of Regina — 3925 Goldenrod Loop (or 3737 Wascana Pkwy), Regina, SK S4S 0A2
+- **Venue:** Green and Gold Gym, University of Regina — 3737 Wascana Parkway, Regina, SK S4S 0A2
 - **Scale:** 8 Dedicated Indoor Courts · 20 Championship Brackets · Youth & Adult Divisions
 - **Sanction Status:** Independent Open Championship *(No Provincial or National membership required)*
 - **Registration Opens:** **Soon**
@@ -33,7 +33,7 @@ Online registration opens **soon**, and strict player caps apply to every divisi
 
 Anyone who has spent a weekend at a traditional badminton tournament knows the biggest frustration for athletes and parents alike: playing a 20-minute match, then sitting in the bleachers for four hours waiting for your next court call.
 
-We designed **National Smash Open 2027** from the ground up to fix that. By enforcing strict entry caps per bracket and running **8 indoor courts simultaneously** inside the University of Regina's KHS Gymnasium, every competitor gets intense, well-timed court action without hours of wasted downtime.
+We designed **National Smash Open 2027** from the ground up to fix that. By enforcing strict entry caps per bracket and running **8 indoor courts simultaneously** inside the University of Regina's Green and Gold Gym, every competitor gets intense, well-timed court action without hours of wasted downtime.
 
 Every registered athlete receives:
 
@@ -93,7 +93,7 @@ We keep entry fees accessible for families and adult players while delivering a 
 - **Registration opening soon:** Official Online Registration & Tournament Prospectus (PDF) Go Live
 - **February 15, 2027:** Registration Closes *(or earlier as individual bracket caps fill)*
 - **February 20, 2027:** Official Draws & Match Timetable Published Online
-- **February 27, 2027 — GAME DAY at KHS Gymnasium (U of R):**
+- **February 27, 2027 — GAME DAY at Green and Gold Gym (U of R):**
   - **07:30 AM:** Athlete Check-in & Court Warm-ups
   - **08:00 AM:** Tournament Play Commences (All 8 Courts)
   - **03:45 PM:** Championship Finals (Courts 1–4)
@@ -103,7 +103,7 @@ We keep entry fees accessible for families and adult players while delivering a 
 
 ## Part of NAA's Continuous Annual Badminton Circuit (Winter & Summer)
 
-National Smash Open 2027 kicks off a permanent, yearly tradition in Regina. Each year, National Athletics Academy hosts **two flagship open badminton tournaments** at the University of Regina's KHS Gymnasium:
+National Smash Open 2027 kicks off a permanent, yearly tradition in Regina. Each year, National Athletics Academy hosts **two flagship open badminton tournaments** at the University of Regina's Green and Gold Gym:
 
 1. **Winter Championship (1-Day Showdown):** **Saturday, February 27, 2027** (`8:00 AM – 6:00 PM`) — Registration opens **soon**.
 2. **Summer Grand Championship (2-Day Prestigious Open):** **Saturday, June 19, 2027** (`8:00 AM – 7:30 PM`) & **Sunday, June 20, 2027** (`8:00 AM – 6:00 PM`) — Registration opens **March 1, 2027**.

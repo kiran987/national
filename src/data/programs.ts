@@ -802,7 +802,7 @@ export const comingSoonPrograms: DetailedProgram[] = [
       'Competition is where training meets character. National Athletics Academy organizes premium, family-friendly tournament series across Regina sporting venues. With certified officials, transparent division seeding, real-time live digital brackets on TeamLinkt, and an uncompromising commitment to Respect in Sport, NAA tournaments set a new standard for youth athletics events in Saskatchewan.',
     ages: 'All Ages (Youth, Juniors & Community Divisions)',
     ratio: 'Official Staffing & Certified Referees',
-    venue: 'KHS Gymnasium, University of Regina (3925 Goldenrod Loop / 3737 Wascana Pkwy, Regina, SK S4S 0A2) & Partner Fieldhouses',
+    venue: 'Green and Gold Gym, University of Regina (3737 Wascana Parkway, Regina, SK S4S 0A2) & Partner Fieldhouses',
     seasonDuration: 'Year-Round Weekend Tournament Series',
     sessionsPerWeek: 'Weekend Events (Single-Day & Two-Day Showcases)',
     blockWeeks: 1,
