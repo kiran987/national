@@ -57,38 +57,41 @@ const readTime = Math.max(1, Math.ceil(wordCount / 220));
 const cs = getCatStyle(post.data.category);
 
 const postUrl = `https://naacanada.org/blog/${post.data.slug}/`;
-const postSchema = [
+const postIso = `${post.data.date}T12:00:00-06:00`;
+const blogSchema = [
   {
-    "@type": "BlogPosting",
-    "@id": `${postUrl}#article`,
-    "headline": post.data.title,
-    "description": post.data.excerpt,
-    "datePublished": post.data.date,
-    "dateModified": post.data.date,
-    "inLanguage": "en-CA",
-    "articleSection": post.data.category,
-    "keywords": post.data.tags.join(', '),
-    "wordCount": wordCount,
-    "image": "https://naacanada.org/images/naa-logo.png",
-    "mainEntityOfPage": { "@type": "WebPage", "@id": postUrl },
-    "author": { "@id": "https://naacanada.org/#organization" },
-    "publisher": { "@id": "https://naacanada.org/#organization" }
+    '@type': 'BlogPosting',
+    '@id': `${postUrl}#article`,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
+    url: postUrl,
+    headline: post.data.title.slice(0, 110),
+    description: post.data.excerpt,
+    datePublished: postIso,
+    dateModified: postIso,
+    image: ['https://naacanada.org/images/naa-logo.png'],
+    articleSection: post.data.category,
+    keywords: post.data.tags.join(', '),
+    wordCount,
+    inLanguage: 'en-CA',
+    author: { '@id': 'https://naacanada.org/#organization' },
+    publisher: { '@id': 'https://naacanada.org/#organization' },
+    isPartOf: { '@id': 'https://naacanada.org/#website' },
   },
   {
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://naacanada.org/" },
-      { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://naacanada.org/blog/" },
-      { "@type": "ListItem", "position": 3, "name": post.data.title, "item": postUrl }
-    ]
-  }
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://naacanada.org/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://naacanada.org/blog/' },
+      { '@type': 'ListItem', position: 3, name: post.data.title, item: postUrl },
+    ],
+  },
 ];
 ---
 
 <Layout
   title={post.data.title}
   description={post.data.excerpt}
-  schemaGraph={postSchema}
+  schemaGraph={blogSchema}
 >
   <Header />
 

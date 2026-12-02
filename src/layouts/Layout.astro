@@ -36,12 +36,11 @@ if (stripped && stripped !== title) {
 
 const baseSchemaGraph = [
   {
-    "@type": ["SportsOrganization", "NGO", "SportsClub", "NonprofitOrganization", "SportsActivityLocation"],
+    "@type": ["SportsOrganization", "NonprofitOrganization"],
     "@id": "https://naacanada.org/#organization",
     "name": "National Athletics Academy",
     "legalName": "National Athletics Academy Inc.",
     "alternateName": "NAA Canada",
-    "nonprofitStatus": "https://schema.org/NonprofitType",
     "url": "https://naacanada.org",
     "logo": "https://naacanada.org/images/naa-logo.png",
     "image": "https://naacanada.org/images/naa-logo.png",
@@ -49,7 +48,6 @@ const baseSchemaGraph = [
     "foundingDate": "2026",
     "telephone": "+1-306-330-9559",
     "email": "info@naacanada.org",
-    "priceRange": "$$",
     "sameAs": [
       "https://www.facebook.com/naacanada",
       "https://www.instagram.com/naa.canada"
@@ -62,11 +60,6 @@ const baseSchemaGraph = [
       "addressRegion": "SK",
       "postalCode": "S4R 2X7",
       "addressCountry": "CA"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 50.4674,
-      "longitude": -104.6041
     },
     "areaServed": [
       {
