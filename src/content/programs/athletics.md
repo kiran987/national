@@ -12,7 +12,7 @@ icon: 🏃
 color: '#021F47'
 accentColor: '#DDAA40'
 bgColor: 'rgba(2,31,71,0.08)'
-description: Scientifically sequenced Track & Field foundations covering sprint posture, knee drive, acceleration biomechanics, hurdle rhythm, long jump/high jump takeoff mechanics, soft-javelin throwing form, and relay handoffs for ages 6 to 16.
+description: "Youth Track & Field foundations for ages 6 to 16: sprint posture, acceleration, hurdle rhythm, jumps, throwing form and relay handoffs."
 ages: Ages 6–16 (Junior, Intermediate, Senior)
 ratio: 1:8 to 1:10 Coach-to-Athlete Ratio
 venue: Regina Community Fieldhouses & Indoor Track Facilities

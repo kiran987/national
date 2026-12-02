@@ -1,9 +1,9 @@
 ---
-title: "Why Badminton Has Become the Fastest-Growing Youth Sport in Regina"
-slug: "badminton-fastest-growing-youth-sport-regina"
+title: "Why Badminton Works So Well for New Young Players"
+slug: "why-badminton-works-for-new-young-players-regina"
 date: "2026-09-10"
 author: "National Athletics Academy"
-excerpt: "We used to get blank stares when we mentioned a badminton academy. Not anymore. Here is what changed in Saskatchewan and why our Smash program filled up in record time."
+excerpt: "Why badminton is an easy first racket sport for kids in Regina, and how our National Smash program is structured to get every child hitting from the first session."
 category: "Community"
 tags: ["badminton", "regina youth sports", "national smash", "racket sports"]
 featured: true

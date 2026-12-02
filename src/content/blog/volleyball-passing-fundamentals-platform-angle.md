@@ -3,7 +3,7 @@ title: "Volleyball Passing Fundamentals — Why Platform Angle Is Everything"
 slug: "volleyball-passing-fundamentals-platform-angle"
 date: "2026-09-22"
 author: "National Athletics Academy"
-excerpt: "If your child is swinging their arms at the ball, they are not passing — they are punching. Here is how we teach forearm platform control in our National Spike program and why it changes everything."
+excerpt: "If your child swings their arms at the ball, they are punching, not passing. How we teach forearm platform control in National Spike."
 category: "Training Tips"
 tags: ["volleyball", "passing technique", "national spike", "coaching tips"]
 featured: false

@@ -3,7 +3,7 @@ title: "Announcing National Smash Open 2027 — Regina's Ultimate 8-Court Badmin
 slug: "national-smash-open-2027-regina-badminton-tournament"
 date: "2026-10-16"
 author: "National Athletics Academy"
-excerpt: "One venue. Eight courts. Twenty championship brackets across Youth (U11–U19) and Adult Open divisions at the University of Regina KHS Gymnasium on Saturday, February 27, 2027. Registration opens soon."
+excerpt: "Eight courts, twenty brackets across Youth (U11–U19) and Adult Open divisions, at the University of Regina KHS Gymnasium on Saturday, February 27, 2027."
 category: "Announcements"
 tags: ["badminton", "tournament", "national smash open 2027", "regina", "university of regina", "youth sports"]
 featured: true
