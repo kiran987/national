@@ -3,3 +3,4 @@ Allow: /
 
 # Sitemap Location
 Sitemap: https://naacanada.org/sitemap-index.xml
+Sitemap: https://naacanada.org/sitemap_index.xml
