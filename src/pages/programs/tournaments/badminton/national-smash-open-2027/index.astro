@@ -3,6 +3,11 @@ import Layout from '../../../../../layouts/Layout.astro';
 import Header from '../../../../../components/Header.astro';
 import Footer from '../../../../../components/Footer.astro';
 
+// Flip to true on Monday, Dec 7, 2026 once registration is actually open.
+// While false, the PlayingA widget section is not rendered at all, so no third-party content loads.
+const REGISTRATION_WIDGET_LIVE = false;
+const REGISTRATION_WIDGET_SRCDOC = `<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://embed.skybis.com/embed/en/styles.css?1796358476191"><script defer src="https://embed.skybis.com/embed/en/script.js?1796358476191"><\/script></head><body><registration-widget elemmodid="T92VMYLgfvc9OgoCnYlK" domtype="1"></registration-widget></body></html>`;
+
 const highlights = [
   {
     title: '8 Dedicated Indoor Courts',
@@ -439,6 +444,40 @@ const eventSchema = {
       </div>
     </div>
   </section>
+
+  {REGISTRATION_WIDGET_LIVE && (
+    <section id="register" class="scroll-mt-24 bg-white py-12 sm:py-16 border-b border-slate-200" aria-labelledby="register-heading">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 id="register-heading" class="font-display font-black text-3xl sm:text-4xl text-slate-900 mb-6 text-center">Register for National Smash Open 2027</h2>
+        <iframe
+          id="t92vmylgfvc9ogocnylk-registration-widget-iframe"
+          title="National Smash Open 2027 registration"
+          loading="lazy"
+          scrolling="no"
+          width="100%"
+          height="600"
+          style="display:block;width:100%;border:0;"
+          srcdoc={REGISTRATION_WIDGET_SRCDOC}
+        ></iframe>
+        <script is:inline>
+          (function () {
+            if (window.__EMBEDDED_IFRAME_RESIZE__) return;
+            window.__EMBEDDED_IFRAME_RESIZE__ = true;
+            window.addEventListener('message', function (event) {
+              if (!event.data || event.data.type !== 'EMBEDDED_IFRAME_WIDGET_RESIZE') return;
+              var iframes = document.getElementsByTagName('iframe');
+              for (var i = 0; i < iframes.length; i++) {
+                if (iframes[i].contentWindow === event.source) {
+                  iframes[i].style.height = event.data.height + 'px';
+                  break;
+                }
+              }
+            });
+          })();
+        </script>
+      </div>
+    </section>
+  )}
 
   <!-- 2. WHY NATIONAL SMASH OPEN 2027? -->
   <section class="py-14 sm:py-20 bg-white" aria-labelledby="why-heading">
