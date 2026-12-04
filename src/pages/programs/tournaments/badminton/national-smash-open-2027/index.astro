@@ -6,6 +6,8 @@ import Footer from '../../../../../components/Footer.astro';
 // Flip to true on Monday, Dec 7, 2026 once registration is actually open.
 // While false, the PlayingA widget section is not rendered at all, so no third-party content loads.
 const REGISTRATION_WIDGET_LIVE = false;
+// Flip to true when the draws and match schedule are published (about 7 days before the event).
+const SCHEDULE_WIDGET_LIVE = false;
 
 const highlights = [
   {
@@ -466,6 +468,35 @@ const eventSchema = {
       f.loading = 'lazy';
       f.scrolling = 'no';
       f.style.cssText = 'display:block;width:100%;border:0;min-height:480px;';
+      box.appendChild(f);
+      window.addEventListener('message', function (e) {
+        if (e.origin !== location.origin || !e.data || e.data.type !== 'NAA_SMASH_REG_HEIGHT') return;
+        if (e.source === f.contentWindow) f.style.height = e.data.height + 'px';
+      });
+    })();
+  </script>
+
+  <section id="schedule" hidden={!SCHEDULE_WIDGET_LIVE} class="scroll-mt-24 bg-slate-50 py-12 sm:py-16 border-b border-slate-200" aria-labelledby="schedule-heading" data-widget-live={SCHEDULE_WIDGET_LIVE ? '1' : '0'}>
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 id="schedule-heading" class="font-display font-black text-3xl sm:text-4xl text-slate-900 mb-6 text-center">Draws &amp; Match Schedule</h2>
+      <div id="naa-schedule-embed"></div>
+    </div>
+  </section>
+  <script is:inline>
+    // Shows the PlayingA schedule widget (same-origin frame) only when the flag is on, or privately with ?widgetpreview=1.
+    (function () {
+      var sec = document.getElementById('schedule');
+      var box = document.getElementById('naa-schedule-embed');
+      if (!sec || !box) return;
+      var live = sec.getAttribute('data-widget-live') === '1';
+      if (!live && location.search.indexOf('widgetpreview=1') === -1) return;
+      sec.hidden = false;
+      var f = document.createElement('iframe');
+      f.src = '/embed/smash-schedule.html';
+      f.title = 'National Smash Open 2027 draws and match schedule';
+      f.loading = 'lazy';
+      f.scrolling = 'no';
+      f.style.cssText = 'display:block;width:100%;border:0;min-height:300px;';
       box.appendChild(f);
       window.addEventListener('message', function (e) {
         if (e.origin !== location.origin || !e.data || e.data.type !== 'NAA_SMASH_REG_HEIGHT') return;
