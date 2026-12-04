@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>National Smash Open 2027 registration</title>
+<link rel="stylesheet" href="https://embed.skybis.com/embed/en/styles.css?1796358476191">
+<style>html,body{margin:0;background:transparent}</style>
+</head>
+<body>
+<registration-widget elemmodid="T92VMYLgfvc9OgoCnYlK" domtype="1"></registration-widget>
+<script defer src="https://embed.skybis.com/embed/en/script.js?1796358476191"></script>
+<script>
+// Tell the parent page how tall the widget is so the frame can grow with it.
+(function () {
+  function send() {
+    var h = Math.ceil(document.documentElement.getBoundingClientRect().height);
+    parent.postMessage({ type: 'NAA_SMASH_REG_HEIGHT', height: h }, location.origin);
+  }
+  if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);
+  window.addEventListener('load', send);
+  setInterval(send, 1000);
+})();
+</script>
+</body>
+</html>

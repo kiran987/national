@@ -447,11 +447,12 @@ const eventSchema = {
   <section id="register" hidden={!REGISTRATION_WIDGET_LIVE} class="scroll-mt-24 bg-white py-12 sm:py-16 border-b border-slate-200" aria-labelledby="register-heading" data-widget-live={REGISTRATION_WIDGET_LIVE ? '1' : '0'}>
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
       <h2 id="register-heading" class="font-display font-black text-3xl sm:text-4xl text-slate-900 mb-6 text-center">Register for National Smash Open 2027</h2>
-      <div class="embed-section" id="naa-register-embed"></div>
+      <div id="naa-register-embed"></div>
     </div>
   </section>
   <script is:inline>
-    // Loads the PlayingA registration widget only when the flag is on, or privately with ?widgetpreview=1.
+    // Shows the PlayingA registration form (isolated in a same-origin frame) only when the flag is on,
+    // or privately with ?widgetpreview=1.
     (function () {
       var sec = document.getElementById('register');
       var box = document.getElementById('naa-register-embed');
@@ -459,18 +460,17 @@ const eventSchema = {
       var live = sec.getAttribute('data-widget-live') === '1';
       if (!live && location.search.indexOf('widgetpreview=1') === -1) return;
       sec.hidden = false;
-      var tag = document.createElement('registration-widget');
-      tag.setAttribute('elemmodid', 'T92VMYLgfvc9OgoCnYlK');
-      tag.setAttribute('domtype', '1');
-      box.appendChild(tag);
-      var css = document.createElement('link');
-      css.rel = 'stylesheet';
-      css.href = 'https://embed.skybis.com/embed/en/styles.css?1796358476191';
-      box.appendChild(css);
-      var js = document.createElement('script');
-      js.defer = true;
-      js.src = 'https://embed.skybis.com/embed/en/script.js?1796358476191';
-      box.appendChild(js);
+      var f = document.createElement('iframe');
+      f.src = '/embed/smash-registration.html';
+      f.title = 'National Smash Open 2027 registration';
+      f.loading = 'lazy';
+      f.scrolling = 'no';
+      f.style.cssText = 'display:block;width:100%;border:0;min-height:480px;';
+      box.appendChild(f);
+      window.addEventListener('message', function (e) {
+        if (e.origin !== location.origin || !e.data || e.data.type !== 'NAA_SMASH_REG_HEIGHT') return;
+        if (e.source === f.contentWindow) f.style.height = e.data.height + 'px';
+      });
     })();
   </script>
 
