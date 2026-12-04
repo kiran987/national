@@ -9,6 +9,10 @@ const REGISTRATION_WIDGET_LIVE = false;
 // Flip to true when the draws and match schedule are published (about 7 days before the event).
 const SCHEDULE_WIDGET_LIVE = false;
 
+const metaDescription = REGISTRATION_WIDGET_LIVE
+  ? 'National Smash Open 2027: one-day badminton tournament on 8 courts at Green and Gold Gym, University of Regina, Feb 27, 2027. Registration is open until Feb 15, 2027.'
+  : 'National Smash Open 2027: one-day badminton tournament on 8 courts at Green and Gold Gym, University of Regina, Feb 27, 2027. Registration opens Dec 7, 2026.';
+
 const highlights = [
   {
     title: '8 Dedicated Indoor Courts',
@@ -155,7 +159,7 @@ const eventSchema = {
 
 <Layout
   title="National Smash Open 2027 | Badminton Tournament | National Athletics Academy"
-  description="National Smash Open 2027: one-day badminton tournament on 8 courts at Green and Gold Gym, University of Regina, Feb 27, 2027. Registration opens Dec 7, 2026."
+  description={metaDescription}
   schemaGraph={[eventSchema]}
 >
   <Header />
@@ -217,14 +221,14 @@ const eventSchema = {
                   <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <span>Registration Opens Monday, Dec 7</span>
+                  <span>{REGISTRATION_WIDGET_LIVE ? 'Registration Is Open' : 'Registration Opens Monday, Dec 7'}</span>
                 </div>
                 <p class="text-xs sm:text-sm text-white/85 mt-1">
                   Strict entry caps apply to all categories. First-come, first-served.
                 </p>
               </div>
               <span class="self-start sm:self-center shrink-0 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400 text-slate-950">
-                Dec 7
+                {REGISTRATION_WIDGET_LIVE ? 'Closes Feb 15' : 'Dec 7'}
               </span>
             </div>
           </div>
@@ -232,10 +236,10 @@ const eventSchema = {
           <!-- Primary CTA Buttons -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
             <a
-              href="#notify-open"
+              href={REGISTRATION_WIDGET_LIVE ? '#register' : '#notify-open'}
               class="btn btn-gold btn-lg w-full sm:w-auto justify-center text-center cursor-pointer shadow-lg shadow-amber-500/20"
             >
-              <span>Secure Your Spot — Notify Me</span>
+              <span>{REGISTRATION_WIDGET_LIVE ? 'Register Now' : 'Secure Your Spot — Notify Me'}</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
             <a
@@ -358,6 +362,7 @@ const eventSchema = {
        2. WHY NATIONAL SMASH OPEN 2027?
   ════════════════════════════════════════════════════════════ -->
   <!-- Inline "Notify me" sign-up, directly under the hero so it is the first thing after the fold -->
+  {!REGISTRATION_WIDGET_LIVE && (
   <section id="notify-open" class="scroll-mt-24 bg-gradient-to-b from-[#0B192C] to-[#10243f] py-12 sm:py-16 border-b border-white/10" aria-labelledby="notify-open-heading">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="rounded-3xl bg-white shadow-2xl shadow-black/30 overflow-hidden grid grid-cols-1 lg:grid-cols-5">
@@ -445,6 +450,7 @@ const eventSchema = {
       </div>
     </div>
   </section>
+  )}
 
   <section id="register" hidden={!REGISTRATION_WIDGET_LIVE} class="scroll-mt-24 bg-white py-12 sm:py-16 border-b border-slate-200" aria-labelledby="register-heading" data-widget-live={REGISTRATION_WIDGET_LIVE ? '1' : '0'}>
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1021,17 +1027,27 @@ const eventSchema = {
         Ready to Step Onto the Championship Court?
       </h2>
       <p class="text-white/85 text-sm sm:text-base max-w-xl mx-auto mb-7 leading-relaxed">
-        Registration opens <strong class="text-amber-300">Monday, December 7</strong>. Join the priority notification list now so you don't miss your bracket cap.
+        {REGISTRATION_WIDGET_LIVE ? (
+          <Fragment>Registration is open until <strong class="text-amber-300">Monday, February 15</strong>. Brackets have strict player caps and fill first-come, first-served.</Fragment>
+        ) : (
+          <Fragment>Registration opens <strong class="text-amber-300">Monday, December 7</strong>. Join the priority notification list now so you don't miss your bracket cap.</Fragment>
+        )}
       </p>
       <div class="flex flex-col sm:flex-row gap-3.5 justify-center">
-        <button
-          type="button"
-          class="btn btn-gold btn-lg w-full sm:w-auto justify-center cursor-pointer"
-          data-notify-btn
-          data-program="National Smash Open 2027"
-        >
-          Notify Me When Registration Opens &rarr;
-        </button>
+        {REGISTRATION_WIDGET_LIVE ? (
+          <a href="#register" class="btn btn-gold btn-lg w-full sm:w-auto justify-center cursor-pointer">
+            Register Now &rarr;
+          </a>
+        ) : (
+          <button
+            type="button"
+            class="btn btn-gold btn-lg w-full sm:w-auto justify-center cursor-pointer"
+            data-notify-btn
+            data-program="National Smash Open 2027"
+          >
+            Notify Me When Registration Opens &rarr;
+          </button>
+        )}
         <a href="/programs/tournaments/badminton/" class="btn btn-outline btn-lg w-full sm:w-auto justify-center">
           All Badminton Tournaments
         </a>
