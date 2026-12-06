@@ -54,4 +54,15 @@ export const coaches: Coach[] = [
     photo: '/images/team/kyran-zimmerman.webp',
     portrait: '/images/team/kyran-zimmerman-portrait.webp',
   },
+  {
+    id: 'pruthviraj-desai',
+    name: 'Pruthviraj Desai',
+    role: 'Badminton Coach',
+    sports: ['Badminton'],
+    certifications: ['NCCP Making Head Way in Sport'],
+    bio: 'Pruthviraj Desai is a national-level badminton player from India who has moved from top-level competition into coaching. He represented The Maharaja Sayajirao University of Baroda at the All India Inter-University Badminton Championships for three consecutive years and earned top provincial seeding during his playing career.\n\nHe trained and received personal coaching from international-level coaches, which gave him a deep understanding of technical fundamentals, footwork, match strategy, tactical awareness and competitive performance.\n\nPruthviraj has coached players of every level and age, from children aged 6 to under-17 through to adult and veteran players aged 40 and over. His approach combines technical development, physical conditioning, discipline, confidence and sportsmanship, built on a strong foundation in the game.\n\nHe is committed to an inclusive, well-structured learning environment where every player can build their skills, grow in confidence and work towards their own badminton goals.',
+    emoji: '🏸',
+    photo: '/images/team/pruthviraj-desai.webp',
+    portrait: '/images/team/pruthviraj-desai-portrait.webp',
+  },
 ];
