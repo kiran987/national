@@ -134,11 +134,11 @@ import { coaches, directors, leadership } from '../../data/coaches';
         </p>
       </div>
 
-      <div style="max-width:760px;margin:0 auto 3rem;display:flex;flex-direction:column;gap:1.5rem;">
+      <div style="max-width:1040px;margin:0 auto 3rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1.5rem;align-items:stretch;">
         {coaches.map((coach) => (
-          <article class="card reveal" id={coach.id}>
+          <article class="card reveal" id={coach.id} style="display:flex;flex-direction:column;">
             {coach.portrait && (
-              <img src={coach.portrait} alt={`${coach.name}, ${coach.role}`} width="900" height="1200" loading="lazy" style="display:block;width:100%;aspect-ratio:4/5;max-height:600px;object-fit:cover;object-position:center 10%;" />
+              <img src={coach.portrait} alt={`${coach.name}, ${coach.role}`} width="900" height="1125" loading="lazy" style="display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 10%;" />
             )}
             <div style="background:linear-gradient(135deg,var(--color-naa-navy) 0%,#0a3a7a 100%);padding:2.5rem 2rem;text-align:center;">
               {coach.portrait ? null : coach.photo ? (

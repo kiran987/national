@@ -3,6 +3,9 @@ import Layout from '../../../layouts/Layout.astro';
 import Header from '../../../components/Header.astro';
 import Footer from '../../../components/Footer.astro';
 import { activePrograms } from '../../../data/programs';
+import { coaches } from '../../../data/coaches';
+
+const badmintonCoaches = coaches.filter((c) => c.sports.includes('Badminton') && c.portrait);
 
 const program = activePrograms.find((p) => p.slug === 'badminton')!;
 const otherPrograms = activePrograms.filter((p) => p.slug !== 'badminton');
@@ -622,6 +625,29 @@ const sportsEventSchema = {
       </div>
     </div>
   </section>
+
+  <!-- Badminton coaches -->
+  {badmintonCoaches.length > 0 && (
+    <section class="section-padding" style="background:#f8fafc;" aria-labelledby="badminton-coach-heading">
+      <div class="container-naa">
+        <div class="reveal" style="text-align:center;margin-bottom:2.5rem;">
+          <span class="badge" style="background:rgba(2,31,71,0.08);color:var(--color-naa-navy);margin-bottom:0.75rem;">Your Coach</span>
+          <h2 id="badminton-coach-heading" class="gold-accent-center" style="font-size:clamp(1.8rem,3.5vw,2.6rem);margin-bottom:0.75rem;">Meet Your Badminton Coach</h2>
+        </div>
+        {badmintonCoaches.map((c) => (
+          <article class="reveal" style="max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));background:#fff;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(2,31,71,0.08);">
+            <img src={c.portrait} alt={`${c.name}, ${c.role}`} width="900" height="1125" loading="lazy" style="display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 10%;" />
+            <div style="padding:2rem;display:flex;flex-direction:column;justify-content:center;">
+              <h3 style="font-family:var(--font-outfit);font-weight:800;color:var(--color-naa-navy);font-size:1.5rem;margin-bottom:0.2rem;">{c.name}</h3>
+              <p style="color:var(--color-naa-maroon);font-weight:700;font-size:0.9rem;margin-bottom:1rem;">{c.role}</p>
+              <p style="font-size:0.92rem;color:#374151;line-height:1.7;margin-bottom:1.25rem;">{c.bio.split('\n\n')[0]}</p>
+              <a href={`/team/#${c.id}`} class="btn btn-primary btn-sm" style="align-self:flex-start;">Full profile &amp; certifications &rarr;</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
 
   <!-- 10-Session Progressive Curriculum Matrix: Kids vs. Teens -->
   <section class="section-padding" style="background:#ffffff;" aria-labelledby="curriculum-matrix-heading">
