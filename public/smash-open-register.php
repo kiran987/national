@@ -1,0 +1,87 @@
+<?php
+// National Smash Open 2027 registration handler. GET: is it open? POST: save an entry.
+require_once __DIR__ . '/mail-common.php'; // also loads private/naa_config.php
+require_once __DIR__ . '/smash-open-lib.php';
+
+header('Cache-Control: no-store');
+
+$open = smash_is_open(defined('SMASH_REGISTRATION_OPEN') && SMASH_REGISTRATION_OPEN === true);
+$cardKey = defined('SMASH_STRIPE_SECRET_KEY') ? SMASH_STRIPE_SECRET_KEY : '';
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    naa_json(200, ['open' => $open, 'card' => $cardKey !== '']);
+}
+naa_require_post();
+naa_rate_limit('smash', 15);
+if (!$open) {
+    naa_json(403, ['success' => false, 'error' => 'Registration is not open.']);
+}
+
+$result = smash_validate($_POST);
+if (($result['clean']['payment'] ?? '') === 'card' && $cardKey === '') {
+    $result['errors'][] = 'Card payment is not available yet. Choose e-transfer.';
+}
+naa_fail_on_errors($result['errors']);
+$score = naa_require_captcha('smash_register');
+$entry = $result['clean'];
+
+try {
+    $path = defined('SMASH_DB_PATH') ? SMASH_DB_PATH : dirname(__DIR__) . '/private/smash-open.sqlite';
+    $saved = smash_register(smash_db('sqlite:' . $path), $entry);
+} catch (SmashDuplicate $e) {
+    naa_json(409, ['success' => false, 'error' => $e->getMessage()]);
+} catch (Throwable $e) {
+    error_log('Smash Open registration failed: ' . $e->getMessage());
+    naa_json(500, ['success' => false, 'error' => 'We could not save your entry. Please email info@naacanada.org.']);
+}
+
+// Full registration details to the admin mailbox; replying goes to the person who pays.
+$payer = $entry['minor'] ? $entry['guardian_email'] : $entry['email'];
+$sent = naa_send_mail(
+    "[Smash Open entry] {$saved['reference']}",
+    smash_notice_body($entry, $saved),
+    $payer,
+    $score,
+    'admin@naacanada.org'
+);
+if (!$sent) {
+    error_log("Smash Open: admin email failed for {$saved['reference']} (entry is saved)");
+}
+
+$response = ['success' => true] + $saved + ['payment' => $entry['payment']];
+
+if ($entry['payment'] === 'card' && $saved['amount'] > 0) {
+    $page = 'https://naacanada.org/programs/tournaments/badminton/national-smash-open-2027/register/';
+    $fields = [
+        'mode' => 'payment',
+        'client_reference_id' => $saved['reference'],
+        'success_url' => $page . '?paid=' . $saved['reference'],
+        'cancel_url' => $page . '?unpaid=' . $saved['reference'],
+        'line_items' => [[
+            'quantity' => 1,
+            'price_data' => [
+                'currency' => 'cad',
+                'unit_amount' => $saved['amount'] * 100,
+                'product_data' => ['name' => "National Smash Open 2027 entry {$saved['reference']}"],
+            ],
+        ]],
+    ];
+    $fields['customer_email'] = $payer;
+
+    $ch = curl_init('https://api.stripe.com/v1/checkout/sessions');
+    curl_setopt_array($ch, [
+        CURLOPT_POSTFIELDS => http_build_query($fields),
+        CURLOPT_USERPWD => $cardKey . ':',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 15,
+    ]);
+    $session = json_decode((string)curl_exec($ch), true);
+    curl_close($ch);
+    if (!empty($session['url'])) {
+        $response['checkoutUrl'] = $session['url'];
+    } else {
+        error_log("Smash Open: Stripe checkout failed for {$saved['reference']}");
+    }
+}
+
+naa_json(200, $response);

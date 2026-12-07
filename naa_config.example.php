@@ -14,3 +14,9 @@ define('DB_USER', 'naacanada_user');
 define('DB_PASS', 'your-strong-db-password');
 define('DB_CHARSET', 'utf8mb4');
 
+
+// National Smash Open 2027 registration. Leave closed until you are ready to take entries.
+define('SMASH_REGISTRATION_OPEN', false);
+// Card payments (leave empty to offer e-transfer only). Never commit real keys.
+define('SMASH_STRIPE_SECRET_KEY', '');
+define('SMASH_STRIPE_WEBHOOK_SECRET', '');

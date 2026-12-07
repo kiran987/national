@@ -245,10 +245,10 @@ function naa_html_email(string $subject, string $body, array $meta, string $repl
 }
 
 /**
- * Send a notification to info@naacanada.org as multipart (HTML + plain text).
+ * Send a notification (to info@naacanada.org unless $to is given) as multipart (HTML + plain text).
  * Appends score/IP/timestamp footer. Returns true if mail() accepted it.
  */
-function naa_send_mail(string $subject, string $body, string $replyTo, float $score = 0.0): bool
+function naa_send_mail(string $subject, string $body, string $replyTo, float $score = 0.0, string $to = NAA_MAIL_TO): bool
 {
     $meta = [
         'reCAPTCHA score' => (string)$score,
@@ -286,7 +286,7 @@ function naa_send_mail(string $subject, string $body, string $replyTo, float $sc
     $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
 
     // The -f parameter sets the envelope sender (Return-Path) to ensure mail sends from @naacanada.org
-    return @mail(NAA_MAIL_TO, $encodedSubject, $message, $headers, "-f {$fromEmail}");
+    return @mail($to, $encodedSubject, $message, $headers, "-f {$fromEmail}");
 }
 
 /** Standard response after sending. */

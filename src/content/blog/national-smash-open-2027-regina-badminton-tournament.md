@@ -13,7 +13,7 @@ featured: true
 
 Built for both rising junior prodigies (`U11` through `U19`) and competitive adult players (`MS`, `WS`, `MD`, `WD`, `XD`), **[National Smash Open 2027](/programs/tournaments/badminton/national-smash-open-2027/)** is a streamlined, high-energy one-day showdown across **8 dedicated indoor courts** and **20 championship brackets**.
 
-Online registration opens **soon**, and strict player caps apply to every division on a first-come, first-served basis.
+Online registration is **open**, and strict player caps apply to every division on a first-come, first-served basis.
 
 ---
 
@@ -25,7 +25,7 @@ Online registration opens **soon**, and strict player caps apply to every divisi
 - **Venue:** Green and Gold Gym, University of Regina — 3737 Wascana Parkway, Regina, SK S4S 0A2
 - **Scale:** 8 Dedicated Indoor Courts · 20 Championship Brackets · Youth & Adult Divisions
 - **Sanction Status:** Independent Open Championship *(No Provincial or National membership required)*
-- **Registration Opens:** **Soon**
+- **Registration:** **[Open now](/programs/tournaments/badminton/national-smash-open-2027/register/)**
 
 ---
 
@@ -54,7 +54,7 @@ Both Singles and Doubles divisions are offered across every age tier. To keep co
 - **Youth Athletes:** `1 Singles` + `1 Open Doubles`
 - **Adult Competitors:** `1 Singles` + `1 Gender Doubles (MD/WD)` **OR** `1 Mixed Doubles (XD)` *(cannot enter both MD/WD and XD)*
 
-### Junior Divisions (15 Brackets — Age as of December 31, 2027)
+### Junior Divisions (15 Brackets — Age as of December 31, 2026, minimum age 9)
 
 - **Under-11 (U11):** Boys Singles | Girls Singles | Open Doubles
 - **Under-13 (U13):** Boys Singles | Girls Singles | Open Doubles
@@ -90,7 +90,7 @@ We keep entry fees accessible for families and adult players while delivering a 
 
 ## Key Dates & Game-Day Timeline
 
-- **Registration opening soon:** Official Online Registration & Tournament Prospectus (PDF) Go Live
+- **December 7, 2026:** Online Registration Opens
 - **February 15, 2027:** Registration Closes *(or earlier as individual bracket caps fill)*
 - **February 20, 2027:** Official Draws & Match Timetable Published Online
 - **February 27, 2027 — GAME DAY at Green and Gold Gym (U of R):**
@@ -105,13 +105,13 @@ We keep entry fees accessible for families and adult players while delivering a 
 
 National Smash Open 2027 kicks off a permanent, yearly tradition in Regina. Each year, National Athletics Academy hosts **two flagship open badminton tournaments** at the University of Regina's Green and Gold Gym:
 
-1. **Winter Championship (1-Day Showdown):** **Saturday, February 27, 2027** (`8:00 AM – 6:00 PM`) — Registration opens **soon**.
+1. **Winter Championship (1-Day Showdown):** **Saturday, February 27, 2027** (`8:00 AM – 6:00 PM`) — Registration is **open**.
 2. **Summer Grand Championship (2-Day Prestigious Open):** **Saturday, June 19, 2027** (`8:00 AM – 7:30 PM`) & **Sunday, June 20, 2027** (`8:00 AM – 6:00 PM`) — Registration opens **March 1, 2027**.
 
 ---
 
 ## How to Secure Your Spot
 
-Brackets are strictly capped to guarantee match quality and on-time court calls. Head over to the official **[National Smash Open 2027 tournament page](/programs/tournaments/badminton/national-smash-open-2027/)** to join the priority notification list ahead of the registration launch, or explore our full **[Annual Badminton Tournament Circuit](/programs/tournaments/badminton/)**.
+Brackets are strictly capped to guarantee match quality and on-time court calls. Head over to the official **[National Smash Open 2027 tournament page](/programs/tournaments/badminton/national-smash-open-2027/)** to register, or explore our full **[Annual Badminton Tournament Circuit](/programs/tournaments/badminton/)**.
 
 Have questions about division eligibility, school/club entries, or event sponsorship? Email our tournament desk anytime at **[info@naacanada.org](mailto:info@naacanada.org)**.

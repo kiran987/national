@@ -1,0 +1,197 @@
+<?php
+// Run: php tests/smash-open.test.php   (all data below is made up)
+require __DIR__ . '/../public/smash-open-lib.php';
+
+$fails = 0;
+$count = 0;
+function check(string $what, $expected, $actual): void
+{
+    global $fails, $count;
+    $count++;
+    if ($expected !== $actual) {
+        $fails++;
+        echo "FAIL: $what\n  expected " . var_export($expected, true) . "\n  got      " . var_export($actual, true) . "\n";
+    }
+}
+
+function entry(array $over = []): array
+{
+    return array_merge([
+        'partner_email' => 'partner@example.com', 'partner_phone' => '3065550199',
+        'first_name' => 'Testa', 'last_name' => 'Player', 'dob' => '1995-05-05', 'sex' => 'F',
+        'club' => '', 'email' => 'testa@example.com', 'phone' => '3065550100',
+        'singles' => 'WS', 'doubles' => '', 'privacy' => '1', 'notice' => '1', 'payment' => 'etransfer',
+    ], $over);
+}
+function junior(array $over = []): array
+{
+    return entry(array_merge([
+        'dob' => '2013-03-01', 'sex' => 'M', 'singles' => 'U15BS',
+        'guardian_name' => 'Parent Person', 'guardian_relationship' => 'Mother',
+        'guardian_email' => 'parent@example.com', 'guardian_phone' => '3065550101',
+        'waiver_agree' => '1', 'waiver_signature' => 'Parent Person',
+    ], $over));
+}
+function errorsFor(array $in): array
+{
+    return smash_validate($in)['errors'];
+}
+function save(PDO $db, array $in): array
+{
+    $v = smash_validate($in);
+    if ($v['errors']) {
+        throw new RuntimeException(implode(' ', $v['errors']));
+    }
+    return smash_register($db, $v['clean']);
+}
+
+// Ages and categories
+check('age counts completed years', 18, smash_age_on('2008-02-28', '2027-02-27'));
+check('under 19 on event day needs waiver', true, smash_needs_waiver('2008-02-28'));
+check('19 on event day needs none', false, smash_needs_waiver('2008-02-27'));
+// Categories count age on Dec 31, 2026
+check('age 9 is U11, may play up to U13', ['U11' => false, 'U13' => true], smash_eligible_groups('2017-12-31'));
+check('age 10 is U11', ['U11' => false, 'U13' => true], smash_eligible_groups('2016-01-01'));
+check('age 11 is U13', ['U13' => false, 'U15' => true], smash_eligible_groups('2015-12-31'));
+check('age 8 cannot enter', [], smash_eligible_groups('2018-01-01'));
+check('born 2026 cannot enter', [], smash_eligible_groups('2026-01-01'));
+check('age 17 is U19, may play up to Open', ['U19' => false, 'Open' => true], smash_eligible_groups('2009-06-01'));
+check('age 19 is Open only', ['Open' => false], smash_eligible_groups('2007-12-31'));
+check('too young gets a clear reason', true, str_contains(implode(' ', smash_validate(['first_name' => 'Tiny', 'last_name' => 'Child', 'dob' => '2020-05-05'])['errors']), 'at least 9'));
+
+// Validation
+check('adult entry is valid', [], errorsFor(entry()));
+check('junior entry is valid', [], errorsFor(junior()));
+check('junior without waiver is refused', true, errorsFor(junior(['waiver_agree' => ''])) !== []);
+check('junior without guardian is refused', true, errorsFor(junior(['guardian_name' => ''])) !== []);
+check('choosing Open does not skip the waiver', true, errorsFor(junior(['dob' => '2009-06-01', 'singles' => 'MS', 'waiver_signature' => ''])) !== []);
+check('junior needs no player email or phone', [], errorsFor(junior(['email' => '', 'phone' => ''])));
+check('adult needs email', true, errorsFor(entry(['email' => ''])) !== []);
+check('wrong sex for event is refused', true, errorsFor(entry(['singles' => 'MS'])) !== []);
+check('two groups above is refused', true, errorsFor(junior(['singles' => 'U19BS'])) !== []);
+check('no event chosen is refused', true, errorsFor(entry(['singles' => ''])) !== []);
+check('doubles event in singles slot is refused', true, errorsFor(entry(['singles' => 'WD'])) !== []);
+check('privacy box required', true, errorsFor(entry(['privacy' => ''])) !== []);
+check('notice box required', true, errorsFor(entry(['notice' => ''])) !== []);
+check('impossible date refused', true, errorsFor(entry(['dob' => '1995-02-30'])) !== []);
+check('formula-like name refused', true, errorsFor(entry(['first_name' => '=SUM(A1)'])) !== []);
+$partner = ['doubles' => 'XD', 'partner_name' => 'Pat Ner'];
+check('named partner is valid', [], errorsFor(entry($partner)));
+check('match-me needs no partner name', [], errorsFor(entry(['doubles' => 'XD', 'partner_needed' => '1'])));
+check('doubles needs a name or match-me', true, errorsFor(entry(['doubles' => 'WD'])) !== []);
+check('partner needs first and last name', true, errorsFor(entry(['doubles' => 'WD', 'partner_name' => 'Pat'])) !== []);
+check('fee is per player per event', 60, smash_validate(entry($partner))['clean']['events']['WS']['fee'] + smash_validate(entry($partner))['clean']['events']['XD']['fee']);
+
+check('named partner needs an email', true, errorsFor(entry($partner + ['x' => 1] ) ) === [] && errorsFor(entry(array_merge($partner, ['partner_email' => '']))) !== []);
+check('named partner needs a mobile number', true, errorsFor(entry(array_merge($partner, ['partner_phone' => '123']))) !== []);
+check('match-me needs no partner contact', [], errorsFor(entry(['doubles' => 'XD', 'partner_needed' => '1', 'partner_email' => '', 'partner_phone' => ''])));
+
+// Storage, caps, waitlist, duplicates
+$db = smash_db('sqlite::memory:');
+$first = save($db, entry());
+check('reference format', 1, preg_match('/^SO-[A-Z2-9]{6}$/', $first['reference']));
+check('amount due', 35, $first['amount']);
+check('entry confirmed', 'entered', $first['entries'][0]['status']);
+$dupe = null;
+try {
+    save($db, entry());
+} catch (SmashDuplicate $e) {
+    $dupe = true;
+}
+check('same player cannot take a second singles', true, $dupe);
+for ($i = 0; $i < 7; $i++) {
+    save($db, entry(['first_name' => 'Filler' . chr(65 + $i)]));
+}
+$ninth = save($db, entry(['first_name' => 'Late']));
+check('ninth WS entry is waitlisted', 'waitlist', $ninth['entries'][0]['status']);
+check('waitlist is not charged', 0, $ninth['amount']);
+smash_cancel($db, $first['reference']);
+check('cancelling frees a place', 'entered', save($db, entry(['first_name' => 'Next']))['entries'][0]['status']);
+
+// Doubles pairs share one place, and export only complete paid entries
+$db = smash_db('sqlite::memory:');
+$a = save($db, entry(['singles' => '', 'doubles' => 'XD', 'partner_name' => 'pat  NER']));
+check('unpaid is not exported', [], smash_export($db)['rows']);
+smash_mark_paid($db, $a['reference']);
+check('pair waits for the partner', [], smash_export($db)['rows']);
+check('missing partner is reported', 1, count(smash_export($db)['problems']));
+$pat = ['first_name' => 'Pat', 'last_name' => 'Ner', 'dob' => '1990-01-01', 'sex' => 'M', 'singles' => '', 'doubles' => 'XD'];
+$b = save($db, entry($pat + ['partner_name' => 'Testa Player']));
+smash_mark_paid($db, $b['reference']);
+check('pair exports as one row', [['Testa Player', 'Mixed Doubles', 'F', 'Open', '', 'Pat Ner']], smash_export($db)['rows']);
+
+// Partners who still have to register, with how to reach them
+$db2 = smash_db('sqlite::memory:');
+$mine = save($db2, entry(['singles' => '', 'doubles' => 'XD', 'partner_name' => 'Pat Ner']));
+check('unregistered partner is listed with contact', [[
+    'reference' => $mine['reference'], 'player' => 'Testa Player', 'event' => 'Mixed Doubles',
+    'partner' => 'Pat Ner', 'email' => 'partner@example.com', 'phone' => '3065550199',
+]], smash_missing_partners($db2));
+save($db2, entry(['first_name' => 'Pat', 'last_name' => 'Ner', 'sex' => 'M', 'singles' => '', 'doubles' => 'XD', 'partner_name' => 'Testa Player']));
+check('registered partner is no longer listed', [], smash_missing_partners($db2));
+
+// Mixed doubles needs one of each, checked once both have registered
+$db = smash_db('sqlite::memory:');
+$x = save($db, entry(['singles' => '', 'doubles' => 'XD', 'partner_name' => 'Same Sex']));
+$y = save($db, entry(['first_name' => 'Same', 'last_name' => 'Sex', 'singles' => '', 'doubles' => 'XD', 'partner_name' => 'Testa Player']));
+smash_mark_paid($db, $x['reference']);
+smash_mark_paid($db, $y['reference']);
+check('two women are not a mixed pair', [], smash_export($db)['rows']);
+
+// Players without a partner, matched by the organizer
+$db = smash_db('sqlite::memory:');
+$solo = static fn(string $first) => entry(['first_name' => $first, 'singles' => '', 'doubles' => 'WD', 'partner_needed' => '1']);
+$one = save($db, $solo('Ana'));
+check('solo entry is flagged', true, $one['entries'][0]['needs_partner']);
+$two = save($db, $solo('Bea'));
+smash_mark_paid($db, $one['reference']);
+smash_mark_paid($db, $two['reference']);
+check('unmatched players are not exported', [], smash_export($db)['rows']);
+check('organizer can match two players', true, smash_match($db, $one['reference'], $two['reference']));
+check('matched pair exports once', [['Ana Player', "Women's Doubles", 'F', 'Open', '', 'Bea Player']], smash_export($db)['rows']);
+check('already matched cannot be matched again', false, smash_match($db, $one['reference'], $two['reference']));
+
+// Two solo players fill one place (Women's Doubles cap is 6 pairs)
+$db = smash_db('sqlite::memory:');
+foreach (range('A', 'L') as $letter) {
+    $last = save($db, $solo('Solo' . $letter));
+}
+check('twelve solo players fill six places', 'entered', $last['entries'][0]['status']);
+check('thirteenth is waitlisted', 'waitlist', save($db, $solo('SoloM'))['entries'][0]['status']);
+
+// Playing up waits for approval
+$db = smash_db('sqlite::memory:');
+$up = save($db, junior(['singles' => 'U17BS']));
+check('playing up is flagged', true, $up['entries'][0]['needs_approval']);
+smash_mark_paid($db, $up['reference']);
+check('not exported before approval', [], smash_export($db)['rows']);
+smash_approve($db, $up['reference']);
+check('exported after approval', [['Testa Player', 'U17 Boys Singles', 'M', 'U17', '', '']], smash_export($db)['rows']);
+check('unknown reference is reported', false, smash_mark_paid($db, 'SO-NOPE00'));
+
+// The notice emailed to admin carries the registration details
+$db = smash_db('sqlite::memory:');
+$in = junior(['doubles' => 'U15OD', 'partner_name' => 'Pat Ner', 'club' => 'Test Club', 'photo_optout' => '1']);
+$clean = smash_validate($in)['clean'];
+$body = smash_notice_body($clean, smash_register($db, $clean));
+foreach (['Reference: SO-', 'Name: Testa Player', 'Date of birth: 2013-03-01', 'Club: Test Club', 'Event: U15 Boys Singles', 'Event: U15 Open Doubles',
+    'Partner: Pat Ner', 'Partner parent email: partner@example.com', 'Guardian: Parent Person (Mother)', 'Guardian email: parent@example.com',
+    'Waiver signed by: Parent Person', 'Photos: OPTED OUT', 'Amount due: $50 CAD', 'Payment: etransfer'] as $expected) {
+    check("notice includes $expected", true, str_contains($body, $expected));
+}
+$adult = smash_validate(entry(['first_name' => 'Adult']))['clean'];
+check('adult notice has no guardian section', false, str_contains(smash_notice_body($adult, smash_register($db, $adult)), 'Guardian'));
+
+// Registration window and Stripe signature
+$now = new DateTimeImmutable('2027-01-10 12:00', new DateTimeZone('America/Regina'));
+check('closed unless switched on', false, smash_is_open(false, $now));
+check('open when switched on', true, smash_is_open(true, $now));
+check('closed after Feb 15', false, smash_is_open(true, new DateTimeImmutable('2027-02-16 00:00', new DateTimeZone('America/Regina'))));
+$sig = hash_hmac('sha256', '1000.{"a":1}', 'whsec_test');
+check('good Stripe signature', true, smash_stripe_signature_ok('{"a":1}', "t=1000,v1=$sig", 'whsec_test', 1100));
+check('changed body is refused', false, smash_stripe_signature_ok('{"a":2}', "t=1000,v1=$sig", 'whsec_test', 1100));
+check('old signature is refused', false, smash_stripe_signature_ok('{"a":1}', "t=1000,v1=$sig", 'whsec_test', 9000));
+check('empty secret is refused', false, smash_stripe_signature_ok('{"a":1}', "t=1000,v1=$sig", '', 1100));
+
+echo $fails ? "$fails of $count checks FAILED\n" : "All $count checks passed\n";
+exit($fails ? 1 : 0);

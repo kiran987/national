@@ -11,7 +11,8 @@ export default defineConfig({
       filter: (page) =>
         page !== 'https://naacanada.org/404/' &&
         page !== 'https://naacanada.org/coaches/' &&
-        !page.includes('/programs/archive/'),
+        !page.includes('/programs/archive/') &&
+        !page.endsWith('/national-smash-open-2027/register/'),
     }),
   ],
   redirects: {

@@ -1,0 +1,273 @@
+---
+import Layout from '../../../../../../layouts/Layout.astro';
+import Header from '../../../../../../components/Header.astro';
+import Footer from '../../../../../../components/Footer.astro';
+import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro';
+---
+
+<Layout
+  title="Register | National Smash Open 2027"
+  description="Entry form for National Smash Open 2027 badminton, Saturday Feb 27, 2027, University of Regina."
+  noindex={true}
+>
+  <Header />
+
+  <section class="page-hero" style="background:linear-gradient(160deg,var(--color-naa-navy) 0%,#010f24 50%,#83161B 100%);">
+    <div class="container-naa" style="position:relative;z-index:1;text-align:center;">
+      <h1 style="font-size:clamp(1.9rem,5vw,3rem);color:white;font-weight:900;margin-bottom:0.75rem;">National Smash Open 2027 Entry</h1>
+      <p style="color:rgba(255,255,255,0.85);max-width:640px;margin:0 auto;line-height:1.7;">
+        Saturday, Feb 27, 2027 &middot; Green and Gold Gym, University of Regina &middot; Entries close Feb 15, 2027.
+        Each player registers themselves; doubles partners each submit their own form. No partner? We can match you.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-padding" style="background:#fff;">
+    <div class="container-naa" style="max-width:760px;">
+      <p id="so-status" class="so-note" role="status" hidden></p>
+
+      <form id="so-form" novalidate>
+        <input type="hidden" name="g-recaptcha-response" value="" />
+
+        <fieldset>
+          <legend>1. Player</legend>
+          <div class="form-grid-2">
+            <label class="form-group"><span class="form-label">First name *</span><input class="form-input" name="first_name" required maxlength="60" /></label>
+            <label class="form-group"><span class="form-label">Last name *</span><input class="form-input" name="last_name" required maxlength="60" /></label>
+            <label class="form-group"><span class="form-label">Date of birth *</span><input class="form-input" type="date" name="dob" required min="1930-01-01" max="2017-12-31" /></label>
+            <label class="form-group"><span class="form-label">Sex *</span>
+              <select class="form-input form-select" name="sex" required><option value="">Select&hellip;</option><option value="M">Male</option><option value="F">Female</option></select>
+            </label>
+            <label class="form-group"><span class="form-label">Email <span data-adult-star>*</span></span><input class="form-input" type="email" name="email" data-adult-required /></label>
+            <label class="form-group"><span class="form-label">Phone <span data-adult-star>*</span></span><input class="form-input" type="tel" name="phone" data-adult-required maxlength="30" /></label>
+          </div>
+          <label class="form-group"><span class="form-label">Club or school (optional)</span><input class="form-input" name="club" maxlength="80" /></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. Events</legend>
+          <p class="so-hint">Up to 1 singles and 1 doubles. Enter date of birth and sex to see your events. Age groups use your age on December 31, 2026; U11 is ages 9 and 10, the youngest we take. Playing one group up needs organizer approval.</p>
+          <p id="so-young" class="so-note so-bad" role="alert" hidden>Players must be at least 9 years old on December 31, 2026 to enter.</p>
+          <div class="form-grid-2">
+            <label class="form-group"><span class="form-label">Singles</span><select class="form-input form-select" name="singles"></select></label>
+            <label class="form-group"><span class="form-label">Doubles</span><select class="form-input form-select" name="doubles"></select></label>
+          </div>
+        </fieldset>
+
+        <fieldset id="so-partner" hidden disabled>
+          <legend>Doubles partner</legend>
+          <label class="form-group"><input class="form-input" name="partner_name" required maxlength="60" placeholder="Partner's full name" aria-label="Partner's full name" /></label>
+          <label class="so-check"><input type="checkbox" name="partner_needed" value="1" /><span>I do not have a partner. Please match me with someone.</span></label>
+          <div class="form-grid-2" id="so-partner-contact">
+            <label class="form-group"><span class="form-label"><span data-partner-contact>Partner's</span> email *</span><input class="form-input" type="email" name="partner_email" required maxlength="120" /></label>
+            <label class="form-group"><span class="form-label"><span data-partner-contact>Partner's</span> mobile *</span><input class="form-input" type="tel" name="partner_phone" required maxlength="30" /></label>
+          </div>
+          <p class="so-hint" id="so-partner-hint"></p>
+        </fieldset>
+
+        <fieldset id="so-guardian" hidden disabled>
+          <legend>3. Parent or guardian (player is under 19)</legend>
+          <div class="form-grid-2">
+            <label class="form-group"><span class="form-label">Full name *</span><input class="form-input" name="guardian_name" required maxlength="60" /></label>
+            <label class="form-group"><span class="form-label">Relationship *</span><input class="form-input" name="guardian_relationship" required maxlength="40" /></label>
+            <label class="form-group"><span class="form-label">Email *</span><input class="form-input" type="email" name="guardian_email" required /></label>
+            <label class="form-group"><span class="form-label">Phone *</span><input class="form-input" type="tel" name="guardian_phone" required maxlength="30" /></label>
+          </div>
+          <div class="so-terms">
+            <strong>Waiver.</strong> Badminton is a high-intensity, physically demanding sport. I am the parent or legal guardian of this player.
+            I consent to the player taking part, acknowledge the player participates at their own risk, and acknowledge personal responsibility
+            for injury, property loss or damage.
+          </div>
+          <label class="so-check"><input type="checkbox" name="waiver_agree" value="1" required /><span>I agree to the waiver *</span></label>
+          <label class="form-group"><span class="form-label">Type your full name as your signature *</span><input class="form-input" name="waiver_signature" required maxlength="60" /></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Terms</legend>
+          <div class="so-terms">
+            <p><strong>Injury and liability.</strong> All athletes participate at their own risk and acknowledge personal responsibility for injury, property loss or damage.</p>
+            <p><strong>Photos and video.</strong> Tournament photography and video may be used for event promotion unless you opt out below.</p>
+            <p><strong>Refunds.</strong> Full refund minus a $5 processing fee for cancellations requested in writing before Feb 15, 2027. No refunds after draws are published on Feb 20, 2027.</p>
+            <p><strong>Format.</strong> Independent, unsanctioned event. Categories may be combined and formats adjusted based on entries.</p>
+          </div>
+          <label class="so-check"><input type="checkbox" name="notice" value="1" required /><span>I accept the injury, liability, refund and format terms *</span></label>
+          <label class="so-check"><input type="checkbox" name="privacy" value="1" required /><span>I accept the <a href="/privacy/" target="_blank" rel="noopener">privacy policy</a> *</span></label>
+          <label class="so-check"><input type="checkbox" name="photo_optout" value="1" /><span>Do not use photos or video of this player for promotion</span></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Payment</legend>
+          <p class="so-total">Total: <strong id="so-total">$0</strong> CAD</p>
+          <label class="so-check" id="so-card" hidden><input type="radio" name="payment" value="card" /><span>Pay by card (secure Stripe checkout)</span></label>
+          <label class="so-check"><input type="radio" name="payment" value="etransfer" checked /><span>Interac e-Transfer to <!--email_off--><strong>payments@naacanada.org</strong><!--/email_off-->. Put your reference code (shown after you submit) in the message.</span></label>
+        </fieldset>
+
+        <p id="so-error" class="so-note so-bad" role="alert" hidden></p>
+        <button type="submit" id="so-submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;" disabled>Submit entry</button>
+        <RecaptchaNotice action="smash_register" />
+      </form>
+    </div>
+  </section>
+
+  <Footer />
+</Layout>
+
+<script>
+  import { executeRecaptcha } from '../../../../../../utils/recaptcha';
+  import config from '../../../../../../../public/smash-open-events.json';
+
+  type Ev = { name: string; group: string; type: string; sex: string; fee: number };
+  const events = config.events as Record<string, Ev>;
+  const form = document.getElementById('so-form') as HTMLFormElement;
+  const el = (id: string) => document.getElementById(id) as HTMLElement;
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement & HTMLSelectElement;
+  const submit = el('so-submit') as HTMLButtonElement;
+
+  // Mirrors smash-open-lib.php; the server checks everything again.
+  function ageOn(dob: string, day: string) {
+    const [by, bm, bd] = dob.split('-').map(Number);
+    const [y, m, d] = day.split('-').map(Number);
+    return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
+  }
+  const tooYoung = (dob: string) => dob > '2017-12-31';
+  function groups(dob: string): Record<string, boolean> {
+    if (tooYoung(dob)) return {};
+    const ladder = ['U11', 'U13', 'U15', 'U17', 'U19', 'Open'];
+    const age = ageOn(dob, '2026-12-31');
+    const own = age < 11 ? 0 : age < 19 ? Math.floor((age - 9) / 2) : 5;
+    const out: Record<string, boolean> = { [ladder[own]]: false };
+    if (ladder[own + 1]) out[ladder[own + 1]] = true;
+    return out;
+  }
+
+  function fillEvents() {
+    const dob = field('dob').value;
+    const sex = field('sex').value;
+    for (const type of ['singles', 'doubles']) {
+      const select = field(type) as HTMLSelectElement;
+      const keep = select.value;
+      select.replaceChildren(new Option(dob && sex ? 'None' : 'Enter date of birth and sex first', ''));
+      if (!dob || !sex) continue;
+      const mine = groups(dob);
+      for (const [id, ev] of Object.entries(events)) {
+        if (ev.type !== type || !(ev.group in mine) || ![sex, 'any', 'mixed'].includes(ev.sex)) continue;
+        select.add(new Option(`${ev.name} ($${ev.fee})${mine[ev.group] ? ', playing up' : ''}`, id));
+      }
+      select.value = keep;
+      if (select.selectedIndex < 0) select.value = '';
+    }
+  }
+
+  function refresh() {
+    const dob = field('dob').value;
+    const minor = !!dob && ageOn(dob, '2027-02-27') < 19;
+    const show = (id: string, on: boolean) => {
+      const set = el(id) as HTMLFieldSetElement;
+      set.hidden = set.disabled = !on;
+    };
+    el('so-young').hidden = !dob || !tooYoung(dob);
+    show('so-guardian', minor);
+    show('so-partner', field('doubles').value !== '');
+    const noPartner = field('partner_needed').checked;
+    for (const name of ['partner_name', 'partner_email', 'partner_phone']) {
+      field(name).disabled = noPartner;
+      if (noPartner) field(name).value = '';
+    }
+    el('so-partner-contact').hidden = noPartner;
+    form.querySelectorAll<HTMLElement>('[data-partner-contact]').forEach((s) => (s.textContent = minor ? "Partner's parent" : "Partner's"));
+    el('so-partner-hint').textContent = noPartner
+      ? 'We will try to match you with a partner, but a match is not guaranteed.'
+      : minor
+      ? "We use these to ask your partner's parent to complete your partner's entry: date of birth, signed waiver and payment. The pair is entered once both have registered."
+      : 'We use these to ask your partner to complete their own entry. The pair is entered once both have registered.';
+    form.querySelectorAll<HTMLInputElement>('[data-adult-required]').forEach((i) => (i.required = !minor));
+    form.querySelectorAll<HTMLElement>('[data-adult-star]').forEach((s) => (s.hidden = minor));
+    const total = ['singles', 'doubles'].reduce((sum, t) => sum + (events[field(t).value]?.fee ?? 0), 0);
+    el('so-total').textContent = `$${total}`;
+  }
+
+  form.addEventListener('change', (e) => {
+    const name = (e.target as HTMLInputElement).name;
+    if (name === 'dob' || name === 'sex') fillEvents();
+    refresh();
+  });
+  fillEvents();
+  refresh();
+
+  function note(text: string) {
+    el('so-status').textContent = text;
+    el('so-status').hidden = false;
+  }
+  function fail(text: string) {
+    el('so-error').textContent = text;
+    el('so-error').hidden = false;
+  }
+
+  const endpoint = '/smash-open-register.php';
+  const params = new URLSearchParams(location.search);
+  const back = params.get('paid') ?? params.get('unpaid') ?? '';
+  if (/^SO-[A-Z2-9]{6}$/.test(back)) {
+    form.hidden = true;
+    note(
+      params.has('paid')
+        ? `Thank you. Your card payment for entry ${back} was submitted; we will confirm it by email.`
+        : `Entry ${back} is saved but not paid. Send your e-Transfer to payments@naacanada.org and put ${back} in the message.`,
+    );
+  } else {
+    fetch(endpoint)
+      .then((r) => r.json())
+      .then((status) => {
+        if (!status.open) return note('Registration is not open yet.');
+        submit.disabled = false;
+        el('so-card').hidden = !status.card;
+      })
+      .catch(() => note('Registration is not open yet.'));
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    el('so-error').hidden = true;
+    if (!form.reportValidity()) return;
+    if (!field('singles').value && !field('doubles').value) return fail('Choose at least one event.');
+    submit.disabled = true;
+    submit.textContent = 'Sending…';
+    try {
+      const data = new FormData(form);
+      data.set('g-recaptcha-response', await executeRecaptcha('smash_register'));
+      const response = await fetch(endpoint, { method: 'POST', body: data });
+      const result = await response.json();
+      if (!result.success) throw new Error(result.error);
+      if (result.checkoutUrl) return location.assign(result.checkoutUrl);
+      const lines = result.entries.map(
+        (x: { event: string; status: string; needs_approval: boolean; needs_partner: boolean }) =>
+          `${x.event}: ${x.status === 'waitlist' ? 'full, you are on the waitlist' : 'received'}${x.needs_approval ? ' (playing up, awaiting approval)' : ''}${x.needs_partner ? ' (we will try to find you a partner; a match is not guaranteed)' : ''}`,
+      );
+      form.hidden = true;
+      note(
+        `Entry ${result.reference} received.\n${lines.join('\n')}\n` +
+          (result.amount > 0
+            ? `Send $${result.amount} CAD by Interac e-Transfer to payments@naacanada.org and put ${result.reference} in the message. Your place is confirmed once paid.`
+            : 'Nothing to pay now.'),
+      );
+      window.scrollTo({ top: el('so-status').offsetTop - 140, behavior: 'smooth' });
+    } catch (error) {
+      fail((error as Error).message || 'Something went wrong. Please email info@naacanada.org.');
+      submit.disabled = false;
+      submit.textContent = 'Submit entry';
+    }
+  });
+</script>
+
+<style>
+  fieldset { border: 0; border-top: 2px solid var(--color-naa-grey); padding: 1.25rem 0 0.5rem; margin: 0; min-width: 0; }
+  legend { float: left; width: 100%; font-family: var(--font-outfit); font-weight: 800; color: var(--color-naa-navy); font-size: 1.15rem; margin-bottom: 1rem; }
+  legend + * { clear: both; }
+  .so-hint { font-size: 0.85rem; color: #4b5563; margin-bottom: 1rem; }
+  .so-terms { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; font-size: 0.87rem; line-height: 1.6; color: #334155; margin-bottom: 1rem; display: grid; gap: 0.5rem; }
+  .so-check { display: flex; gap: 0.65rem; align-items: flex-start; margin-bottom: 0.75rem; font-size: 0.92rem; color: #1e293b; cursor: pointer; }
+  .so-check[hidden] { display: none; }
+  .so-check input { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; accent-color: var(--color-naa-maroon); }
+  .so-total { font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--color-naa-navy); }
+  .so-note { white-space: pre-line; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem; color: #713f12; }
+  .so-bad { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+</style>

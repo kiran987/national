@@ -110,7 +110,7 @@ const policies: { title: string; intro?: string; items?: string[] }[] = [
   {
     title: 'Injury, Liability & Media Notice',
     intro:
-      'Badminton is a high-intensity, physically demanding sport. All athletes participate at their own risk. By registering, players (and parent/legal guardians for minor athletes) acknowledge personal responsibility for injury, property loss, or damage, and consent to the use of tournament photography and video for event promotional purposes.',
+      'Badminton is a high-intensity, physically demanding sport. All athletes participate at their own risk. By registering, players (and parent/legal guardians for minor athletes) acknowledge personal responsibility for injury, property loss, or damage, and consent to the use of tournament photography and video for event promotional purposes, unless they opt out on the entry form.',
   },
 ];
 
@@ -149,7 +149,7 @@ const eventSchema = {
 
 <Layout
   title="National Smash Open 2027 | Badminton Tournament | National Athletics Academy"
-  description="National Smash Open 2027: one-day badminton tournament on 8 courts at Green and Gold Gym, University of Regina, Feb 27, 2027. Registration opens Dec 7, 2026."
+  description="National Smash Open 2027: one-day badminton tournament on 8 courts at Green and Gold Gym, University of Regina, Feb 27, 2027. Registration is open."
   schemaGraph={[eventSchema]}
 >
   <Header />
@@ -211,14 +211,14 @@ const eventSchema = {
                   <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <span>Registration Opens Monday, Dec 7</span>
+                  <span>Registration Is Open</span>
                 </div>
                 <p class="text-xs sm:text-sm text-white/85 mt-1">
                   Strict entry caps apply to all categories. First-come, first-served.
                 </p>
               </div>
               <span class="self-start sm:self-center shrink-0 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400 text-slate-950">
-                Dec 7
+                Closes Feb 15
               </span>
             </div>
           </div>
@@ -226,10 +226,10 @@ const eventSchema = {
           <!-- Primary CTA Buttons -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
             <a
-              href="#notify-open"
+              href="/programs/tournaments/badminton/national-smash-open-2027/register/"
               class="btn btn-gold btn-lg w-full sm:w-auto justify-center text-center cursor-pointer shadow-lg shadow-amber-500/20"
             >
-              <span>Secure Your Spot — Notify Me</span>
+              <span>Register Now</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
             <a
@@ -351,95 +351,6 @@ const eventSchema = {
   <!-- ═══════════════════════════════════════════════════════
        2. WHY NATIONAL SMASH OPEN 2027?
   ════════════════════════════════════════════════════════════ -->
-  <!-- Inline "Notify me" sign-up, directly under the hero so it is the first thing after the fold -->
-  <section id="notify-open" class="scroll-mt-24 bg-gradient-to-b from-[#0B192C] to-[#10243f] py-12 sm:py-16 border-b border-white/10" aria-labelledby="notify-open-heading">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="rounded-3xl bg-white shadow-2xl shadow-black/30 overflow-hidden grid grid-cols-1 lg:grid-cols-5">
-        <div class="lg:col-span-2 bg-gradient-to-br from-[#83161B] to-[#5e0f13] text-white p-7 sm:p-9 flex flex-col justify-center">
-          <span class="inline-block self-start px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400 text-slate-950 mb-4">
-            Registration opens Mon, Dec 7
-          </span>
-          <h2 id="notify-open-heading" class="font-display font-black text-3xl sm:text-4xl leading-tight mb-3">
-            Get notified the moment entries open
-          </h2>
-          <p class="text-white/90 text-sm sm:text-base leading-relaxed mb-5">
-            Every bracket has a strict player cap and entry is first-come, first-served. Leave your email and we will send you the registration link as soon as it goes live on <strong class="text-amber-300">Monday, December 7</strong>.
-          </p>
-          <ul class="space-y-2 text-sm text-white/90">
-            <li class="flex gap-2"><span class="text-amber-300" aria-hidden="true">&#10003;</span> One email, sent when registration opens</li>
-            <li class="flex gap-2"><span class="text-amber-300" aria-hidden="true">&#10003;</span> Youth (U11&ndash;U19) and Adult Open divisions</li>
-            <li class="flex gap-2"><span class="text-amber-300" aria-hidden="true">&#10003;</span> Saturday, Feb 27, 2027 &middot; Green and Gold Gym, U of R</li>
-          </ul>
-        </div>
-
-        <div class="lg:col-span-3 p-7 sm:p-9">
-          <div id="smash-notify-success" class="hidden text-center py-10" role="status">
-            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-50 border-2 border-emerald-500/30 flex items-center justify-center text-emerald-600">
-              <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-            </div>
-            <h3 class="font-display font-extrabold text-2xl text-[#166534] mb-2">You're on the list!</h3>
-            <p class="text-slate-700 text-sm sm:text-base leading-relaxed max-w-md mx-auto">
-              We will email you the registration link when National Smash Open 2027 opens on Monday, December 7.
-            </p>
-          </div>
-
-          <form id="smash-notify-form" method="POST" action="/send-mail.php" novalidate class="flex flex-col gap-4">
-            <input type="hidden" name="g-recaptcha-response" class="g-recaptcha-token" value="" />
-            <input type="hidden" name="programs[]" value="National Smash Open 2027" />
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="form-group">
-                <label for="smash-first" class="form-label">First Name <span style="color:var(--color-naa-maroon);">*</span></label>
-                <input type="text" id="smash-first" name="first_name" class="form-input" required autocomplete="given-name" placeholder="First name" />
-                <span class="form-error" id="err-smash-first" aria-live="polite"></span>
-              </div>
-              <div class="form-group">
-                <label for="smash-last" class="form-label">Last Name <span style="color:var(--color-naa-maroon);">*</span></label>
-                <input type="text" id="smash-last" name="last_name" class="form-input" required autocomplete="family-name" placeholder="Last name" />
-                <span class="form-error" id="err-smash-last" aria-live="polite"></span>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="form-group">
-                <label for="smash-email" class="form-label">Email Address <span style="color:var(--color-naa-maroon);">*</span></label>
-                <input type="email" id="smash-email" name="email" class="form-input" required autocomplete="email" placeholder="you@example.com" />
-                <span class="form-error" id="err-smash-email" aria-live="polite"></span>
-              </div>
-              <div class="form-group">
-                <label for="smash-phone" class="form-label">Phone <span style="color:#64748b;font-weight:400;">(optional)</span></label>
-                <input type="tel" id="smash-phone" name="phone" class="form-input" autocomplete="tel" placeholder="(306) 555-0100" />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="smash-interest" class="form-label">I'm planning to enter as</label>
-              <select id="smash-interest" name="age_range" class="form-input form-select">
-                <option value="">Select one&hellip;</option>
-                <option>Youth player (U11&ndash;U19)</option>
-                <option>Adult Open player</option>
-                <option>Parent or guardian of a youth player</option>
-                <option>Entering both Youth and Adult</option>
-              </select>
-            </div>
-
-            <button type="submit" id="smash-notify-btn" class="btn btn-primary btn-lg w-full justify-center">
-              Notify Me When Registration Opens &rarr;
-            </button>
-
-            <p id="smash-notify-error" class="text-sm text-red-700 hidden" role="alert"></p>
-
-            <p class="text-xs text-slate-500 text-center leading-relaxed">
-              No spam. One email when registration opens. Protected by reCAPTCHA &bull; Google
-              <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="underline">Privacy Policy</a> &amp;
-              <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" class="underline">Terms of Service</a> apply.
-            </p>
-          </form>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- 2. WHY NATIONAL SMASH OPEN 2027? -->
   <section class="py-14 sm:py-20 bg-white" aria-labelledby="why-heading">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -569,7 +480,7 @@ const eventSchema = {
           <div class="bg-[#0B192C] text-white p-6 sm:p-7 flex flex-wrap items-center justify-between gap-3">
             <div>
               <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30">
-                15 Brackets &bull; Age as of Dec 31, 2027
+                15 Brackets &bull; Age as of Dec 31, 2026 &bull; Minimum age 9
               </span>
               <h3 class="text-2xl font-extrabold text-white mt-2">Junior Divisions (U11 – U19)</h3>
             </div>
@@ -587,7 +498,7 @@ const eventSchema = {
                   </span>
                   <div>
                     <div class="font-outfit font-extrabold text-base text-[#0B192C]">{d.name} ({d.code})</div>
-                    <div class="text-xs text-slate-500">Eligibility based on age as of December 31, 2027</div>
+                    <div class="text-xs text-slate-500">Eligibility based on age as of December 31, 2026</div>
                   </div>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
@@ -928,7 +839,7 @@ const eventSchema = {
               aria-disabled="true"
               class="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3.5 text-center text-xs sm:text-sm font-outfit font-bold text-amber-300 cursor-not-allowed"
             >
-              📄 Download Official Tournament Prospectus (PDF) — Available When Registration Opens
+              📄 Official Tournament Prospectus (PDF) — Coming Soon
             </div>
             <button
               type="button"
@@ -956,17 +867,12 @@ const eventSchema = {
         Ready to Step Onto the Championship Court?
       </h2>
       <p class="text-white/85 text-sm sm:text-base max-w-xl mx-auto mb-7 leading-relaxed">
-        Registration opens <strong class="text-amber-300">Monday, December 7</strong>. Join the priority notification list now so you don't miss your bracket cap.
+        Registration is open and closes <strong class="text-amber-300">February 15, 2027</strong>. Brackets are first-come, first-served.
       </p>
       <div class="flex flex-col sm:flex-row gap-3.5 justify-center">
-        <button
-          type="button"
-          class="btn btn-gold btn-lg w-full sm:w-auto justify-center cursor-pointer"
-          data-notify-btn
-          data-program="National Smash Open 2027"
-        >
-          Notify Me When Registration Opens &rarr;
-        </button>
+        <a href="/programs/tournaments/badminton/national-smash-open-2027/register/" class="btn btn-gold btn-lg w-full sm:w-auto justify-center">
+          Register Now &rarr;
+        </a>
         <a href="/programs/tournaments/badminton/" class="btn btn-outline btn-lg w-full sm:w-auto justify-center">
           All Badminton Tournaments
         </a>
@@ -1028,56 +934,6 @@ const eventSchema = {
 </Layout>
 
 <script>
-  import { executeRecaptcha } from '../../../../../utils/recaptcha';
-  import { submitForm } from '../../../../../utils/formSubmit';
-
-  const nForm = document.getElementById('smash-notify-form') as HTMLFormElement | null;
-  const nBtn = document.getElementById('smash-notify-btn') as HTMLButtonElement | null;
-  const nSuccess = document.getElementById('smash-notify-success');
-  const nError = document.getElementById('smash-notify-error');
-  const nVal = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim();
-  const nSetErr = (id: string, msg: string) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = msg;
-  };
-
-  nForm?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    ['err-smash-first', 'err-smash-last', 'err-smash-email'].forEach((id) => nSetErr(id, ''));
-    nError?.classList.add('hidden');
-
-    let ok = true;
-    if (!nVal('smash-first')) { nSetErr('err-smash-first', 'First name is required.'); ok = false; }
-    if (!nVal('smash-last')) { nSetErr('err-smash-last', 'Last name is required.'); ok = false; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nVal('smash-email'))) {
-      nSetErr('err-smash-email', 'Valid email address is required.');
-      ok = false;
-    }
-    if (!ok || !nBtn) return;
-
-    nBtn.disabled = true;
-    nBtn.textContent = 'Signing up…';
-    const token = await executeRecaptcha('notify_request');
-    const result = await submitForm({
-      form: nForm,
-      phpEndpoint: '/send-mail.php',
-      subject: 'National Smash Open 2027 - Notify Me Signup',
-      recaptchaToken: token || undefined,
-    });
-
-    if (result.success) {
-      nForm.classList.add('hidden');
-      nSuccess?.classList.remove('hidden');
-    } else {
-      nBtn.disabled = false;
-      nBtn.textContent = 'Notify Me When Registration Opens →';
-      if (nError) {
-        nError.textContent = result.message || 'Something went wrong. Please email info@naacanada.org directly.';
-        nError.classList.remove('hidden');
-      }
-    }
-  });
-
   function updateSmashCountdown() {
     const gameDay = new Date('2027-02-27T08:00:00-06:00').getTime();
     const diff = Math.max(0, gameDay - Date.now());
