@@ -27,7 +27,7 @@ function junior(array $over = []): array
 {
     return entry(array_merge([
         'dob' => '2013-03-01', 'sex' => 'M', 'singles' => 'U15BS',
-        'guardian_name' => 'Parent Person', 'guardian_relationship' => 'Mother',
+        'guardian_name' => 'Parent Person', 'guardian_relationship' => 'Parent',
         'guardian_email' => 'parent@example.com', 'guardian_phone' => '3065550101',
         'waiver_agree' => '1', 'waiver_signature' => 'Parent Person',
     ], $over));
@@ -47,8 +47,8 @@ function save(PDO $db, array $in): array
 
 // Ages and categories
 check('age counts completed years', 18, smash_age_on('2008-02-28', '2027-02-27'));
-check('under 19 on event day needs waiver', true, smash_needs_waiver('2008-02-28'));
-check('19 on event day needs none', false, smash_needs_waiver('2008-02-27'));
+check('17 on event day needs a parent', true, smash_is_minor('2009-02-28'));
+check('18 on event day signs for themselves', false, smash_is_minor('2009-02-27'));
 // Categories count age on Dec 31, 2026
 // Players may enter their own group or any higher one, with no approval
 $u11 = ['U11', 'U13', 'U15', 'U17', 'U19', 'Open'];
@@ -64,7 +64,9 @@ check('too young gets a clear reason', true, str_contains(implode(' ', smash_val
 // Validation
 check('adult entry is valid', [], errorsFor(entry()));
 check('junior entry is valid', [], errorsFor(junior()));
-check('junior without waiver is refused', true, errorsFor(junior(['waiver_agree' => ''])) !== []);
+check('junior without accepting the waiver is refused', true, errorsFor(junior(['notice' => ''])) !== []);
+check('relationship must be parent or legal guardian', true, errorsFor(junior(['guardian_relationship' => 'Coach'])) !== []);
+check('an 18 year old needs no guardian', [], errorsFor(entry(['dob' => '2009-02-27', 'singles' => 'WS'])));
 check('junior without guardian is refused', true, errorsFor(junior(['guardian_name' => ''])) !== []);
 check('choosing Open does not skip the waiver', true, errorsFor(junior(['dob' => '2009-06-01', 'singles' => 'MS', 'waiver_signature' => ''])) !== []);
 check('junior needs no player email or phone', [], errorsFor(junior(['email' => '', 'phone' => ''])));
@@ -176,7 +178,7 @@ $in = junior(['doubles' => 'U15OD', 'partner_name' => 'Pat Ner', 'club' => 'Test
 $clean = smash_validate($in)['clean'];
 $body = smash_notice_body($clean, smash_register($db, $clean));
 foreach (['Reference: SO-', 'Name: Testa Player', 'Date of birth: 2013-03-01', 'Club: Test Club', 'Event: U15 Boys Singles', 'Event: U15 Open Doubles',
-    'Partner: Pat Ner', 'Partner parent email: partner@example.com', 'Guardian: Parent Person (Mother)', 'Guardian email: parent@example.com',
+    'Partner: Pat Ner', 'Partner parent email: partner@example.com', 'Guardian: Parent Person (Parent)', 'Guardian email: parent@example.com',
     'Waiver signed by: Parent Person', 'Photos: OPTED OUT', 'Amount due: $50 CAD', 'Payment: etransfer'] as $expected) {
     check("notice includes $expected", true, str_contains($body, $expected));
 }
@@ -190,6 +192,29 @@ check('minor phone is not kept', '', $minorClean['phone']);
 $kidBody = smash_notice_body($minorClean, smash_register(smash_db('sqlite::memory:'), $minorClean));
 check('minor notice has no player email line', false, str_contains($kidBody, "\nEmail:") || str_contains($kidBody, "\nPhone:"));
 check('adult email is kept', 'testa@example.com', smash_validate(entry())['clean']['email']);
+
+// Proof of consent is stored with each entry
+$db = smash_db('sqlite::memory:');
+$kid = smash_validate(junior(['first_name' => 'Proof']))['clean'];
+$ref = smash_register($db, $kid + ['ip' => '203.0.113.7'])['reference'];
+$row = smash_query($db, 'SELECT consent_type, waiver_version, accepted_at, accepted_ip FROM registrations WHERE reference = ?', [$ref])->fetch();
+check('parent consent is recorded', 'PARENT_GUARDIAN', $row['consent_type']);
+check('waiver version is recorded', smash_config()['waiverVersion'], $row['waiver_version']);
+check('time of acceptance is recorded', 1, preg_match('/^\d{4}-\d\d-\d\dT/', $row['accepted_at']));
+check('address it came from is recorded', '203.0.113.7', $row['accepted_ip']);
+$ref = smash_register($db, smash_validate(entry(['first_name' => 'Self']))['clean'])['reference'];
+$row = smash_query($db, 'SELECT consent_type, waiver_version FROM registrations WHERE reference = ?', [$ref])->fetch();
+check('adult consent is recorded', ['consent_type' => 'ADULT_SELF', 'waiver_version' => smash_config()['waiverVersion']], $row);
+
+// A database created before these columns existed is upgraded in place
+$file = tempnam(sys_get_temp_dir(), 'so');
+$old = new PDO("sqlite:$file");
+$old->exec('CREATE TABLE registrations (reference TEXT PRIMARY KEY, created_at TEXT, first_name TEXT, last_name TEXT, dob TEXT, sex TEXT, club TEXT,
+    email TEXT, phone TEXT, guardian_name TEXT, guardian_relationship TEXT, guardian_email TEXT, guardian_phone TEXT,
+    waiver_version TEXT, waiver_signature TEXT, photo_optout INTEGER, payment TEXT, amount INTEGER, paid_at TEXT, cancelled_at TEXT)');
+$old = null;
+check('old database still takes entries', 'entered', save(smash_db("sqlite:$file"), entry())['entries'][0]['status']);
+@unlink($file);
 
 // Registration window and Stripe signature
 $now = new DateTimeImmutable('2027-01-10 12:00', new DateTimeZone('America/Regina'));

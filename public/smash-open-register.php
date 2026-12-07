@@ -24,6 +24,8 @@ if (($result['clean']['payment'] ?? '') === 'card' && $cardKey === '') {
 naa_fail_on_errors($result['errors']);
 $score = naa_require_captcha('smash_register');
 $entry = $result['clean'];
+// Part of the consent record. Cloudflare passes the visitor's own address in this header.
+$entry['ip'] = filter_var($_SERVER['HTTP_CF_CONNECTING_IP'] ?? ($_SERVER['REMOTE_ADDR'] ?? ''), FILTER_VALIDATE_IP) ?: '';
 
 try {
     $path = defined('SMASH_DB_PATH') ? SMASH_DB_PATH : dirname(__DIR__) . '/private/smash-open.sqlite';

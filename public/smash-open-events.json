@@ -1,5 +1,5 @@
 {
-  "waiverVersion": "draft-2026-12-07",
+  "waiverVersion": "2027-v1",
   "events": {
     "U11BS": { "name": "U11 Boys Singles", "group": "U11", "type": "singles", "sex": "M", "fee": 30, "cap": null },
     "U11GS": { "name": "U11 Girls Singles", "group": "U11", "type": "singles", "sex": "F", "fee": 30, "cap": null },

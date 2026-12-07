@@ -1,0 +1,117 @@
+---
+// Version must match waiverVersion in public/smash-open-events.json. Change both when the wording changes.
+import Layout from '../../../../../../layouts/Layout.astro';
+import Header from '../../../../../../components/Header.astro';
+import Footer from '../../../../../../components/Footer.astro';
+import config from '../../../../../../../public/smash-open-events.json';
+---
+
+<Layout
+  title="Participant Waiver | National Smash Open 2027"
+  description="Release of liability, waiver of claims, assumption of risks and indemnity agreement for National Smash Open 2027."
+  noindex={true}
+>
+  <Header />
+
+  <article class="waiver">
+    <h1>Release of Liability, Waiver of Claims, Assumption of Risks and Indemnity Agreement</h1>
+    <p class="meta">National Smash Open 2027 &middot; Saturday, February 27, 2027 &middot; Green and Gold Gym, University of Regina &middot; Version {config.waiverVersion}</p>
+
+    <p class="warning">
+      <strong>Please read carefully.</strong> By accepting this agreement you give up certain legal rights, including the right to sue
+      the Released Parties for injury, loss or damage, even if caused by their negligence.
+    </p>
+
+    <h2>1. Who is covered</h2>
+    <p>
+      In this agreement, <strong>Participant</strong> means the player named on the entry form. <strong>Released Parties</strong> means
+      National Athletics Academy Inc. and its directors, officers, employees, coaches, officials, volunteers, sponsors and agents, and
+      the University of Regina, as owner of the venue, and its governors, officers, employees and agents.
+    </p>
+
+    <h2>2. Risks of taking part</h2>
+    <p>Badminton and tournament play are physically demanding. Risks include, but are not limited to:</p>
+    <ul>
+      <li>collisions with other players, spectators, officials, net posts, nets, walls, benches or other equipment;</li>
+      <li>being struck by a racquet or a shuttlecock, including injury to the eyes, face or teeth;</li>
+      <li>slips, trips and falls on court surfaces, including surfaces that are wet or uneven;</li>
+      <li>sprains, strains, fractures, dislocations, head injury and concussion;</li>
+      <li>illness or injury from sudden or sustained physical exertion, including heart events, fainting and dehydration;</li>
+      <li>exposure to communicable illness; and</li>
+      <li>loss of or damage to personal property.</li>
+    </ul>
+    <p>Some of these may cause serious or permanent injury or death. The Participant freely accepts and assumes all of these risks.</p>
+
+    <h2>3. Release of liability and waiver of claims</h2>
+    <p>
+      In return for being allowed to take part, and to the fullest extent permitted by law, the Participant releases the Released Parties
+      and waives all claims against them for any injury, death, loss, damage or expense arising from taking part in or attending the event,
+      <strong>from any cause, including negligence, breach of contract, or breach of any duty of care, including any duty owed as an occupier of the venue, on the part of the Released Parties.</strong>
+    </p>
+
+    <h2>4. Indemnity</h2>
+    <p>
+      The Participant will indemnify and hold harmless the Released Parties against claims, losses and costs, including reasonable legal costs,
+      arising from the Participant's own conduct or breach of this agreement, including claims made by other people.
+    </p>
+
+    <h2>5. Players under 18: parent or legal guardian</h2>
+    <p>If the Participant will be under 18 on the day of the event, the person accepting this agreement states and agrees that:</p>
+    <ul>
+      <li>they are the Participant's parent or legal guardian and have authority to act for the Participant;</li>
+      <li>they have read this agreement, understand the risks, have explained them to the Participant as appropriate to their age, and consent to the Participant taking part;</li>
+      <li>they accept this agreement for themselves and on behalf of the Participant, to the extent permitted by law; and</li>
+      <li><strong>they will indemnify and hold harmless the Released Parties against any claim, loss or cost, including reasonable legal costs, brought by or on behalf of the Participant arising from the Participant taking part in the event, to the extent permitted by law.</strong></li>
+    </ul>
+
+    <h2>6. Emergency medical authorization</h2>
+    <p>
+      If the Participant is injured or becomes ill and a parent, guardian or emergency contact cannot be reached right away, the Released Parties
+      may arrange first aid, call an ambulance and arrange medical treatment considered necessary. The Participant, or the parent or guardian, is
+      responsible for the cost. Arranging this care does not create any liability for the Released Parties.
+    </p>
+
+    <h2>7. Health and conduct</h2>
+    <p>
+      The Participant is fit to take part, will tell tournament staff about any condition that may affect safe play, will follow the tournament rules
+      and the directions of officials and venue staff, and will stop playing if feeling unwell or unsafe.
+    </p>
+
+    <h2>8. Unsanctioned event and insurance</h2>
+    <p>
+      This is an independent event. It is not sanctioned by or affiliated with Badminton Canada or Sask Badminton, and no provincial or national
+      sport organization insurance applies to it. Participants are responsible for their own health, accident and property insurance.
+    </p>
+
+    <h2>9. Photos and video</h2>
+    <p>
+      Photos and video taken at the event may be used to promote it, unless the opt-out box is ticked on the entry form.
+    </p>
+
+    <h2>10. General</h2>
+    <p>
+      This agreement is governed by the laws of Saskatchewan and the federal laws of Canada that apply there, and any dispute is to be heard by the
+      courts of Saskatchewan. If any part cannot be enforced, the rest remains in effect. It binds the Participant's heirs, executors, administrators
+      and representatives. Ticking the acceptance box and submitting the entry form, with a typed signature where one is asked for, has the same effect
+      as signing it. The person accepting has read and understood it and does so voluntarily.
+    </p>
+
+    <p class="meta">
+      Questions before accepting: <!--email_off-->info@naacanada.org<!--/email_off--> or (306) 330-9559. See also the
+      <a href="/terms/#tournaments">Terms of Use</a> and <a href="/privacy/#tournaments">Privacy Policy</a>.
+    </p>
+  </article>
+
+  <Footer />
+</Layout>
+
+<style>
+  .waiver { max-width: 760px; margin: 0 auto; padding: 9.25rem 1.25rem 3rem; color: #1e293b; line-height: 1.7; }
+  h1 { font-size: clamp(1.4rem, 4.5vw, 2rem); line-height: 1.25; color: var(--color-naa-navy); margin-bottom: 0.75rem; }
+  h2 { font-size: 1.1rem; color: var(--color-naa-navy); margin: 1.5rem 0 0.4rem; }
+  p { margin-bottom: 0.75rem; }
+  ul { list-style: disc; padding-left: 1.25rem; margin-bottom: 0.75rem; }
+  a { color: var(--color-naa-maroon); font-weight: 700; }
+  .meta { font-size: 0.85rem; color: #64748b; }
+  .warning { border: 2px solid var(--color-naa-maroon); border-radius: 12px; padding: 0.85rem 1rem; }
+</style>

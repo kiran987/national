@@ -28,9 +28,10 @@ function smash_age_on(string $dob, string $date): int
     return (new DateTimeImmutable($dob))->diff(new DateTimeImmutable($date))->y;
 }
 
-function smash_needs_waiver(string $dob): bool
+/** Under 18 on tournament day: a parent or legal guardian accepts the waiver. */
+function smash_is_minor(string $dob): bool
 {
-    return smash_age_on($dob, SMASH_EVENT_DAY) < 19;
+    return smash_age_on($dob, SMASH_EVENT_DAY) < 18;
 }
 
 /** Groups the player may enter: their own and any above it. */
@@ -80,7 +81,7 @@ function smash_validate(array $in): array
     if (!in_array($c['sex'], ['M', 'F'], true)) {
         $errors[] = 'Select male or female for the player.';
     }
-    $c['minor'] = smash_needs_waiver($c['dob']);
+    $c['minor'] = smash_is_minor($c['dob']);
     if ($c['minor']) {
         $c['email'] = $c['phone'] = ''; // contact goes through the parent or guardian
     }
@@ -129,7 +130,7 @@ function smash_validate(array $in): array
             $c['partner_email'] = mb_substr($get('partner_email'), 0, 120);
             $c['partner_phone'] = mb_substr($get('partner_phone'), 0, 30);
             if (!filter_var($c['partner_email'], FILTER_VALIDATE_EMAIL) || strlen(preg_replace('/\D/', '', $c['partner_phone'])) < 10) {
-                $errors[] = smash_needs_waiver($c['dob'])
+                $errors[] = smash_is_minor($c['dob'])
                     ? 'Enter the email and mobile number of your partner\'s parent.'
                     : 'Enter your partner\'s email and mobile number.';
             }
@@ -141,16 +142,16 @@ function smash_validate(array $in): array
         foreach (['guardian_name', 'guardian_relationship', 'guardian_email', 'guardian_phone', 'waiver_signature'] as $k) {
             $c[$k] = mb_substr($get($k), 0, 120);
         }
-        if (!smash_valid_name($c['guardian_name']) || $c['guardian_relationship'] === ''
+        if (!smash_valid_name($c['guardian_name']) || !in_array($c['guardian_relationship'], ['Parent', 'Legal Guardian'], true)
             || !filter_var($c['guardian_email'], FILTER_VALIDATE_EMAIL) || $c['guardian_phone'] === '') {
-            $errors[] = 'Parent or guardian name, relationship, email and phone are required.';
+            $errors[] = 'Parent or legal guardian name, relationship, email and phone are required.';
         }
-        if ($get('waiver_agree') !== '1' || !smash_valid_name($c['waiver_signature'])) {
-            $errors[] = 'A parent or guardian must agree to the waiver and type their name.';
+        if (!smash_valid_name($c['waiver_signature'])) {
+            $errors[] = 'A parent or guardian must type their full name to sign.';
         }
     }
     if ($get('notice') !== '1') {
-        $errors[] = 'Accept the injury, liability and refund terms.';
+        $errors[] = 'Accept the waiver and tournament terms.';
     }
     if ($get('privacy') !== '1') {
         $errors[] = 'Accept the privacy policy.';
@@ -172,6 +173,13 @@ function smash_db(string $dsn): PDO
     $db->exec('CREATE TABLE IF NOT EXISTS entries (
         reference TEXT, event TEXT, type TEXT, player_key TEXT, slot_key TEXT, status TEXT,
         needs_approval INTEGER, partner_name TEXT, partner_key TEXT, partner_email TEXT, partner_phone TEXT)');
+    // Consent record columns, added to databases created before they existed.
+    $have = array_column($db->query('PRAGMA table_info(registrations)')->fetchAll(), 'name');
+    foreach (['consent_type', 'accepted_at', 'accepted_ip'] as $column) {
+        if (!in_array($column, $have, true)) {
+            $db->exec("ALTER TABLE registrations ADD COLUMN $column TEXT");
+        }
+    }
     return $db;
 }
 
@@ -262,10 +270,11 @@ function smash_register(PDO $db, array $c): array
             $amount += $status === 'entered' ? $ev['fee'] : 0;
             $out[] = ['event' => $ev['name'], 'status' => $status, 'fee' => $ev['fee'], 'needs_partner' => $needsPartner];
         }
-        smash_query($db, 'INSERT INTO registrations VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,NULL)', [
+        smash_query($db, 'INSERT INTO registrations VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,NULL,?,?,?)', [
             $ref, date('c'), $c['first_name'], $c['last_name'], $c['dob'], $c['sex'], $c['club'], $c['email'], $c['phone'],
             $c['guardian_name'], $c['guardian_relationship'], $c['guardian_email'], $c['guardian_phone'],
-            $c['minor'] ? smash_config()['waiverVersion'] : '', $c['waiver_signature'], (int)$c['photo_optout'], $c['payment'], $amount,
+            smash_config()['waiverVersion'], $c['waiver_signature'], (int)$c['photo_optout'], $c['payment'], $amount,
+            $c['minor'] ? 'PARENT_GUARDIAN' : 'ADULT_SELF', date('c'), $c['ip'] ?? '',
         ]);
         return ['reference' => $ref, 'amount' => $amount, 'entries' => $out];
     });
@@ -403,9 +412,10 @@ function smash_notice_body(array $c, array $saved): string
     if ($c['minor']) {
         array_push($lines, '', 'PARENT OR GUARDIAN', "Guardian: {$c['guardian_name']} ({$c['guardian_relationship']})",
             "Guardian email: {$c['guardian_email']}", "Guardian phone: {$c['guardian_phone']}",
-            "Waiver signed by: {$c['waiver_signature']}", 'Waiver version: ' . smash_config()['waiverVersion']);
+            "Waiver signed by: {$c['waiver_signature']}");
     }
-    array_push($lines, '', 'PAYMENT AND CONSENT', "Amount due: \${$saved['amount']} CAD", "Payment: {$c['payment']}",
+    array_push($lines, '', 'PAYMENT AND CONSENT', 'Waiver accepted by: ' . ($c['minor'] ? 'parent or legal guardian' : 'the player (18 or older)'),
+        'Waiver version: ' . smash_config()['waiverVersion'], "Amount due: \${$saved['amount']} CAD", "Payment: {$c['payment']}",
         'Photos: ' . ($c['photo_optout'] ? 'OPTED OUT' : 'allowed'));
     return implode("\n", $lines) . "\n";
 }

@@ -3,6 +3,8 @@ import Layout from '../../../../../../layouts/Layout.astro';
 import Header from '../../../../../../components/Header.astro';
 import Footer from '../../../../../../components/Footer.astro';
 import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro';
+
+const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/';
 ---
 
 <Layout
@@ -78,21 +80,18 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
           <p class="so-hint" id="so-partner-hint"></p>
         </fieldset>
 
-        <fieldset id="so-guardian" hidden disabled>
-          <legend>3. Parent or guardian (player is under 19)</legend>
+        <fieldset id="so-guardian" class="so-guardian" hidden disabled>
+          <legend>3. Parent or legal guardian required</legend>
+          <p class="so-hint">Because this player will be under 18 on tournament day, a parent or legal guardian must complete this section and accept the waiver on their behalf.</p>
           <div class="form-grid-2">
-            <label class="form-group"><span class="form-label">Full name *</span><input class="form-input" name="guardian_name" required maxlength="60" /></label>
-            <label class="form-group"><span class="form-label">Relationship *</span><input class="form-input" name="guardian_relationship" required maxlength="40" /></label>
-            <label class="form-group"><span class="form-label">Email *</span><input class="form-input" type="email" name="guardian_email" required /></label>
-            <label class="form-group"><span class="form-label">Phone *</span><input class="form-input" type="tel" name="guardian_phone" required maxlength="30" /></label>
+            <label class="form-group"><span class="form-label">Parent / guardian full name *</span><input class="form-input" name="guardian_name" required maxlength="60" /></label>
+            <label class="form-group"><span class="form-label">Relationship to player *</span>
+              <select class="form-input form-select" name="guardian_relationship" required><option value="">Select&hellip;</option><option>Parent</option><option>Legal Guardian</option></select>
+            </label>
+            <label class="form-group"><span class="form-label">Guardian email *</span><input class="form-input" type="email" name="guardian_email" required /></label>
+            <label class="form-group"><span class="form-label">Guardian emergency phone *</span><input class="form-input" type="tel" name="guardian_phone" required maxlength="30" /></label>
           </div>
-          <div class="so-terms">
-            <strong>Waiver.</strong> Badminton is a high-intensity, physically demanding sport. I am the parent or legal guardian of this player.
-            I consent to the player taking part, acknowledge the player participates at their own risk, and acknowledge personal responsibility
-            for injury, property loss or damage.
-          </div>
-          <label class="so-check"><input type="checkbox" name="waiver_agree" value="1" required /><span>I agree to the waiver *</span></label>
-          <label class="form-group"><span class="form-label">Type your full name as your signature *</span><input class="form-input" name="waiver_signature" required maxlength="60" /></label>
+          <label class="form-group"><span class="form-label">Type your full legal name to sign *</span><input class="form-input" name="waiver_signature" required maxlength="60" /></label>
         </fieldset>
 
         <fieldset>
@@ -103,9 +102,19 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
             <p><strong>Refunds.</strong> Full refund minus a $5 processing fee for cancellations requested in writing before Feb 15, 2027. No refunds after draws are published on Feb 20, 2027.</p>
             <p><strong>Format.</strong> Independent, unsanctioned event. Categories may be combined and formats adjusted based on entries.</p>
           </div>
-          <label class="so-check"><input type="checkbox" name="notice" value="1" required /><span>I accept the injury, liability, refund and format terms and the <a href="/terms/#tournaments" target="_blank" rel="noopener">Terms of Use</a> *</span></label>
-          <label class="so-check"><input type="checkbox" name="privacy" value="1" required /><span>I accept the <a href="/privacy/" target="_blank" rel="noopener">privacy policy</a> *</span></label>
-          <label class="so-check"><input type="checkbox" name="photo_optout" value="1" /><span>Do not use photos or video of this player for promotion</span></label>
+          <label class="so-check"><input type="checkbox" name="notice" value="1" required data-label="Accept the waiver and terms" /><span>
+            <span data-when="unset">I have read and accept the <a href={waiver} target="_blank" rel="noopener">Participant Waiver &amp; Release of Liability</a>, the tournament terms above and the <a href="/terms/#tournaments" target="_blank" rel="noopener">Terms of Use</a> *</span>
+            <span data-when="adult" hidden>I am 18 years of age or older and I have read and accept the <a href={waiver} target="_blank" rel="noopener">Participant Waiver &amp; Release of Liability</a>, the tournament terms above and the <a href="/terms/#tournaments" target="_blank" rel="noopener">Terms of Use</a> *</span>
+            <span data-when="minor" hidden>I am the parent or legal guardian of the player named above. I have read and accept the <a href={waiver} target="_blank" rel="noopener">Participant Waiver &amp; Release of Liability</a> (including the parent/guardian indemnity), the tournament terms above and the <a href="/terms/#tournaments" target="_blank" rel="noopener">Terms of Use</a> on their behalf *</span>
+          </span></label>
+          <label class="so-check"><input type="checkbox" name="privacy" value="1" required data-label="Accept the privacy policy" /><span>
+            <span data-when="unset adult">I accept the <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a> *</span>
+            <span data-when="minor" hidden>I accept the <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a> on behalf of myself and the player *</span>
+          </span></label>
+          <label class="so-check"><input type="checkbox" name="photo_optout" value="1" /><span>
+            <span data-when="adult" hidden>Do not use photos or video of me for event promotion</span>
+            <span data-when="unset minor">Do not use photos or video of this player for event promotion</span>
+          </span></label>
         </fieldset>
 
         <fieldset>
@@ -203,9 +212,17 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
     }
   }
 
+  let consentState = 'unset';
   function refresh() {
     const dob = field('dob').value;
-    const minor = !!dob && ageOn(dob, '2027-02-27') < 19;
+    const minor = !!dob && ageOn(dob, '2027-02-27') < 18;
+    const state = !dob ? 'unset' : minor ? 'minor' : 'adult';
+    // Consent given for one kind of player must not carry over to another.
+    if (state !== consentState) {
+      if (consentState !== 'unset') field('notice').checked = field('privacy').checked = false;
+      consentState = state;
+    }
+    form.querySelectorAll<HTMLElement>('[data-when]').forEach((text) => (text.hidden = !text.dataset.when!.split(' ').includes(state)));
     const show = (id: string, on: boolean) => {
       const set = el(id) as HTMLFieldSetElement;
       set.hidden = set.disabled = !on;
@@ -223,9 +240,9 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
       ? 'We will try to match you with a partner, but a match is not guaranteed.'
       : minor
       ? "We use these to ask your partner's parent to complete your partner's entry: date of birth, signed waiver and payment. The pair is entered once both have registered."
-      : 'We use these to ask your partner to complete their own entry. The pair is entered once both have registered.';
+      : 'We use these to ask your partner to complete their own entry and accept the waiver. The pair is entered once both have registered.';
     if (!noPartner) el('so-partner-hint').textContent += ' Give these details only with their permission.';
-    // Under 19: the parent's contact details are used instead of the player's.
+    // Under 18: the parent's contact details are used instead of the player's.
     form.querySelectorAll<HTMLElement>('[data-adult-only]').forEach((label) => {
       label.hidden = minor;
       label.querySelector('input')!.disabled = minor;
@@ -263,6 +280,7 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
 
   type Control = HTMLInputElement | HTMLSelectElement;
   function labelOf(control: Control) {
+    if (control.dataset.label) return control.dataset.label;
     if ([month, day, year].includes(control as HTMLSelectElement)) return 'Date of birth';
     const label = control.closest('label');
     const text = (label?.querySelector('.form-label') ?? label)?.textContent || control.getAttribute('aria-label') || control.name;
@@ -379,6 +397,8 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
   #so-popup h2 { font-size: 1.2rem; color: var(--color-naa-navy); margin-bottom: 0.75rem; }
   #so-popup ul { list-style: disc; padding-left: 1.25rem; margin-bottom: 1.25rem; color: #334155; line-height: 1.7; max-height: 50vh; overflow: auto; }
   #so-popup button { width: 100%; justify-content: center; }
+  .so-guardian { border: 2px solid var(--color-naa-gold); background: #fffdf7; }
+  .so-check span[hidden] { display: none; }
   .so-hint { font-size: 0.85rem; color: #4b5563; margin-bottom: 1rem; }
   .so-terms { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; font-size: 0.87rem; line-height: 1.6; color: #334155; margin-bottom: 1rem; display: grid; gap: 0.5rem; }
   .so-check { display: flex; gap: 0.65rem; align-items: flex-start; margin-bottom: 0.75rem; font-size: 0.92rem; color: #1e293b; cursor: pointer; }

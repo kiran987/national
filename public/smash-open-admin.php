@@ -37,10 +37,11 @@ if (isset($actions[$command])) {
     exit($ok ? 0 : 1);
 }
 if ($command === 'list') {
-    $rows = smash_query($db, 'SELECT r.reference, r.first_name, r.last_name, r.dob, r.paid_at, r.waiver_signature, r.photo_optout, r.sex, e.event, e.status, e.type, e.partner_name
+    $rows = smash_query($db, 'SELECT r.reference, r.first_name, r.last_name, r.dob, r.paid_at, r.waiver_signature, r.photo_optout, r.sex, r.consent_type, e.event, e.status, e.type, e.partner_name
         FROM entries e JOIN registrations r USING (reference) ORDER BY r.last_name, r.first_name')->fetchAll();
     foreach ($rows as $r) {
-        $waiver = !smash_needs_waiver($r['dob']) ? 'adult' : ($r['waiver_signature'] !== '' ? 'waiver on file' : 'NO WAIVER');
+        $waiver = $r['consent_type'] === 'ADULT_SELF' ? 'waiver: self'
+            : ($r['waiver_signature'] !== '' ? "waiver: {$r['waiver_signature']}" : 'NO WAIVER');
         echo implode(' | ', [$r['reference'], "{$r['first_name']} {$r['last_name']}", smash_config()['events'][$r['event']]['name'], $r['status'], $r['paid_at'] ? 'paid' : 'unpaid', $waiver, $r['photo_optout'] ? 'NO PHOTOS' : '', $r['type'] !== 'doubles' ? '' : ($r['partner_name'] !== '' ? "with {$r['partner_name']}" : "NEEDS PARTNER ({$r['sex']})")]) . "\n";
     }
     exit;
