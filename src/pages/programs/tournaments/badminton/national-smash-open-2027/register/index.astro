@@ -34,7 +34,16 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
           <div class="form-grid-2">
             <label class="form-group"><span class="form-label">First name *</span><input class="form-input" name="first_name" required maxlength="60" /></label>
             <label class="form-group"><span class="form-label">Last name *</span><input class="form-input" name="last_name" required maxlength="60" /></label>
-            <label class="form-group"><span class="form-label">Date of birth *</span><input class="form-input" type="date" name="dob" required min="1930-01-01" max="2017-12-31" /></label>
+            <div class="form-group" role="group" aria-labelledby="so-dob-label">
+              <span class="form-label" id="so-dob-label">Date of birth *</span>
+              <div class="so-dob">
+                <select class="form-input form-select" id="so-month" required aria-label="Birth month" autocomplete="bday-month"><option value="">Month</option></select>
+                <select class="form-input form-select" id="so-day" required aria-label="Birth day" autocomplete="bday-day"><option value="">Day</option></select>
+                <select class="form-input form-select" id="so-year" required aria-label="Birth year" autocomplete="bday-year"><option value="">Year</option></select>
+              </div>
+              <input type="hidden" name="dob" />
+              <span class="so-dob-hint">Players must be born in 2017 or earlier (age 9 and up).</span>
+            </div>
             <label class="form-group"><span class="form-label">Sex *</span>
               <select class="form-input form-select" name="sex" required><option value="">Select&hellip;</option><option value="M">Male</option><option value="F">Female</option></select>
             </label>
@@ -47,7 +56,6 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
         <fieldset>
           <legend>2. Events</legend>
           <p class="so-hint">Up to 1 singles and 1 doubles. Enter date of birth and sex to see your events. Age groups use your age on December 31, 2026; U11 is ages 9 and 10, the youngest we take. You may play up in any higher group.</p>
-          <p id="so-young" class="so-note so-bad" role="alert" hidden>Players must be at least 9 years old on December 31, 2026 to enter.</p>
           <div class="form-grid-2">
             <label class="form-group"><span class="form-label">Singles</span><select class="form-input form-select" name="singles"></select></label>
             <label class="form-group"><span class="form-label">Doubles</span><select class="form-input form-select" name="doubles"></select></label>
@@ -106,6 +114,12 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
         <button type="submit" id="so-submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;" disabled>Submit entry</button>
         <RecaptchaNotice action="smash_register" />
       </form>
+
+      <dialog id="so-popup" aria-labelledby="so-popup-title">
+        <h2 id="so-popup-title"></h2>
+        <ul id="so-popup-list"></ul>
+        <button type="button" id="so-popup-ok" class="btn btn-primary">OK</button>
+      </dialog>
     </div>
   </section>
 
@@ -130,6 +144,33 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
     return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
   }
   const tooYoung = (dob: string) => dob > '2017-12-31';
+
+  // Date of birth as three lists: far easier than the browser's calendar on phones.
+  const month = el('so-month') as HTMLSelectElement;
+  const day = el('so-day') as HTMLSelectElement;
+  const year = el('so-year') as HTMLSelectElement;
+  ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    .forEach((name, i) => month.add(new Option(name, String(i + 1).padStart(2, '0'))));
+  for (let y = 2017; y >= 1930; y--) year.add(new Option(String(y), String(y)));
+  function fillDays() {
+    const keep = day.value;
+    const last = new Date(Number(year.value) || 2000, Number(month.value) || 1, 0).getDate();
+    day.replaceChildren(new Option('Day', ''));
+    for (let d = 1; d <= last; d++) day.add(new Option(String(d), String(d).padStart(2, '0')));
+    day.value = Number(keep) <= last ? keep : '';
+  }
+  function setDob() {
+    field('dob').value = year.value && month.value && day.value ? `${year.value}-${month.value}-${day.value}` : '';
+  }
+  fillDays();
+  [month, day, year].forEach((select) =>
+    select.addEventListener('change', () => {
+      if (select !== day) fillDays();
+      setDob();
+      fillEvents();
+      refresh();
+    }),
+  );
   function groups(dob: string): string[] {
     if (tooYoung(dob)) return [];
     const ladder = ['U11', 'U13', 'U15', 'U17', 'U19', 'Open'];
@@ -163,7 +204,6 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
       const set = el(id) as HTMLFieldSetElement;
       set.hidden = set.disabled = !on;
     };
-    el('so-young').hidden = !dob || !tooYoung(dob);
     show('so-guardian', minor);
     show('so-partner', field('doubles').value !== '');
     const noPartner = field('partner_needed').checked;
@@ -193,8 +233,47 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
     if (name === 'dob' || name === 'sex') fillEvents();
     refresh();
   });
+  setDob();
   fillEvents();
   refresh();
+
+  // One popup for anything that stops the form from being sent.
+  const popup = el('so-popup') as HTMLDialogElement;
+  let returnTo: HTMLElement | null = null;
+  function showPopup(title: string, items: string[], focus: HTMLElement | null = null) {
+    el('so-popup-title').textContent = title;
+    el('so-popup-list').replaceChildren(
+      ...items.map((text) => Object.assign(document.createElement('li'), { textContent: text })),
+    );
+    returnTo = focus;
+    popup.showModal();
+  }
+  el('so-popup-ok').addEventListener('click', () => popup.close());
+  popup.addEventListener('close', () => {
+    returnTo?.scrollIntoView({ block: 'center' });
+    returnTo?.focus({ preventScroll: true });
+  });
+
+  type Control = HTMLInputElement | HTMLSelectElement;
+  function labelOf(control: Control) {
+    if ([month, day, year].includes(control as HTMLSelectElement)) return 'Date of birth';
+    const label = control.closest('label');
+    const text = (label?.querySelector('.form-label') ?? label)?.textContent || control.getAttribute('aria-label') || control.name;
+    return text.replace('*', '').trim() || control.getAttribute('aria-label') || control.name;
+  }
+  function missingFields() {
+    const bad = Array.from(form.querySelectorAll<Control>('input, select')).filter((c) => c.willValidate && !c.validity.valid);
+    form.querySelectorAll('.so-invalid').forEach((c) => c.classList.remove('so-invalid'));
+    bad.forEach((c) => c.classList.add('so-invalid'));
+    const names = bad.map((c) => (c.validity.valueMissing ? labelOf(c) : `${labelOf(c)} (check what you typed)`));
+    let first: HTMLElement | null = bad[0] ?? null;
+    if (!field('singles').value && !field('doubles').value) {
+      names.push('At least one event (singles or doubles)');
+      first = first ?? field('singles');
+    }
+    return { names: [...new Set(names)], first };
+  }
+  form.addEventListener('change', (e) => (e.target as HTMLElement).classList.remove('so-invalid'));
 
   function note(text: string) {
     el('so-status').textContent = text;
@@ -203,6 +282,7 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
   function fail(text: string) {
     el('so-error').textContent = text;
     el('so-error').hidden = false;
+    showPopup('Your entry was not sent', [text]);
   }
 
   const endpoint = '/smash-open-register.php';
@@ -229,8 +309,8 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     el('so-error').hidden = true;
-    if (!form.reportValidity()) return;
-    if (!field('singles').value && !field('doubles').value) return fail('Choose at least one event.');
+    const missing = missingFields();
+    if (missing.names.length) return showPopup('Please complete these fields', missing.names, missing.first);
     submit.disabled = true;
     submit.textContent = 'Sending…';
     try {
@@ -264,6 +344,15 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
   fieldset { border: 0; border-top: 2px solid var(--color-naa-grey); padding: 1.25rem 0 0.5rem; margin: 0; min-width: 0; }
   legend { float: left; width: 100%; font-family: var(--font-outfit); font-weight: 800; color: var(--color-naa-navy); font-size: 1.15rem; margin-bottom: 1rem; }
   legend + * { clear: both; }
+  .so-dob { display: grid; grid-template-columns: 1.5fr 1fr 1.15fr; gap: 0.5rem; }
+  .so-dob select { padding-left: 0.65rem; padding-right: 1.6rem; background-position: right 0.4rem center; min-width: 0; }
+  .so-dob-hint { display: block; font-size: 0.8rem; color: #64748b; margin-top: 0.35rem; }
+  .so-invalid { outline: 2px solid #dc2626; outline-offset: 1px; }
+  #so-popup { border: 0; border-radius: 16px; padding: 1.5rem; width: min(90vw, 420px); margin: auto; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); }
+  #so-popup::backdrop { background: rgba(2, 31, 71, 0.6); }
+  #so-popup h2 { font-size: 1.2rem; color: var(--color-naa-navy); margin-bottom: 0.75rem; }
+  #so-popup ul { list-style: disc; padding-left: 1.25rem; margin-bottom: 1.25rem; color: #334155; line-height: 1.7; max-height: 50vh; overflow: auto; }
+  #so-popup button { width: 100%; justify-content: center; }
   .so-hint { font-size: 0.85rem; color: #4b5563; margin-bottom: 1rem; }
   .so-terms { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; font-size: 0.87rem; line-height: 1.6; color: #334155; margin-bottom: 1rem; display: grid; gap: 0.5rem; }
   .so-check { display: flex; gap: 0.65rem; align-items: flex-start; margin-bottom: 0.75rem; font-size: 0.92rem; color: #1e293b; cursor: pointer; }

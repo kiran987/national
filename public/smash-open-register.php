@@ -35,19 +35,6 @@ try {
     naa_json(500, ['success' => false, 'error' => 'We could not save your entry. Please email info@naacanada.org.']);
 }
 
-// Full registration details to the admin mailbox; replying goes to the person who pays.
-$payer = $entry['minor'] ? $entry['guardian_email'] : $entry['email'];
-$sent = naa_send_mail(
-    "[Smash Open entry] {$saved['reference']}",
-    smash_notice_body($entry, $saved),
-    $payer,
-    $score,
-    'admin@naacanada.org'
-);
-if (!$sent) {
-    error_log("Smash Open: admin email failed for {$saved['reference']} (entry is saved)");
-}
-
 $response = ['success' => true] + $saved + ['payment' => $entry['payment']];
 
 if ($entry['payment'] === 'card' && $saved['amount'] > 0) {
@@ -84,4 +71,17 @@ if ($entry['payment'] === 'card' && $saved['amount'] > 0) {
     }
 }
 
-naa_json(200, $response);
+// Answer the player first: sending mail takes longer than everything else.
+header('Content-Type: application/json');
+header('X-Content-Type-Options: nosniff');
+echo json_encode($response);
+session_write_close();
+if (function_exists('fastcgi_finish_request')) {
+    fastcgi_finish_request();
+}
+
+// Full registration details to the admin mailbox; replying goes to the person who pays.
+$payer = $entry['minor'] ? $entry['guardian_email'] : $entry['email'];
+if (!naa_send_mail("[Smash Open entry] {$saved['reference']}", smash_notice_body($entry, $saved), $payer, $score, 'admin@naacanada.org')) {
+    error_log("Smash Open: admin email failed for {$saved['reference']} (entry is saved)");
+}
