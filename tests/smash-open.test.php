@@ -257,6 +257,28 @@ check('designed email promises the refund', true, str_contains($mail['html'], 'd
 $named = save($db, entry(['first_name' => 'Named', 'singles' => '', 'doubles' => 'WD', 'partner_name' => 'Sam Lee']));
 check('no refund line when a partner is named', false, str_contains(smash_confirmation($db, $named['reference'])['html'], 'doubles fee is refunded'));
 
+// Entry limits from the tournament plan (doubles are counted in pairs)
+$caps = array_column(smash_config()['events'], 'cap', 'name');
+foreach (['U11', 'U13', 'U15', 'U17', 'U19'] as $g) {
+    check("$g limits", [9, 9, 8], [$caps["$g Boys Singles"], $caps["$g Girls Singles"], $caps["$g Open Doubles"]]);
+}
+check('adult limits', [12, 8, 8, 6, 8], [$caps["Men's Singles"], $caps["Women's Singles"], $caps["Men's Doubles"], $caps["Women's Doubles"], $caps['Mixed Doubles']]);
+check('172 entries in total', 172, array_sum($caps));
+$db = smash_db('sqlite::memory:');
+foreach (range('A', 'I') as $letter) {
+    $ninth = save($db, junior(['first_name' => 'Boy' . $letter]));
+}
+check('ninth boy gets a place', 'entered', $ninth['entries'][0]['status']);
+$tenth = save($db, junior(['first_name' => 'BoyJ']));
+check('tenth boy is waitlisted and not charged', ['waitlist', 0], [$tenth['entries'][0]['status'], $tenth['amount']]);
+$db = smash_db('sqlite::memory:');
+$pairOf = static fn(string $first) => junior(['first_name' => $first, 'singles' => '', 'doubles' => 'U15OD', 'partner_name' => "$first Mate"]);
+foreach (range('A', 'H') as $letter) {
+    $eighth = save($db, $pairOf('Pair' . $letter));
+}
+check('eighth pair gets a place', 'entered', $eighth['entries'][0]['status']);
+check('ninth pair is waitlisted', 'waitlist', save($db, $pairOf('PairI'))['entries'][0]['status']);
+
 // Registration window and Stripe signature
 $now = new DateTimeImmutable('2027-01-10 12:00', new DateTimeZone('America/Regina'));
 check('closed unless switched on', false, smash_is_open(false, $now));
