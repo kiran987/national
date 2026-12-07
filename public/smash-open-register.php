@@ -9,6 +9,11 @@ $open = smash_is_open(defined('SMASH_REGISTRATION_OPEN') && SMASH_REGISTRATION_O
 $cardKey = defined('SMASH_STRIPE_SECRET_KEY') ? SMASH_STRIPE_SECRET_KEY : '';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    if (isset($_GET['invite'])) {
+        naa_rate_limit('smash-invite', 30);
+        $path = defined('SMASH_DB_PATH') ? SMASH_DB_PATH : dirname(__DIR__) . '/private/smash-open.sqlite';
+        naa_json(200, ['invite' => $open && is_string($_GET['invite']) ? smash_invite_lookup(smash_db('sqlite:' . $path), $_GET['invite']) : null]);
+    }
     naa_json(200, ['open' => $open, 'card' => $cardKey !== '']);
 }
 naa_require_post();
@@ -88,10 +93,7 @@ if (!naa_send_mail("[Smash Open entry] {$saved['reference']}", smash_notice_body
     error_log("Smash Open: admin email failed for {$saved['reference']} (entry is saved)");
 }
 
-// Card entries are confirmed by the Stripe webhook once paid; everything else is confirmed now.
+// Card entries get their mail from the Stripe webhook once paid; everything else gets it now.
 if (empty($response['checkoutUrl'])) {
-    $mail = smash_confirmation(smash_db('sqlite:' . $path), $saved['reference']);
-    if (!$mail || !naa_send_mail($mail['subject'], $mail['body'], NAA_MAIL_TO, 0.0, $mail['to'], false, $mail['html'])) {
-        error_log("Smash Open: confirmation email failed for {$saved['reference']}");
-    }
+    smash_send_entry_mail(smash_db('sqlite:' . $path), $saved['reference']);
 }

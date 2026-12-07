@@ -6,6 +6,7 @@
  *   php smash-open-admin.php match SO-AAAAAA SO-BBBBBB  pair two players without partners
  *   php smash-open-admin.php partners           named partners who have not registered yet
  *   php smash-open-admin.php confirm SO-XXXXXX  email the confirmation again
+ *   php smash-open-admin.php invite SO-XXXXXX   email the partner invitation again
  *   php smash-open-admin.php cancel SO-XXXXXX   cancel a registration
  *   php smash-open-admin.php export > medaldesk.csv
  */
@@ -31,6 +32,13 @@ if ($command === 'confirm') {
     $mail = smash_confirmation($db, $ref);
     $ok = $mail && naa_send_mail($mail['subject'], $mail['body'], NAA_MAIL_TO, 0.0, $mail['to'], false, $mail['html']);
     echo $ok ? "Confirmation sent for $ref\n" : "Not sent: check the reference $ref\n";
+    exit($ok ? 0 : 1);
+}
+if ($command === 'invite') {
+    require __DIR__ . '/mail-common.php';
+    $mail = smash_partner_invite($db, $ref);
+    $ok = $mail && naa_send_mail($mail['subject'], $mail['body'], NAA_MAIL_TO, 0.0, $mail['to'], false, $mail['html']);
+    echo $ok ? "Invitation sent for $ref\n" : "Not sent: no partner is waiting to register for $ref\n";
     exit($ok ? 0 : 1);
 }
 if ($command === 'match') {
@@ -73,5 +81,5 @@ if ($command === 'export') {
     }
     exit;
 }
-fwrite(STDERR, "Use: list | paid REF | match REF REF | partners | confirm REF | cancel REF | export\n");
+fwrite(STDERR, "Use: list | paid REF | match REF REF | partners | confirm REF | invite REF | cancel REF | export\n");
 exit(1);

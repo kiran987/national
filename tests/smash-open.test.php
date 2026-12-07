@@ -279,6 +279,53 @@ foreach (range('A', 'H') as $letter) {
 check('eighth pair gets a place', 'entered', $eighth['entries'][0]['status']);
 check('ninth pair is waitlisted', 'waitlist', save($db, $pairOf('PairI'))['entries'][0]['status']);
 
+// Invitation to a named doubles partner
+$db = smash_db('sqlite::memory:');
+$kid = save($db, junior(['first_name' => 'Asha', 'last_name' => 'Rao', 'doubles' => 'U15OD', 'partner_name' => 'Pat Ner']));
+$inv = smash_partner_invite($db, $kid['reference']);
+check('invitation goes to the partner contact', 'partner@example.com', $inv['to']);
+foreach (['Asha Rao', 'Pat Ner', 'Parent Person', '3065550101', 'parent@example.com', 'U15 Open Doubles', '$20', 'February 27, 2027', 'University of Regina', 'February 15, 2027', '/register/?invite=', '/waiver/'] as $expected) {
+    check("invitation includes $expected", true, str_contains($inv['html'], $expected));
+    check("text invitation includes $expected", true, str_contains($inv['body'], $expected));
+}
+check('no date of birth is shared', false, str_contains($inv['html'] . $inv['body'], '2013-03-01'));
+preg_match('/invite=([0-9a-f]{32})/', $inv['body'], $m);
+check('link carries a random code, not names', true, isset($m[1]));
+check('the code fills in the partner form', ['event' => 'U15OD', 'eventName' => 'U15 Open Doubles', 'you' => 'Pat Ner', 'partnerName' => 'Asha Rao', 'partnerEmail' => 'parent@example.com', 'partnerPhone' => '3065550101'], smash_invite_lookup($db, $m[1]));
+check('a made-up code gives nothing', null, smash_invite_lookup($db, str_repeat('0', 32)));
+save($db, junior(['first_name' => 'Pat', 'last_name' => 'Ner', 'singles' => '', 'doubles' => 'U15OD', 'partner_name' => 'Asha Rao']));
+check('no invitation once the partner has registered', null, smash_partner_invite($db, $kid['reference']));
+check('the code stops working once used', null, smash_invite_lookup($db, $m[1]));
+
+$db = smash_db('sqlite::memory:');
+$solo = save($db, entry(['singles' => '', 'doubles' => 'WD', 'partner_needed' => '1']));
+check('no invitation when asking to be matched', null, smash_partner_invite($db, $solo['reference']));
+$single = save($db, entry(['first_name' => 'Only']));
+check('no invitation for singles', null, smash_partner_invite($db, $single['reference']));
+$adult = save($db, entry(['first_name' => 'Grown', 'singles' => '', 'doubles' => 'XD', 'partner_name' => 'Sam Lee']));
+$inv = smash_partner_invite($db, $adult['reference']);
+check('adult invitation gives the player\'s own contact', true, str_contains($inv['body'], 'testa@example.com') && str_contains($inv['body'], '3065550100') && !str_contains($inv['body'], 'Parent or guardian'));
+smash_cancel($db, $adult['reference']);
+check('no invitation for a cancelled entry', null, smash_partner_invite($db, $adult['reference']));
+
+// The pair fee and equal split are spelled out
+$db = smash_db('sqlite::memory:');
+$first = save($db, junior(['first_name' => 'Split', 'singles' => '', 'doubles' => 'U15OD', 'partner_name' => 'Pat Ner']));
+$inv = smash_partner_invite($db, $first['reference']);
+foreach (['$40 CAD per pair', 'split equally', 'Your share', '$20', 'add a singles event'] as $expected) {
+    check("invitation says $expected", true, str_contains($inv['html'], $expected) && str_contains($inv['body'], $expected));
+}
+$mail = smash_confirmation($db, $first['reference']);
+foreach (['$40 CAD per pair', 'split equally', 'pay their $20 share and sign the waiver'] as $expected) {
+    check("confirmation says $expected", true, str_contains($mail['html'], $expected) && str_contains($mail['body'], $expected));
+}
+// The invited partner can add singles to the same entry
+$second = save($db, junior(['first_name' => 'Pat', 'last_name' => 'Ner', 'singles' => 'U15BS', 'doubles' => 'U15OD', 'partner_name' => 'Split Player']));
+check('partner takes singles and doubles together', 50, $second['amount']);
+$mail = smash_confirmation($db, $second['reference']);
+check('no one is said to be emailed once both have registered', false, str_contains($mail['body'], 'We have emailed') || str_contains($mail['html'], 'We have emailed'));
+check('adult pair fee', true, str_contains(smash_confirmation($db, save($db, entry(['first_name' => 'Grown', 'singles' => '', 'doubles' => 'XD', 'partner_name' => 'Sam Lee']))['reference'])['body'], '$50 CAD per pair'));
+
 // Registration window and Stripe signature
 $now = new DateTimeImmutable('2027-01-10 12:00', new DateTimeZone('America/Regina'));
 check('closed unless switched on', false, smash_is_open(false, $now));

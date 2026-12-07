@@ -78,6 +78,9 @@ function smash_confirmation_html(array $d): string
     if ($unmatched) {
         $small = '<strong>If we cannot match you with a partner, your doubles fee is refunded in full.</strong><br />' . $small;
     }
+    if ($d['splitNote'] !== '') {
+        $small = $e($d['splitNote']) . '<br />' . $small;
+    }
     if ($partnered) {
         $small = 'A doubles pair is entered once both partners have registered and paid.<br />' . $small;
     }
@@ -110,5 +113,57 @@ function smash_confirmation_html(array $d): string
         // Footer
         . '<tr><td align="center" style="background:#f8fafc;border-top:1px solid #e5e7eb;padding:16px 24px;font-size:12px;line-height:1.8;color:#6b7280;">'
         . 'Questions? Reply to this email or call (306) 330-9559<br />National Athletics Academy Inc. &middot; 217 Broad St N, Regina, SK S4R 2X7</td></tr>'
+        . '</table></td></tr></table></body></html>';
+}
+
+/** @param array $d player, partner, event, fee (dollars), guardian ('' for an adult), phone, email, link */
+function smash_invite_html(array $d): string
+{
+    $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $site = 'https://naacanada.org';
+    $label = 'font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#6b7280;font-weight:700;';
+    $row = static fn(string $html) => "<tr><td style=\"padding:0 16px 16px;\">$html</td></tr>";
+    $box = static function (array $items) use ($label): string {
+        $rows = '';
+        foreach ($items as $name => $value) {
+            $line = $rows === '' ? '' : 'border-top:1px solid #eef0f3;';
+            $rows .= "<tr><td style=\"{$line}padding:10px 14px;\"><div style=\"{$label}\">$name</div><div style=\"margin-top:2px;font-size:15px;line-height:1.55;color:#111827;word-break:break-word;\">$value</div></td></tr>";
+        }
+        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #e5e7eb;border-radius:10px;border-collapse:separate;">' . $rows . '</table>';
+    };
+    $title = static fn(string $text) => "<div style=\"{$label}margin-bottom:8px;padding-left:15px;\">$text</div>";
+
+    $who = ['Player' => $e($d['player'])];
+    if ($d['guardian'] !== '') {
+        $who['Parent or guardian'] = $e($d['guardian']);
+    }
+    $who['Phone'] = '<a href="tel:' . $e(preg_replace('/[^\d+]/', '', $d['phone'])) . '" style="color:#0b4aa2;">' . $e($d['phone']) . '</a>';
+    $who['Email'] = '<a href="mailto:' . $e($d['email']) . '" style="color:#0b4aa2;">' . $e($d['email']) . '</a>';
+
+    return '<!doctype html><html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><style>*{box-sizing:border-box}</style></head>'
+        . "<body style=\"margin:0;padding:0;background:#f1f5f9;font-family:'Segoe UI',Helvetica,Arial,sans-serif;\">"
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;"><tr><td align="center" style="padding:12px 8px;">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;">'
+        . '<tr><td align="center" style="background:#021F47;padding:22px 24px 18px;border-bottom:4px solid #DDAA40;">'
+        . "<img src=\"$site/images/naa-logo-opt.png\" width=\"76\" height=\"76\" alt=\"National Athletics Academy\" style=\"display:block;margin:0 auto 10px;border:0;\" />"
+        . '<div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#DDAA40;font-weight:700;">National Athletics Academy</div>'
+        . '<div style="margin-top:4px;font-size:21px;color:#ffffff;font-weight:800;">National Smash Open 2027</div></td></tr>'
+        . '<tr><td align="center" style="background:#eff6ff;padding:20px 24px;">'
+        . '<div style="display:inline-block;padding:4px 12px;border-radius:999px;background:#1e3a8a;color:#ffffff;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;">Doubles invitation</div>'
+        . '<div style="margin-top:10px;font-size:19px;line-height:1.4;font-weight:800;color:#021F47;">' . $e($d['player']) . ' named ' . $e($d['partner']) . ' as their partner</div></td></tr>'
+        . '<tr><td style="padding:18px 16px 16px;">' . $box([
+            'Event' => $e($d['event']),
+            'Doubles fee' => '$' . (2 * (int)$d['fee']) . ' CAD per pair, split equally between the two players',
+            'Your share' => '<strong>$' . (int)$d['fee'] . ' CAD</strong>',
+        ]) . '</td></tr>'
+        . $row($title('Who invited you') . $box($who))
+        . $row("<a href=\"{$e($d['link'])}\" style=\"display:block;padding:15px 16px;text-align:center;background:#83161B;color:#ffffff;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;\">Complete entry, sign waiver and pay</a>"
+            . '<div style="margin-top:8px;font-size:13px;line-height:1.6;color:#374151;text-align:center;">A parent or guardian signs for a player under 18. You can also add a singles event on the same form.</div>'
+            . '<div style="margin-top:8px;font-size:13px;line-height:1.6;color:#6b7280;text-align:center;">Register by February 15, 2027. The pair is entered once both players have registered and paid.</div>')
+        . $row($title('Tournament day') . $box(['Date' => 'Saturday, February 27, 2027', 'Venue' => 'Green and Gold Gym<br />University of Regina<br />3737 Wascana Parkway, Regina, SK']))
+        . $row("<div style=\"font-size:12px;line-height:1.7;color:#6b7280;border-top:1px solid #eef0f3;padding-top:14px;\">If you do not know this player or do not want to take part, ignore this email. Nothing is entered for you.<br />"
+            . "<a href=\"$site/programs/tournaments/badminton/national-smash-open-2027/waiver/\" style=\"color:#83161B;\">Participant waiver</a> &middot; <a href=\"$site/privacy/#tournaments\" style=\"color:#83161B;\">Privacy</a></div>")
+        . '<tr><td align="center" style="background:#f8fafc;border-top:1px solid #e5e7eb;padding:16px 24px;font-size:12px;line-height:1.8;color:#6b7280;">'
+        . 'Questions? info@naacanada.org or (306) 330-9559<br />National Athletics Academy Inc. &middot; 217 Broad St N, Regina, SK S4R 2X7</td></tr>'
         . '</table></td></tr></table></body></html>';
 }

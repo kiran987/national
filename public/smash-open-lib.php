@@ -177,7 +177,7 @@ function smash_db(string $dsn): PDO
         needs_approval INTEGER, partner_name TEXT, partner_key TEXT, partner_email TEXT, partner_phone TEXT)');
     // Consent record columns, added to databases created before they existed.
     $have = array_column($db->query('PRAGMA table_info(registrations)')->fetchAll(), 'name');
-    foreach (['consent_type', 'accepted_at', 'accepted_ip'] as $column) {
+    foreach (['consent_type', 'accepted_at', 'accepted_ip', 'invite_token'] as $column) {
         if (!in_array($column, $have, true)) {
             $db->exec("ALTER TABLE registrations ADD COLUMN $column TEXT");
         }
@@ -272,11 +272,11 @@ function smash_register(PDO $db, array $c): array
             $amount += $status === 'entered' ? $ev['fee'] : 0;
             $out[] = ['event' => $ev['name'], 'status' => $status, 'fee' => $ev['fee'], 'needs_partner' => $needsPartner];
         }
-        smash_query($db, 'INSERT INTO registrations VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,NULL,?,?,?)', [
+        smash_query($db, 'INSERT INTO registrations VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,NULL,?,?,?,?)', [
             $ref, date('c'), $c['first_name'], $c['last_name'], $c['dob'], $c['sex'], $c['club'], $c['email'], $c['phone'],
             $c['guardian_name'], $c['guardian_relationship'], $c['guardian_email'], $c['guardian_phone'],
             smash_config()['waiverVersion'], $c['waiver_signature'], (int)$c['photo_optout'], $c['payment'], $amount,
-            $c['minor'] ? 'PARENT_GUARDIAN' : 'ADULT_SELF', date('c'), $c['ip'] ?? '',
+            $c['minor'] ? 'PARENT_GUARDIAN' : 'ADULT_SELF', date('c'), $c['ip'] ?? '', bin2hex(random_bytes(16)),
         ]);
         return ['reference' => $ref, 'amount' => $amount, 'entries' => $out];
     });
@@ -438,6 +438,8 @@ function smash_confirmation(PDO $db, string $ref): ?array
     $partner = false;
     $unmatched = false;
     $designed = [];
+    $splitNote = '';
+    $invited = $r['invite_token'] && smash_waiting_pair($db, 'reference', $ref);
     foreach (smash_query($db, 'SELECT event, type, status, partner_name FROM entries WHERE reference = ? ORDER BY rowid', [$ref]) as $e) {
         $designed[] = [
             'name' => smash_config()['events'][$e['event']]['name'], 'fee' => smash_config()['events'][$e['event']]['fee'],
@@ -447,6 +449,12 @@ function smash_confirmation(PDO $db, string $ref): ?array
         if ($e['type'] === 'doubles') {
             $partner = true;
             $unmatched = $unmatched || $e['partner_name'] === '';
+            $share = (int)smash_config()['events'][$e['event']]['fee'];
+            $splitNote = 'The doubles fee is $' . (2 * $share) . ' CAD per pair, split equally: $' . $share . ' for each player.';
+            if ($invited) {
+                $whom = $r['consent_type'] === 'PARENT_GUARDIAN' ? "your partner's parent" : 'your partner';
+                $splitNote .= " We have emailed $whom to pay their \$$share share and sign the waiver.";
+            }
             $lines[] = $e['partner_name'] !== '' ? "Partner: {$e['partner_name']}"
                 : 'Partner: we will try to match you, but a match is not guaranteed';
         }
@@ -465,6 +473,9 @@ function smash_confirmation(PDO $db, string $ref): ?array
     if ($partner) {
         $lines[] = 'A doubles pair is entered once both partners have registered and paid.';
     }
+    if ($splitNote !== '') {
+        $lines[] = $splitNote;
+    }
     if ($unmatched) {
         $lines[] = 'If we cannot match you with a partner, your doubles fee is refunded in full.';
     }
@@ -476,9 +487,92 @@ function smash_confirmation(PDO $db, string $ref): ?array
         'body' => implode("\n", $lines) . "\n",
         'html' => smash_confirmation_html([
             'reference' => $ref, 'player' => "{$r['first_name']} {$r['last_name']}",
-            'paid' => $paid, 'amount' => (int)$r['amount'], 'events' => $designed,
+            'paid' => $paid, 'amount' => (int)$r['amount'], 'events' => $designed, 'splitNote' => $splitNote,
         ]),
     ];
+}
+
+/** The doubles entry of a registration whose named partner has not registered yet, or null. */
+function smash_waiting_pair(PDO $db, string $where, string $value): ?array
+{
+    $row = smash_query($db, "SELECT r.*, e.event, e.partner_name, e.partner_key, e.partner_email, e.partner_phone
+        FROM registrations r JOIN entries e USING (reference)
+        WHERE r.$where = ? AND r.cancelled_at IS NULL AND e.type = 'doubles' AND e.partner_key <> '' AND e.status <> 'cancelled'", [$value])->fetch();
+    if (!$row) {
+        return null;
+    }
+    $waiting = array_filter(smash_missing_partners($db), static fn(array $m) => $m['reference'] === $row['reference']);
+    return $waiting ? $row : null;
+}
+
+/** Contact the partner should use: the parent's for a junior, the player's own for an adult. */
+function smash_contact(array $r): array
+{
+    return $r['consent_type'] === 'PARENT_GUARDIAN'
+        ? [$r['guardian_email'], $r['guardian_phone']]
+        : [$r['email'], $r['phone']];
+}
+
+/** Email asking a named doubles partner (or their parent) to complete their own entry and waiver. */
+function smash_partner_invite(PDO $db, string $ref): ?array
+{
+    $r = smash_waiting_pair($db, 'reference', $ref);
+    if (!$r || !$r['invite_token']) {
+        return null;
+    }
+    $minor = $r['consent_type'] === 'PARENT_GUARDIAN';
+    [$email, $phone] = smash_contact($r);
+    $event = smash_config()['events'][$r['event']];
+    $player = "{$r['first_name']} {$r['last_name']}";
+    $page = 'https://naacanada.org/programs/tournaments/badminton/national-smash-open-2027/';
+    $link = "{$page}register/?invite={$r['invite_token']}";
+
+    $lines = ["$player has entered National Smash Open 2027 and named {$r['partner_name']} as their doubles partner.", '',
+        "Event: {$event['name']}", 'Doubles fee: $' . (2 * $event['fee']) . ' CAD per pair, split equally between the two players',
+        "Your share: \${$event['fee']} CAD", '', 'WHO INVITED YOU', "Player: $player"];
+    if ($minor) {
+        $lines[] = "Parent or guardian: {$r['guardian_name']}";
+    }
+    array_push($lines, "Phone: $phone", "Email: $email", '', 'TO JOIN', 'Complete your own entry, sign the waiver (a parent or guardian signs for a player under 18) and pay your share here:', $link,
+        'You can also add a singles event on the same form.',
+        'Register by February 15, 2027. The pair is entered once both players have registered and paid.',
+        "Participant waiver: {$page}waiver/", '', 'TOURNAMENT DAY', 'Date: Saturday, February 27, 2027',
+        'Venue: Green and Gold Gym, University of Regina', '',
+        'If you do not know this player or do not want to take part, ignore this email. Nothing is entered for you.');
+
+    return [
+        'to' => $r['partner_email'],
+        'subject' => "Doubles partner invitation: National Smash Open 2027 ({$event['name']})",
+        'body' => implode("\n", $lines) . "\n",
+        'html' => smash_invite_html([
+            'player' => $player, 'partner' => $r['partner_name'], 'event' => $event['name'], 'fee' => (int)$event['fee'],
+            'guardian' => $minor ? $r['guardian_name'] : '', 'phone' => $phone, 'email' => $email, 'link' => $link,
+        ]),
+    ];
+}
+
+/** What the invitation link may fill in on the partner's form. Stops working once they register. */
+function smash_invite_lookup(PDO $db, string $token): ?array
+{
+    $r = preg_match('/^[0-9a-f]{32}$/', $token) ? smash_waiting_pair($db, 'invite_token', $token) : null;
+    if (!$r) {
+        return null;
+    }
+    [$email, $phone] = smash_contact($r);
+    return [
+        'event' => $r['event'], 'eventName' => smash_config()['events'][$r['event']]['name'], 'you' => $r['partner_name'],
+        'partnerName' => "{$r['first_name']} {$r['last_name']}", 'partnerEmail' => $email, 'partnerPhone' => $phone,
+    ];
+}
+
+/** Confirmation to the payer, plus the invitation to a named partner who has not registered. */
+function smash_send_entry_mail(PDO $db, string $ref): void
+{
+    foreach (['confirmation' => smash_confirmation($db, $ref), 'partner invitation' => smash_partner_invite($db, $ref)] as $what => $mail) {
+        if ($mail && !naa_send_mail($mail['subject'], $mail['body'], NAA_MAIL_TO, 0.0, $mail['to'], false, $mail['html'])) {
+            error_log("Smash Open: $what email failed for $ref");
+        }
+    }
 }
 
 function smash_is_open(bool $switchedOn, ?DateTimeImmutable $now = null): bool
