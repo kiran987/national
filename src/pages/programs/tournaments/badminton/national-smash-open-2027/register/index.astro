@@ -29,6 +29,8 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
       <form id="so-form" novalidate>
         <input type="hidden" name="g-recaptcha-response" value="" />
 
+        <p class="so-hint">We collect these details to run the tournament, contact you and take payment. Player names, club or school, events and partners may appear in published draws and results. See <a href="/privacy/#tournaments" target="_blank" rel="noopener">how we handle your information</a>.</p>
+
         <fieldset>
           <legend>1. Player</legend>
           <div class="form-grid-2">
@@ -98,7 +100,7 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
             <p><strong>Refunds.</strong> Full refund minus a $5 processing fee for cancellations requested in writing before Feb 15, 2027. No refunds after draws are published on Feb 20, 2027.</p>
             <p><strong>Format.</strong> Independent, unsanctioned event. Categories may be combined and formats adjusted based on entries.</p>
           </div>
-          <label class="so-check"><input type="checkbox" name="notice" value="1" required /><span>I accept the injury, liability, refund and format terms *</span></label>
+          <label class="so-check"><input type="checkbox" name="notice" value="1" required /><span>I accept the injury, liability, refund and format terms and the <a href="/terms/#tournaments" target="_blank" rel="noopener">Terms of Use</a> *</span></label>
           <label class="so-check"><input type="checkbox" name="privacy" value="1" required /><span>I accept the <a href="/privacy/" target="_blank" rel="noopener">privacy policy</a> *</span></label>
           <label class="so-check"><input type="checkbox" name="photo_optout" value="1" /><span>Do not use photos or video of this player for promotion</span></label>
         </fieldset>
@@ -106,6 +108,7 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
         <fieldset>
           <legend>Payment</legend>
           <p class="so-total">Total: <strong id="so-total">$0</strong> CAD</p>
+          <p class="so-hint">You are paying National Athletics Academy Inc. for entry to the selected events on Feb 27, 2027. Card details are entered on Stripe's checkout page; we never see or store your card number. <a href="/terms/#tournaments" target="_blank" rel="noopener">Refund policy</a> &middot; Questions: <!--email_off-->info@naacanada.org<!--/email_off--> or (306) 330-9559.</p>
           <label class="so-check" id="so-card" hidden><input type="radio" name="payment" value="card" /><span>Pay by card (secure Stripe checkout)</span></label>
           <label class="so-check"><input type="radio" name="payment" value="etransfer" checked /><span>Interac e-Transfer to <!--email_off--><strong>payments@naacanada.org</strong><!--/email_off-->. Put your reference code (shown after you submit) in the message.</span></label>
         </fieldset>
@@ -218,6 +221,7 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
       : minor
       ? "We use these to ask your partner's parent to complete your partner's entry: date of birth, signed waiver and payment. The pair is entered once both have registered."
       : 'We use these to ask your partner to complete their own entry. The pair is entered once both have registered.';
+    if (!noPartner) el('so-partner-hint').textContent += ' Give these details only with their permission.';
     // Under 19: the parent's contact details are used instead of the player's.
     form.querySelectorAll<HTMLElement>('[data-adult-only]').forEach((label) => {
       label.hidden = minor;

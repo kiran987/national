@@ -36,6 +36,7 @@ try {
 }
 
 $response = ['success' => true] + $saved + ['payment' => $entry['payment']];
+$payer = $entry['minor'] ? $entry['guardian_email'] : $entry['email'];
 
 if ($entry['payment'] === 'card' && $saved['amount'] > 0) {
     $page = 'https://naacanada.org/programs/tournaments/badminton/national-smash-open-2027/register/';
@@ -81,7 +82,6 @@ if (function_exists('fastcgi_finish_request')) {
 }
 
 // Full registration details to the admin mailbox; replying goes to the person who pays.
-$payer = $entry['minor'] ? $entry['guardian_email'] : $entry['email'];
 if (!naa_send_mail("[Smash Open entry] {$saved['reference']}", smash_notice_body($entry, $saved), $payer, $score, 'admin@naacanada.org')) {
     error_log("Smash Open: admin email failed for {$saved['reference']} (entry is saved)");
 }

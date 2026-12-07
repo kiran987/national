@@ -24,7 +24,7 @@ import Footer from '../../components/Footer.astro';
           How National Athletics Academy Inc. collects, protects, and responsibly manages the personal information of our athletes, parents, coaches, and website visitors.
         </p>
         <p style="color:var(--color-naa-gold);font-size:0.85rem;margin-top:1rem;font-family:var(--font-outfit);font-weight:600;">
-          Last Updated: September 2026 &nbsp;&bull;&nbsp; Saskatchewan ISC Entity #: 102242108
+          Last Updated: December 2026 &nbsp;&bull;&nbsp; Saskatchewan ISC Entity #: 102242108
         </p>
       </div>
     </div>
@@ -63,6 +63,7 @@ import Footer from '../../components/Footer.astro';
             <li><strong>Athlete Information:</strong> Full name, birth date / age cohort, jersey sizing, medical disclosures (allergies, medical conditions, medications, emergency care plans), and athletic progress assessments.</li>
             <li><strong>Parent / Guardian Details:</strong> Full name, email address, primary and secondary telephone numbers, mailing/residential address, and billing/payment preferences.</li>
             <li><strong>Coach &amp; Volunteer Applicants:</strong> Resume information, NCCP coaching certifications, Respect in Sport certificates, Criminal Record Check with Vulnerable Sector Screening (CRC-VSS) documentation, and references.</li>
+            <li><strong>Tournament Entrants &amp; Payers:</strong> Player and parent or guardian details, doubles partner details and payment status, as described in section 5.</li>
             <li><strong>Technical, Cookies &amp; Website Analytics:</strong> Browser type, operating system, pages visited, session duration, and anonymized diagnostic data collected via standard cookies, Google Tag Manager, and analytical measurement tags.</li>
           </ul>
         </div>
@@ -78,6 +79,7 @@ import Footer from '../../components/Footer.astro';
             <li>Placing athletes into appropriate developmental tiers, age groups, and practice schedules.</li>
             <li>Ensuring coach readiness and immediate medical response in case of emergency or allergic reaction.</li>
             <li>Distributing official Athlete Progress Reports and session schedules to families.</li>
+            <li>Processing entry fees and refunds, and keeping accounting records.</li>
             <li>Facilitating tournament registration, bracket scheduling, and digital scoring (via platforms such as TeamLinkt).</li>
             <li>Verifying coaching staff credentials and maintaining compliance with Saskatchewan safe sport regulations.</li>
             <li>Communicating program announcements, schedule updates, or weather-related gym closures.</li>
@@ -91,8 +93,11 @@ import Footer from '../../components/Footer.astro';
           <p style="color:#374151;font-size:0.95rem;line-height:1.75;margin-bottom:1rem;">
             <strong>We will never sell, rent, lease, or monetize your personal information to third parties.</strong>
           </p>
+          <p style="color:#374151;font-size:0.95rem;line-height:1.75;margin-bottom:1rem;">
+            We also use service providers who handle information on our behalf to run our services, including Stripe (card payments), Google (email, forms spam protection and analytics), Cloudflare and our hosting provider (website delivery and storage), TeamLinkt (program registration) and tournament software providers.
+          </p>
           <p style="color:#374151;font-size:0.95rem;line-height:1.75;margin:0;">
-            Personal data is shared only on a strict need-to-know basis: with assigned certified coaches for athlete safety, with facility permit issuers (such as school boards or municipal recreation departments) where required by booking agreements, or when legally compelled by law enforcement or public safety authorities.
+            Beyond those providers, personal data is shared only on a strict need-to-know basis: with assigned certified coaches for athlete safety, with facility permit issuers (such as school boards or municipal recreation departments) where required by booking agreements, or when legally compelled by law enforcement or public safety authorities.
           </p>
         </div>
 
@@ -101,13 +106,30 @@ import Footer from '../../components/Footer.astro';
             4. Data Security &amp; Storage
           </h2>
           <p style="color:#374151;font-size:0.95rem;line-height:1.75;margin:0;">
-            NAA implements multi-layered administrative, technical, and physical safeguards to protect your data. All web transmission of registration data uses Secure Sockets Layer (SSL/TLS) encryption. Access to sensitive athlete information and coach screening documents is restricted to designated academy leadership and authorized technical directors.
+            NAA implements multi-layered administrative, technical, and physical safeguards to protect your data. All web transmission of registration data uses Secure Sockets Layer (SSL/TLS) encryption. Access to sensitive athlete information and coach screening documents is restricted to designated academy leadership and authorized technical directors. Some of our service providers store or process information outside Canada, where it is subject to the laws of that country. We keep personal information only as long as needed to run the program or event, meet accounting and legal requirements and resolve disputes.
           </p>
+        </div>
+
+        <div id="tournaments" class="card reveal" style="padding:2.25rem;background:white;border-radius:18px;box-shadow:0 4px 20px rgba(2,31,71,0.05);scroll-margin-top:7rem;">
+          <h2 style="font-size:1.35rem;color:var(--color-naa-navy);font-family:var(--font-outfit);font-weight:800;margin-bottom:1rem;">
+            5. Tournament Entries &amp; Online Payments
+          </h2>
+          <p style="color:#374151;font-size:0.95rem;line-height:1.75;margin-bottom:1rem;">
+            When you enter an NAA tournament, such as the National Smash Open 2027, through this website:
+          </p>
+          <ul style="color:#374151;font-size:0.95rem;line-height:1.75;padding-left:1.5rem;display:flex;flex-direction:column;gap:0.75rem;">
+            <li><strong>What we collect:</strong> the player's name, date of birth, sex, club or school, events entered, and photo preference. For players 19 and over, their email and phone. For players under 19, we collect the parent or guardian's name, relationship, email, phone and typed waiver signature instead of the player's contact details.</li>
+            <li><strong>Doubles partners:</strong> if you name a partner, we collect their name and their email and mobile number (or their parent's, for a junior pair) so we can ask them to complete their own entry. Please give these details only with their permission.</li>
+            <li><strong>Card payments:</strong> card payments are made on a checkout page run by <strong>Stripe</strong>. Your card number is entered directly with Stripe; NAA does not receive or store it. We send Stripe the amount, your entry reference and the payer's email, and Stripe tells us whether the payment succeeded. Stripe handles information under the <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" style="color:var(--color-naa-maroon);font-weight:700;">Stripe Privacy Policy</a>.</li>
+            <li><strong>Interac e-Transfer:</strong> if you pay by e-Transfer, your bank sends us the sender details and message, which we use to match the payment to your entry.</li>
+            <li><strong>Draws and results:</strong> the player's name, club or school, event, age category and doubles partner may be shared with the tournament software used to run the event and shown in published draws, schedules and results. Dates of birth and contact details are not published.</li>
+            <li><strong>Records:</strong> entries are saved in a database on our web server, and a copy of each entry, including the IP address it was sent from, is emailed to NAA administration.</li>
+          </ul>
         </div>
 
         <div class="card reveal" style="padding:2.25rem;background:white;border-radius:18px;box-shadow:0 4px 20px rgba(2,31,71,0.05);">
           <h2 style="font-size:1.35rem;color:var(--color-naa-navy);font-family:var(--font-outfit);font-weight:800;margin-bottom:1rem;">
-            5. TeamLinkt Sports Management Platform (Saskatchewan Provider)
+            6. TeamLinkt Sports Management Platform (Saskatchewan Provider)
           </h2>
           <p style="color:#374151;font-size:0.95rem;line-height:1.75;margin-bottom:1rem;">
             To deliver modern, organized sports programming, NAA partners with <strong>TeamLinkt</strong> (headquartered in Saskatoon, Saskatchewan). TeamLinkt is utilized for digital roster management, seasonal practice and game scheduling, tournament brackets, digital match scoring, and team communications.
@@ -119,7 +141,7 @@ import Footer from '../../components/Footer.astro';
 
         <div class="card reveal" style="padding:2.25rem;background:white;border-radius:18px;box-shadow:0 4px 20px rgba(2,31,71,0.05);">
           <h2 style="font-size:1.35rem;color:var(--color-naa-navy);font-family:var(--font-outfit);font-weight:800;margin-bottom:1rem;">
-            6. Google reCAPTCHA v3
+            7. Google reCAPTCHA v3
           </h2>
           <p style="color:#374151;font-size:0.95rem;line-height:1.75;margin:0;">
             Our website uses Google reCAPTCHA v3 on all submission forms to verify human interaction and defend against automated spam. Google reCAPTCHA analyzes device and browsing behavior in accordance with Google's <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" style="color:var(--color-naa-maroon);font-weight:700;">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" style="color:var(--color-naa-maroon);font-weight:700;">Terms of Service</a>.
@@ -128,7 +150,7 @@ import Footer from '../../components/Footer.astro';
 
         <div class="card reveal" style="padding:2.25rem;background:white;border-radius:18px;box-shadow:0 4px 20px rgba(2,31,71,0.05);">
           <h2 style="font-size:1.35rem;color:var(--color-naa-navy);font-family:var(--font-outfit);font-weight:800;margin-bottom:1rem;">
-            7. Web Analytics, Google Tag Manager &amp; Social Pixels (Meta/Facebook)
+            8. Web Analytics, Google Tag Manager &amp; Social Pixels (Meta/Facebook)
           </h2>
           <p style="color:#374151;font-size:0.95rem;line-height:1.75;margin-bottom:1rem;">
             To understand how visitors discover our programs and to optimize community awareness of youth sports opportunities across Regina and surrounding Saskatchewan communities, our website utilizes standard analytical and measurement tools:
@@ -143,10 +165,10 @@ import Footer from '../../components/Footer.astro';
 
         <div class="card reveal" style="padding:2.25rem;background:white;border-radius:18px;box-shadow:0 4px 20px rgba(2,31,71,0.05);">
           <h2 style="font-size:1.35rem;color:var(--color-naa-navy);font-family:var(--font-outfit);font-weight:800;margin-bottom:1rem;">
-            8. Parental Rights: Access, Corrections &amp; Deletion
+            9. Your Rights: Access, Corrections &amp; Deletion
           </h2>
           <p style="color:#374151;font-size:0.95rem;line-height:1.75;margin:0;">
-            Parents and legal guardians have the right to review any personal information held about their minor child, request corrections to inaccurate records, or request the deletion of non-essential records upon conclusion of the athletic season. To make an access or deletion request, please email our Privacy Officer at <!--email_off--><a href="mailto:info@naacanada.org" style="color:var(--color-naa-maroon);font-weight:700;">info@naacanada.org</a><!--/email_off-->.
+            You may ask to see the personal information we hold about you, have it corrected, or withdraw consent, subject to legal and contractual limits. Parents and legal guardians have the right to review any personal information held about their minor child, request corrections to inaccurate records, or request the deletion of non-essential records upon conclusion of the athletic season. To make an access or deletion request, please email our Privacy Officer at <!--email_off--><a href="mailto:info@naacanada.org" style="color:var(--color-naa-maroon);font-weight:700;">info@naacanada.org</a><!--/email_off-->.
           </p>
         </div>
 
