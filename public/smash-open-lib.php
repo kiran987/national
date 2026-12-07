@@ -8,6 +8,8 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     exit;
 }
 
+require_once __DIR__ . '/smash-open-email.php';
+
 const SMASH_EVENT_DAY = '2027-02-27';
 const SMASH_CATEGORY_DAY = '2026-12-31';
 const SMASH_YOUNGEST_DOB = '2017-12-31'; // must be at least 9 on the category day
@@ -418,6 +420,65 @@ function smash_notice_body(array $c, array $saved): string
         'Waiver version: ' . smash_config()['waiverVersion'], "Amount due: \${$saved['amount']} CAD", "Payment: {$c['payment']}",
         'Photos: ' . ($c['photo_optout'] ? 'OPTED OUT' : 'allowed'));
     return implode("\n", $lines) . "\n";
+}
+
+/**
+ * Confirmation email for the person who pays (the parent for a minor), built from the saved entry
+ * so it is right both before and after payment. Null if there is nothing to confirm.
+ */
+function smash_confirmation(PDO $db, string $ref): ?array
+{
+    $r = smash_query($db, 'SELECT * FROM registrations WHERE reference = ? AND cancelled_at IS NULL', [$ref])->fetch();
+    if (!$r) {
+        return null;
+    }
+    $paid = (bool)$r['paid_at'];
+    $lines = [($paid ? 'Your National Smash Open 2027 entry is paid.' : 'We have your National Smash Open 2027 entry.'), '',
+        "Reference: $ref", "Player: {$r['first_name']} {$r['last_name']}", '', 'EVENTS'];
+    $partner = false;
+    $unmatched = false;
+    $designed = [];
+    foreach (smash_query($db, 'SELECT event, type, status, partner_name FROM entries WHERE reference = ? ORDER BY rowid', [$ref]) as $e) {
+        $designed[] = [
+            'name' => smash_config()['events'][$e['event']]['name'], 'fee' => smash_config()['events'][$e['event']]['fee'],
+            'waitlist' => $e['status'] === 'waitlist', 'partner' => $e['type'] === 'doubles' ? $e['partner_name'] : null,
+        ];
+        $lines[] = 'Event: ' . smash_config()['events'][$e['event']]['name'] . ($e['status'] === 'waitlist' ? ' (full, you are on the waitlist)' : '');
+        if ($e['type'] === 'doubles') {
+            $partner = true;
+            $unmatched = $unmatched || $e['partner_name'] === '';
+            $lines[] = $e['partner_name'] !== '' ? "Partner: {$e['partner_name']}"
+                : 'Partner: we will try to match you, but a match is not guaranteed';
+        }
+    }
+    array_push($lines, '', 'PAYMENT');
+    if ($paid) {
+        $lines[] = "Payment received: \${$r['amount']} CAD";
+    } elseif ($r['amount'] > 0) {
+        array_push($lines, "Amount due: \${$r['amount']} CAD",
+            "Please send it by Interac e-Transfer to payments@naacanada.org and put $ref in the message. Your place is confirmed once paid.");
+    } else {
+        $lines[] = 'Nothing to pay now. We will contact you if a place opens.';
+    }
+    array_push($lines, '', 'TOURNAMENT DAY', 'Date: Saturday, February 27, 2027', 'Venue: Green and Gold Gym, University of Regina',
+        'Address: 3737 Wascana Parkway, Regina, SK', 'Check-in: from 7:30 AM', 'Draws: published February 20, 2027', '', 'GOOD TO KNOW');
+    if ($partner) {
+        $lines[] = 'A doubles pair is entered once both partners have registered and paid.';
+    }
+    if ($unmatched) {
+        $lines[] = 'If we cannot match you with a partner, your doubles fee is refunded in full.';
+    }
+    $lines[] = 'Full refund minus a $5 fee if you cancel in writing before February 15, 2027. No refunds after the draws are published.';
+
+    return [
+        'to' => $r['consent_type'] === 'PARENT_GUARDIAN' ? $r['guardian_email'] : $r['email'],
+        'subject' => 'National Smash Open 2027 ' . ($paid ? 'entry confirmed' : 'entry received') . " ($ref)",
+        'body' => implode("\n", $lines) . "\n",
+        'html' => smash_confirmation_html([
+            'reference' => $ref, 'player' => "{$r['first_name']} {$r['last_name']}",
+            'paid' => $paid, 'amount' => (int)$r['amount'], 'events' => $designed,
+        ]),
+    ];
 }
 
 function smash_is_open(bool $switchedOn, ?DateTimeImmutable $now = null): bool

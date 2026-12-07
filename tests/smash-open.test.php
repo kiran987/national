@@ -216,6 +216,47 @@ $old = null;
 check('old database still takes entries', 'entered', save(smash_db("sqlite:$file"), entry())['entries'][0]['status']);
 @unlink($file);
 
+// Confirmation email to the person who pays
+$db = smash_db('sqlite::memory:');
+$kid = save($db, junior(['first_name' => 'Confirm', 'doubles' => 'U15OD', 'partner_name' => 'Pat Ner']));
+$mail = smash_confirmation($db, $kid['reference']);
+check('a minor\'s confirmation goes to the parent', 'parent@example.com', $mail['to']);
+check('subject carries the reference', true, str_contains($mail['subject'], $kid['reference']));
+foreach (['Confirm Player', 'U15 Boys Singles', 'U15 Open Doubles', 'Pat Ner', '$50 CAD', 'payments@naacanada.org', 'February 27, 2027', 'University of Regina'] as $expected) {
+    check("unpaid confirmation includes $expected", true, str_contains($mail['body'], $expected));
+}
+check('no date of birth in the email', false, str_contains($mail['body'], '2013-03-01'));
+smash_mark_paid($db, $kid['reference']);
+$mail = smash_confirmation($db, $kid['reference']);
+check('paid confirmation says payment received', true, str_contains($mail['body'], 'Payment received'));
+check('paid confirmation asks for no money', false, str_contains($mail['body'], 'payments@naacanada.org'));
+$grown = save($db, entry(['first_name' => 'Grown']));
+check('an adult\'s confirmation goes to the player', 'testa@example.com', smash_confirmation($db, $grown['reference'])['to']);
+check('unknown reference has no confirmation', null, smash_confirmation($db, 'SO-NOPE00'));
+smash_cancel($db, $grown['reference']);
+check('cancelled entry has no confirmation', null, smash_confirmation($db, $grown['reference']));
+
+// The designed (HTML) version of the confirmation
+$db = smash_db('sqlite::memory:');
+$irish = save($db, entry(['first_name' => 'Pat', 'last_name' => "O'Brien", 'doubles' => 'XD', 'partner_name' => 'Sam Lee']));
+$html = smash_confirmation($db, $irish['reference'])['html'];
+foreach (['Payment needed', $irish['reference'], 'O&#039;Brien', 'Women&#039;s Singles', 'Mixed Doubles', 'Sam Lee', '$60', 'payments@naacanada.org', 'naa-logo-opt.png', 'University of Regina', '/waiver/'] as $expected) {
+    check("unpaid design includes $expected", true, str_contains($html, $expected));
+}
+smash_mark_paid($db, $irish['reference']);
+$html = smash_confirmation($db, $irish['reference'])['html'];
+check('paid design says confirmed', true, str_contains($html, 'Entry confirmed'));
+check('paid design asks for no money', false, str_contains($html, 'payments@naacanada.org') || str_contains($html, 'Payment needed'));
+
+// Players asking for a match are told about the refund
+$db = smash_db('sqlite::memory:');
+$lone = save($db, entry(['first_name' => 'Lone', 'singles' => '', 'doubles' => 'WD', 'partner_needed' => '1']));
+$mail = smash_confirmation($db, $lone['reference']);
+check('text email promises the refund', true, str_contains($mail['body'], 'doubles fee is refunded in full'));
+check('designed email promises the refund', true, str_contains($mail['html'], 'doubles fee is refunded in full'));
+$named = save($db, entry(['first_name' => 'Named', 'singles' => '', 'doubles' => 'WD', 'partner_name' => 'Sam Lee']));
+check('no refund line when a partner is named', false, str_contains(smash_confirmation($db, $named['reference'])['html'], 'doubles fee is refunded'));
+
 // Registration window and Stripe signature
 $now = new DateTimeImmutable('2027-01-10 12:00', new DateTimeZone('America/Regina'));
 check('closed unless switched on', false, smash_is_open(false, $now));

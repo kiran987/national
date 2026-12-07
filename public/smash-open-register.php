@@ -87,3 +87,11 @@ if (function_exists('fastcgi_finish_request')) {
 if (!naa_send_mail("[Smash Open entry] {$saved['reference']}", smash_notice_body($entry, $saved), $payer, $score, 'admin@naacanada.org')) {
     error_log("Smash Open: admin email failed for {$saved['reference']} (entry is saved)");
 }
+
+// Card entries are confirmed by the Stripe webhook once paid; everything else is confirmed now.
+if (empty($response['checkoutUrl'])) {
+    $mail = smash_confirmation(smash_db('sqlite:' . $path), $saved['reference']);
+    if (!$mail || !naa_send_mail($mail['subject'], $mail['body'], NAA_MAIL_TO, 0.0, $mail['to'], false, $mail['html'])) {
+        error_log("Smash Open: confirmation email failed for {$saved['reference']}");
+    }
+}

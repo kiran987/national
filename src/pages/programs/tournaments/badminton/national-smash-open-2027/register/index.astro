@@ -99,7 +99,7 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
           <div class="so-terms">
             <p><strong>Injury and liability.</strong> All athletes participate at their own risk and acknowledge personal responsibility for injury, property loss or damage.</p>
             <p><strong>Photos and video.</strong> Tournament photography and video may be used for event promotion unless you opt out below.</p>
-            <p><strong>Refunds.</strong> Full refund minus a $5 processing fee for cancellations requested in writing before Feb 15, 2027. No refunds after draws are published on Feb 20, 2027.</p>
+            <p><strong>Refunds.</strong> Full refund minus a $5 processing fee for cancellations requested in writing before Feb 15, 2027. No refunds after draws are published on Feb 20, 2027. If we cannot match you with a partner, your doubles fee is refunded in full.</p>
             <p><strong>Format.</strong> Independent, unsanctioned event. Categories may be combined and formats adjusted based on entries.</p>
           </div>
           <label class="so-check"><input type="checkbox" name="notice" value="1" required data-label="Accept the waiver and terms" /><span>
@@ -237,7 +237,7 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
     el('so-partner-contact').hidden = noPartner;
     form.querySelectorAll<HTMLElement>('[data-partner-contact]').forEach((s) => (s.textContent = minor ? "Partner's parent" : "Partner's"));
     el('so-partner-hint').textContent = noPartner
-      ? 'We will try to match you with a partner, but a match is not guaranteed.'
+      ? 'We will try to match you with a partner, but a match is not guaranteed. If we cannot match you, your doubles fee is refunded in full.'
       : minor
       ? "We use these to ask your partner's parent to complete your partner's entry: date of birth, signed waiver and payment. The pair is entered once both have registered."
       : 'We use these to ask your partner to complete their own entry and accept the waiver. The pair is entered once both have registered.';
@@ -347,7 +347,7 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
       if (result.checkoutUrl) return location.assign(result.checkoutUrl);
       const lines = result.entries.map(
         (x: { event: string; status: string; needs_partner: boolean }) =>
-          `${x.event}: ${x.status === 'waitlist' ? 'full, you are on the waitlist' : 'received'}${x.needs_partner ? ' (we will try to find you a partner; a match is not guaranteed)' : ''}`,
+          `${x.event}: ${x.status === 'waitlist' ? 'full, you are on the waitlist' : 'received'}${x.needs_partner ? ' (we will try to find you a partner; a match is not guaranteed, and if we cannot, your doubles fee is refunded in full)' : ''}`,
       );
       form.hidden = true;
       note(

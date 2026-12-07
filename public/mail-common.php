@@ -233,6 +233,7 @@ function naa_html_email(string $subject, string $body, array $meta, string $repl
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:24px 12px;"><tr><td align="center">'
         . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;font-family:Segoe UI,Helvetica,Arial,sans-serif;">'
         . '<tr><td style="background:#021F47;padding:22px 28px;border-bottom:4px solid #DDAA40;">'
+        . '<img src="https://naacanada.org/images/naa-logo-opt.png" width="56" height="56" alt="" style="display:block;margin:0 0 10px;border:0;" />'
         . '<div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#DDAA40;font-weight:700;">National Athletics Academy</div>'
         . '<div style="margin-top:6px;font-size:21px;line-height:1.3;color:#ffffff;font-weight:700;">' . $e($subject) . '</div>'
         . '</td></tr>'
@@ -248,20 +249,21 @@ function naa_html_email(string $subject, string $body, array $meta, string $repl
  * Send a notification (to info@naacanada.org unless $to is given) as multipart (HTML + plain text).
  * Appends score/IP/timestamp footer. Returns true if mail() accepted it.
  */
-function naa_send_mail(string $subject, string $body, string $replyTo, float $score = 0.0, string $to = NAA_MAIL_TO): bool
+function naa_send_mail(string $subject, string $body, string $replyTo, float $score = 0.0, string $to = NAA_MAIL_TO, bool $internal = true, ?string $designed = null): bool
 {
-    $meta = [
+    // Mail to a customer carries contact details instead of the staff-only footer.
+    $meta = $internal ? [
         'reCAPTCHA score' => (string)$score,
         'IP address' => $_SERVER['REMOTE_ADDR'] ?? 'Unknown',
         'Received' => date('Y-m-d H:i:s T'),
-    ];
+    ] : ['Questions' => 'info@naacanada.org, (306) 330-9559'];
     $plain = $body . "\n---\n";
     foreach ($meta as $k => $v) {
         $plain .= "{$k}: {$v}\n";
     }
-    $html = naa_html_email($subject, $body, $meta, $replyTo);
+    $html = $designed ?? naa_html_email($subject, $body, $meta, $internal ? $replyTo : '');
 
-    $fromName = 'NAA Website';
+    $fromName = $internal ? 'NAA Website' : 'National Athletics Academy';
     $encodedFromName = '=?UTF-8?B?' . base64_encode($fromName) . '?=';
     $fromEmail = NAA_MAIL_FROM;
     $boundary = 'naa_' . bin2hex(random_bytes(8));

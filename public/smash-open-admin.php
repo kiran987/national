@@ -5,6 +5,7 @@
  *   php smash-open-admin.php paid SO-XXXXXX     record an e-transfer
  *   php smash-open-admin.php match SO-AAAAAA SO-BBBBBB  pair two players without partners
  *   php smash-open-admin.php partners           named partners who have not registered yet
+ *   php smash-open-admin.php confirm SO-XXXXXX  email the confirmation again
  *   php smash-open-admin.php cancel SO-XXXXXX   cancel a registration
  *   php smash-open-admin.php export > medaldesk.csv
  */
@@ -25,6 +26,13 @@ $db = smash_db('sqlite:' . $path);
 [$command, $ref] = [$argv[1] ?? '', strtoupper($argv[2] ?? '')];
 $actions = ['paid' => 'smash_mark_paid', 'cancel' => 'smash_cancel'];
 
+if ($command === 'confirm') {
+    require __DIR__ . '/mail-common.php';
+    $mail = smash_confirmation($db, $ref);
+    $ok = $mail && naa_send_mail($mail['subject'], $mail['body'], NAA_MAIL_TO, 0.0, $mail['to'], false, $mail['html']);
+    echo $ok ? "Confirmation sent for $ref\n" : "Not sent: check the reference $ref\n";
+    exit($ok ? 0 : 1);
+}
 if ($command === 'match') {
     $other = strtoupper($argv[3] ?? '');
     $ok = smash_match($db, $ref, $other);
@@ -65,5 +73,5 @@ if ($command === 'export') {
     }
     exit;
 }
-fwrite(STDERR, "Use: list | paid REF | match REF REF | partners | cancel REF | export\n");
+fwrite(STDERR, "Use: list | paid REF | match REF REF | partners | confirm REF | cancel REF | export\n");
 exit(1);

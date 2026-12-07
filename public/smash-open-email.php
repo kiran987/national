@@ -1,0 +1,114 @@
+<?php
+/**
+ * Designed confirmation email for Smash Open entrants. Include-only.
+ * Tables and inline styles only: mail programs ignore most modern CSS.
+ */
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    http_response_code(404);
+    exit;
+}
+
+/**
+ * @param array $d reference, player, paid (bool), amount (int),
+ *                 events: list of ['name', 'fee', 'waitlist' (bool), 'partner' (?string)]
+ */
+function smash_confirmation_html(array $d): string
+{
+    $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $site = 'https://naacanada.org';
+    $page = "$site/programs/tournaments/badminton/national-smash-open-2027/";
+    $font = "font-family:'Segoe UI',Helvetica,Arial,sans-serif;";
+    $label = "font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#6b7280;font-weight:700;";
+    $row = static fn(string $html, string $pad = '0 16px 16px') => "<tr><td style=\"padding:$pad;\">$html</td></tr>";
+    $title = static fn(string $text) => "<div style=\"{$label}margin-bottom:8px;padding-left:15px;\">$text</div>";
+    $box = static fn(string $rows) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #e5e7eb;border-radius:10px;border-collapse:separate;">' . $rows . '</table>';
+
+    if ($d['paid']) {
+        [$badge, $colour, $tint, $headline, $sub] = ['Entry confirmed', '#166534', '#ecfdf3', "You're in!", 'Your payment has been received. See you on court.'];
+    } elseif ($d['amount'] > 0) {
+        [$badge, $colour, $tint, $headline, $sub] = ['Payment needed', '#92400e', '#fffbeb', 'Entry received', 'Send your payment to confirm your place.'];
+    } else {
+        [$badge, $colour, $tint, $headline, $sub] = ['Waitlist', '#1e3a8a', '#eff6ff', 'You are on the waitlist', 'Nothing to pay now. We will contact you if a place opens.'];
+    }
+
+    $events = '';
+    $partnered = false;
+    $unmatched = false;
+    foreach ($d['events'] as $i => $ev) {
+        $note = $ev['waitlist'] ? '<div style="font-size:13px;color:#92400e;">Full: on the waitlist, not charged</div>' : '';
+        if ($ev['partner'] !== null) {
+            $partnered = true;
+            $unmatched = $unmatched || $ev['partner'] === '';
+            $note .= '<div style="font-size:13px;color:#6b7280;">' . ($ev['partner'] !== ''
+                ? 'Partner: ' . $e($ev['partner'])
+                : 'Partner: we will try to match you, but a match is not guaranteed') . '</div>';
+        }
+        $line = $i ? 'border-top:1px solid #eef0f3;' : '';
+        $events .= "<tr><td style=\"{$line}padding:12px 14px;font-size:15px;color:#111827;\"><strong>" . $e($ev['name']) . "</strong>$note</td>"
+            . "<td align=\"right\" valign=\"top\" style=\"{$line}padding:12px 14px;font-size:15px;color:#021F47;font-weight:700;white-space:nowrap;\">"
+            . ($ev['waitlist'] ? '&ndash;' : '$' . (int)$ev['fee']) . '</td></tr>';
+    }
+    $total = '<tr><td style="border-top:2px solid #021F47;padding:12px 14px;font-size:15px;font-weight:700;color:#021F47;">'
+        . ($d['paid'] ? 'Paid' : 'Total') . '</td><td align="right" style="border-top:2px solid #021F47;padding:12px 14px;font-size:18px;font-weight:800;color:#021F47;white-space:nowrap;">$'
+        . (int)$d['amount'] . ' CAD</td></tr>';
+
+    $pay = '';
+    if (!$d['paid'] && $d['amount'] > 0) {
+        $pay = $row('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;"><tr><td style="padding:14px 14px;font-size:15px;line-height:1.7;color:#713f12;">'
+            . '<div style="font-weight:800;margin-bottom:6px;">How to pay by Interac e-Transfer</div>'
+            . '1. Send <strong>$' . (int)$d['amount'] . ' CAD</strong> to <strong>payments@naacanada.org</strong><br />'
+            . '2. Put <strong>' . $e($d['reference']) . '</strong> in the message<br />'
+            . '3. Your place is confirmed once we receive it</td></tr></table>');
+    }
+
+    $facts = '';
+    foreach ([
+        'Date' => 'Saturday, February 27, 2027',
+        'Check-in' => 'From 7:30 AM<br />Play starts 8:00 AM',
+        'Venue' => 'Green and Gold Gym<br />University of Regina<br />3737 Wascana Parkway<br />Regina, SK',
+        'Draws' => 'Published February 20, 2027',
+    ] as $k => $v) {
+        $line = $facts === '' ? '' : 'border-top:1px solid #eef0f3;';
+        $facts .= "<tr><td style=\"{$line}padding:10px 14px;\"><div style=\"{$label}\">$k</div><div style=\"margin-top:2px;font-size:15px;line-height:1.55;color:#111827;\">$v</div></td></tr>";
+    }
+
+    $button = static fn(string $href, string $text, string $bg, string $fg) => "<a href=\"$href\" style=\"display:block;margin:0 0 8px;padding:13px 16px;text-align:center;background:$bg;color:$fg;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none;\">$text</a>";
+
+    $small = 'Full refund minus a $5 fee if you cancel in writing before February 15, 2027. No refunds after the draws are published.';
+    if ($unmatched) {
+        $small = '<strong>If we cannot match you with a partner, your doubles fee is refunded in full.</strong><br />' . $small;
+    }
+    if ($partnered) {
+        $small = 'A doubles pair is entered once both partners have registered and paid.<br />' . $small;
+    }
+
+    return '<!doctype html><html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><style>*{box-sizing:border-box}a{word-break:break-word}</style></head>'
+        . "<body style=\"margin:0;padding:0;background:#f1f5f9;{$font}\">"
+        . "<div style=\"display:none;max-height:0;overflow:hidden;\">$badge: " . $e($d['reference']) . ' for ' . $e($d['player']) . '</div>'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;"><tr><td align="center" style="padding:12px 8px;">'
+        . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;{$font}\">"
+        // Header with logo
+        . '<tr><td align="center" style="background:#021F47;padding:22px 24px 18px;border-bottom:4px solid #DDAA40;">'
+        . "<img src=\"$site/images/naa-logo-opt.png\" width=\"76\" height=\"76\" alt=\"National Athletics Academy\" style=\"display:block;margin:0 auto 10px;border:0;\" />"
+        . '<div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#DDAA40;font-weight:700;">National Athletics Academy</div>'
+        . '<div style="margin-top:4px;font-size:21px;color:#ffffff;font-weight:800;">National Smash Open 2027</div></td></tr>'
+        // Status
+        . "<tr><td align=\"center\" style=\"background:$tint;padding:20px 24px;\">"
+        . "<div style=\"display:inline-block;padding:4px 12px;border-radius:999px;background:$colour;color:#ffffff;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;\">$badge</div>"
+        . "<div style=\"margin-top:10px;font-size:23px;font-weight:800;color:$colour;\">" . $e($headline) . '</div>'
+        . '<div style="margin-top:4px;font-size:14px;color:#374151;">' . $e($sub) . '</div></td></tr>'
+        // Player and reference
+        . $row($box("<tr><td style=\"padding:12px 14px;\"><div style=\"{$label}\">Player</div><div style=\"margin-top:2px;font-size:17px;font-weight:700;color:#111827;\">" . $e($d['player']) . '</div></td></tr>'
+            . "<tr><td style=\"border-top:1px solid #eef0f3;padding:12px 14px;\"><div style=\"{$label}\">Reference</div><div style=\"margin-top:2px;font-size:20px;font-weight:800;letter-spacing:.04em;color:#83161B;\">" . $e($d['reference']) . '</div></td></tr>'), '18px 16px 16px')
+        . $row($title('Your events') . $box($events . $total))
+        . $pay
+        . $row($title('Tournament day') . $box($facts))
+        . $row($button($page, 'Tournament details', '#021F47', '#ffffff')
+            . $button('https://www.google.com/maps/search/?api=1&amp;query=Green+and+Gold+Gym+3737+Wascana+Parkway+Regina', 'Directions', '#DDAA40', '#021F47'))
+        . $row("<div style=\"font-size:12px;line-height:1.7;color:#6b7280;border-top:1px solid #eef0f3;padding-top:14px;\">$small<br />"
+            . "<a href=\"{$page}waiver/\" style=\"color:#83161B;\">Participant waiver</a> &middot; <a href=\"$site/terms/#tournaments\" style=\"color:#83161B;\">Terms</a> &middot; <a href=\"$site/privacy/#tournaments\" style=\"color:#83161B;\">Privacy</a></div>")
+        // Footer
+        . '<tr><td align="center" style="background:#f8fafc;border-top:1px solid #e5e7eb;padding:16px 24px;font-size:12px;line-height:1.8;color:#6b7280;">'
+        . 'Questions? Reply to this email or call (306) 330-9559<br />National Athletics Academy Inc. &middot; 217 Broad St N, Regina, SK S4R 2X7</td></tr>'
+        . '</table></td></tr></table></body></html>';
+}
