@@ -50,15 +50,15 @@ check('age counts completed years', 18, smash_age_on('2008-02-28', '2027-02-27')
 check('under 19 on event day needs waiver', true, smash_needs_waiver('2008-02-28'));
 check('19 on event day needs none', false, smash_needs_waiver('2008-02-27'));
 // Categories count age on Dec 31, 2026
-// One group up is automatic; two or more need approval
-$u11 = ['U11' => false, 'U13' => false, 'U15' => true, 'U17' => true, 'U19' => true, 'Open' => true];
-check('age 9 is U11, one up free, higher needs approval', $u11, smash_eligible_groups('2017-12-31'));
+// Players may enter their own group or any higher one, with no approval
+$u11 = ['U11', 'U13', 'U15', 'U17', 'U19', 'Open'];
+check('age 9 is U11 and may play anything above', $u11, smash_eligible_groups('2017-12-31'));
 check('age 10 is U11', $u11, smash_eligible_groups('2016-01-01'));
-check('age 11 cannot play down to U11', ['U13' => false, 'U15' => false, 'U17' => true, 'U19' => true, 'Open' => true], smash_eligible_groups('2015-12-31'));
+check('age 11 cannot play down to U11', ['U13', 'U15', 'U17', 'U19', 'Open'], smash_eligible_groups('2015-12-31'));
 check('age 8 cannot enter', [], smash_eligible_groups('2018-01-01'));
 check('born 2026 cannot enter', [], smash_eligible_groups('2026-01-01'));
-check('age 17 is U19, Open is one up', ['U19' => false, 'Open' => false], smash_eligible_groups('2009-06-01'));
-check('age 19 is Open only', ['Open' => false], smash_eligible_groups('2007-12-31'));
+check('age 17 is U19 or Open', ['U19', 'Open'], smash_eligible_groups('2009-06-01'));
+check('age 19 is Open only', ['Open'], smash_eligible_groups('2007-12-31'));
 check('too young gets a clear reason', true, str_contains(implode(' ', smash_validate(['first_name' => 'Tiny', 'last_name' => 'Child', 'dob' => '2020-05-05'])['errors']), 'at least 9'));
 
 // Validation
@@ -72,8 +72,7 @@ check('adult needs email', true, errorsFor(entry(['email' => ''])) !== []);
 check('wrong sex for event is refused', true, errorsFor(entry(['singles' => 'MS'])) !== []);
 check('two groups above is allowed', [], errorsFor(junior(['singles' => 'U19BS'])));
 check('playing down is refused', true, errorsFor(junior(['singles' => 'U13BS'])) !== []);
-check('one group up needs no approval', false, smash_validate(junior(['singles' => 'U17BS']))['clean']['events']['U17BS']['needs_approval']);
-check('junior in adult open needs approval', true, smash_validate(junior(['singles' => 'MS']))['clean']['events']['MS']['needs_approval']);
+check('junior may enter adult open', [], errorsFor(junior(['singles' => 'MS'])));
 check('no event chosen is refused', true, errorsFor(entry(['singles' => ''])) !== []);
 check('doubles event in singles slot is refused', true, errorsFor(entry(['singles' => 'WD'])) !== []);
 check('privacy box required', true, errorsFor(entry(['privacy' => ''])) !== []);
@@ -164,14 +163,11 @@ foreach (range('A', 'L') as $letter) {
 check('twelve solo players fill six places', 'entered', $last['entries'][0]['status']);
 check('thirteenth is waitlisted', 'waitlist', save($db, $solo('SoloM'))['entries'][0]['status']);
 
-// Playing up waits for approval
+// Playing up needs only payment, like any other entry
 $db = smash_db('sqlite::memory:');
 $up = save($db, junior(['singles' => 'U19BS']));
-check('playing up is flagged', true, $up['entries'][0]['needs_approval']);
 smash_mark_paid($db, $up['reference']);
-check('not exported before approval', [], smash_export($db)['rows']);
-smash_approve($db, $up['reference']);
-check('exported after approval', [['Testa Player', 'U19 Boys Singles', 'M', 'U19', '', '']], smash_export($db)['rows']);
+check('playing up exports once paid', [['Testa Player', 'U19 Boys Singles', 'M', 'U19', '', '']], smash_export($db)['rows']);
 check('unknown reference is reported', false, smash_mark_paid($db, 'SO-NOPE00'));
 
 // The notice emailed to admin carries the registration details
@@ -186,6 +182,14 @@ foreach (['Reference: SO-', 'Name: Testa Player', 'Date of birth: 2013-03-01', '
 }
 $adult = smash_validate(entry(['first_name' => 'Adult']))['clean'];
 check('adult notice has no guardian section', false, str_contains(smash_notice_body($adult, smash_register($db, $adult)), 'Guardian'));
+
+// A minor's own email and phone are not collected; the parent's are
+$minorClean = smash_validate(junior(['first_name' => 'Kid']))['clean'];
+check('minor email is not kept', '', $minorClean['email']);
+check('minor phone is not kept', '', $minorClean['phone']);
+$kidBody = smash_notice_body($minorClean, smash_register(smash_db('sqlite::memory:'), $minorClean));
+check('minor notice has no player email line', false, str_contains($kidBody, "\nEmail:") || str_contains($kidBody, "\nPhone:"));
+check('adult email is kept', 'testa@example.com', smash_validate(entry())['clean']['email']);
 
 // Registration window and Stripe signature
 $now = new DateTimeImmutable('2027-01-10 12:00', new DateTimeZone('America/Regina'));

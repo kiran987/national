@@ -38,15 +38,15 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
             <label class="form-group"><span class="form-label">Sex *</span>
               <select class="form-input form-select" name="sex" required><option value="">Select&hellip;</option><option value="M">Male</option><option value="F">Female</option></select>
             </label>
-            <label class="form-group"><span class="form-label">Email <span data-adult-star>*</span></span><input class="form-input" type="email" name="email" data-adult-required /></label>
-            <label class="form-group"><span class="form-label">Phone <span data-adult-star>*</span></span><input class="form-input" type="tel" name="phone" data-adult-required maxlength="30" /></label>
+            <label class="form-group" data-adult-only><span class="form-label">Email *</span><input class="form-input" type="email" name="email" required /></label>
+            <label class="form-group" data-adult-only><span class="form-label">Phone *</span><input class="form-input" type="tel" name="phone" required maxlength="30" /></label>
           </div>
-          <label class="form-group"><span class="form-label">Club or school (optional)</span><input class="form-input" name="club" maxlength="80" /></label>
+          <label class="form-group"><span class="form-label" id="so-club-label">Club Name or School Name (optional)</span><input class="form-input" name="club" maxlength="80" /></label>
         </fieldset>
 
         <fieldset>
           <legend>2. Events</legend>
-          <p class="so-hint">Up to 1 singles and 1 doubles. Enter date of birth and sex to see your events. Age groups use your age on December 31, 2026; U11 is ages 9 and 10, the youngest we take. You may play up in any higher group; moving up two or more groups needs organizer approval.</p>
+          <p class="so-hint">Up to 1 singles and 1 doubles. Enter date of birth and sex to see your events. Age groups use your age on December 31, 2026; U11 is ages 9 and 10, the youngest we take. You may play up in any higher group.</p>
           <p id="so-young" class="so-note so-bad" role="alert" hidden>Players must be at least 9 years old on December 31, 2026 to enter.</p>
           <div class="form-grid-2">
             <label class="form-group"><span class="form-label">Singles</span><select class="form-input form-select" name="singles"></select></label>
@@ -130,12 +130,12 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
     return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
   }
   const tooYoung = (dob: string) => dob > '2017-12-31';
-  function groups(dob: string): Record<string, boolean> {
-    if (tooYoung(dob)) return {};
+  function groups(dob: string): string[] {
+    if (tooYoung(dob)) return [];
     const ladder = ['U11', 'U13', 'U15', 'U17', 'U19', 'Open'];
     const age = ageOn(dob, '2026-12-31');
     const own = age < 11 ? 0 : age < 19 ? Math.floor((age - 9) / 2) : 5;
-    return Object.fromEntries(ladder.slice(own).map((group, up) => [group, up >= 2]));
+    return ladder.slice(own);
   }
 
   function fillEvents() {
@@ -148,8 +148,8 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
       if (!dob || !sex) continue;
       const mine = groups(dob);
       for (const [id, ev] of Object.entries(events)) {
-        if (ev.type !== type || !(ev.group in mine) || ![sex, 'any', 'mixed'].includes(ev.sex)) continue;
-        select.add(new Option(`${ev.name} ($${ev.fee})${mine[ev.group] ? ', needs approval' : ev.group !== Object.keys(mine)[0] ? ', playing up' : ''}`, id));
+        if (ev.type !== type || !mine.includes(ev.group) || ![sex, 'any', 'mixed'].includes(ev.sex)) continue;
+        select.add(new Option(`${ev.name} ($${ev.fee})${ev.group !== mine[0] ? ', playing up' : ''}`, id));
       }
       select.value = keep;
       if (select.selectedIndex < 0) select.value = '';
@@ -178,8 +178,12 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
       : minor
       ? "We use these to ask your partner's parent to complete your partner's entry: date of birth, signed waiver and payment. The pair is entered once both have registered."
       : 'We use these to ask your partner to complete their own entry. The pair is entered once both have registered.';
-    form.querySelectorAll<HTMLInputElement>('[data-adult-required]').forEach((i) => (i.required = !minor));
-    form.querySelectorAll<HTMLElement>('[data-adult-star]').forEach((s) => (s.hidden = minor));
+    // Under 19: the parent's contact details are used instead of the player's.
+    form.querySelectorAll<HTMLElement>('[data-adult-only]').forEach((label) => {
+      label.hidden = minor;
+      label.querySelector('input')!.disabled = minor;
+    });
+    el('so-club-label').textContent = dob && !minor ? 'Club Name' : 'Club Name or School Name (optional)';
     const total = ['singles', 'doubles'].reduce((sum, t) => sum + (events[field(t).value]?.fee ?? 0), 0);
     el('so-total').textContent = `$${total}`;
   }
@@ -237,8 +241,8 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
       if (!result.success) throw new Error(result.error);
       if (result.checkoutUrl) return location.assign(result.checkoutUrl);
       const lines = result.entries.map(
-        (x: { event: string; status: string; needs_approval: boolean; needs_partner: boolean }) =>
-          `${x.event}: ${x.status === 'waitlist' ? 'full, you are on the waitlist' : 'received'}${x.needs_approval ? ' (playing up, awaiting approval)' : ''}${x.needs_partner ? ' (we will try to find you a partner; a match is not guaranteed)' : ''}`,
+        (x: { event: string; status: string; needs_partner: boolean }) =>
+          `${x.event}: ${x.status === 'waitlist' ? 'full, you are on the waitlist' : 'received'}${x.needs_partner ? ' (we will try to find you a partner; a match is not guaranteed)' : ''}`,
       );
       form.hidden = true;
       note(

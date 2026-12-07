@@ -3,7 +3,6 @@
  * Smash Open desk tool. Command line only (the web gets a 404).
  *   php smash-open-admin.php list               entries and waiver status
  *   php smash-open-admin.php paid SO-XXXXXX     record an e-transfer
- *   php smash-open-admin.php approve SO-XXXXXX  approve playing up
  *   php smash-open-admin.php match SO-AAAAAA SO-BBBBBB  pair two players without partners
  *   php smash-open-admin.php partners           named partners who have not registered yet
  *   php smash-open-admin.php cancel SO-XXXXXX   cancel a registration
@@ -24,7 +23,7 @@ if (!is_file($path)) {
 }
 $db = smash_db('sqlite:' . $path);
 [$command, $ref] = [$argv[1] ?? '', strtoupper($argv[2] ?? '')];
-$actions = ['paid' => 'smash_mark_paid', 'approve' => 'smash_approve', 'cancel' => 'smash_cancel'];
+$actions = ['paid' => 'smash_mark_paid', 'cancel' => 'smash_cancel'];
 
 if ($command === 'match') {
     $other = strtoupper($argv[3] ?? '');
@@ -65,5 +64,5 @@ if ($command === 'export') {
     }
     exit;
 }
-fwrite(STDERR, "Use: list | paid REF | approve REF | match REF REF | partners | cancel REF | export\n");
+fwrite(STDERR, "Use: list | paid REF | match REF REF | partners | cancel REF | export\n");
 exit(1);

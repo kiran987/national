@@ -33,20 +33,15 @@ function smash_needs_waiver(string $dob): bool
     return smash_age_on($dob, SMASH_EVENT_DAY) < 19;
 }
 
-/** Groups the player may enter (own group and any above), as group => needs approval (two or more up). */
+/** Groups the player may enter: their own and any above it. */
 function smash_eligible_groups(string $dob): array
 {
-    $ladder = ['U11', 'U13', 'U15', 'U17', 'U19', 'Open'];
     if ($dob > SMASH_YOUNGEST_DOB) {
         return [];
     }
     $age = smash_age_on($dob, SMASH_CATEGORY_DAY);
     $own = $age < 11 ? 0 : ($age < 19 ? intdiv($age - 9, 2) : 5);
-    $groups = [];
-    foreach (array_slice($ladder, $own) as $up => $group) {
-        $groups[$group] = $up >= 2;
-    }
-    return $groups;
+    return array_slice(['U11', 'U13', 'U15', 'U17', 'U19', 'Open'], $own);
 }
 
 function smash_valid_dob(string $dob): bool
@@ -86,6 +81,9 @@ function smash_validate(array $in): array
         $errors[] = 'Select male or female for the player.';
     }
     $c['minor'] = smash_needs_waiver($c['dob']);
+    if ($c['minor']) {
+        $c['email'] = $c['phone'] = ''; // contact goes through the parent or guardian
+    }
     if ($c['email'] !== '' && !filter_var($c['email'], FILTER_VALIDATE_EMAIL)) {
         $errors[] = 'Enter a valid player email address.';
     }
@@ -107,11 +105,11 @@ function smash_validate(array $in): array
         }
         $ev = $all[$id] ?? null;
         $sexOk = $ev && in_array($ev['sex'], [$c['sex'], 'any', 'mixed'], true);
-        if (!$ev || $ev['type'] !== $type || !isset($groups[$ev['group']]) || !$sexOk) {
+        if (!$ev || $ev['type'] !== $type || !in_array($ev['group'], $groups, true) || !$sexOk) {
             $errors[] = "That $type event is not open to this player.";
             continue;
         }
-        $c['events'][$id] = $ev + ['needs_approval' => $groups[$ev['group']]];
+        $c['events'][$id] = $ev;
         $doubles = $type === 'doubles' ? $id : $doubles;
     }
     if (!$c['events'] && !$errors) {
@@ -260,9 +258,9 @@ function smash_register(PDO $db, array $c): array
                 $status = $ev['cap'] !== null && $after > $ev['cap'] ? 'waitlist' : 'entered';
             }
             $contact = $partnerKey === '' ? ['', ''] : [$c['partner_email'], $c['partner_phone']];
-            smash_query($db, 'INSERT INTO entries VALUES (?,?,?,?,?,?,?,?,?,?,?)', [$ref, $id, $ev['type'], $me, $slot, $status, (int)$ev['needs_approval'], $partnerName, $partnerKey, ...$contact]);
+            smash_query($db, 'INSERT INTO entries VALUES (?,?,?,?,?,?,?,?,?,?,?)', [$ref, $id, $ev['type'], $me, $slot, $status, 0, $partnerName, $partnerKey, ...$contact]);
             $amount += $status === 'entered' ? $ev['fee'] : 0;
-            $out[] = ['event' => $ev['name'], 'status' => $status, 'fee' => $ev['fee'], 'needs_approval' => (bool)$ev['needs_approval'], 'needs_partner' => $needsPartner];
+            $out[] = ['event' => $ev['name'], 'status' => $status, 'fee' => $ev['fee'], 'needs_partner' => $needsPartner];
         }
         smash_query($db, 'INSERT INTO registrations VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,NULL)', [
             $ref, date('c'), $c['first_name'], $c['last_name'], $c['dob'], $c['sex'], $c['club'], $c['email'], $c['phone'],
@@ -276,11 +274,6 @@ function smash_register(PDO $db, array $c): array
 function smash_mark_paid(PDO $db, string $ref): bool
 {
     return smash_query($db, 'UPDATE registrations SET paid_at = COALESCE(paid_at, ?) WHERE reference = ? AND cancelled_at IS NULL', [date('c'), $ref])->rowCount() > 0;
-}
-
-function smash_approve(PDO $db, string $ref): bool
-{
-    return smash_query($db, 'UPDATE entries SET needs_approval = 0 WHERE reference = ?', [$ref])->rowCount() > 0;
 }
 
 /** Named doubles partners who have not registered yet, so the organizer can contact them. */
@@ -342,7 +335,7 @@ function smash_cancel(PDO $db, string $ref): bool
 
 /**
  * Rows for the Medaldesk import: Player Name, Event, Sex, Age Category, Club, Partner.
- * Only paid, approved entries; a doubles pair appears once, when both partners are ready.
+ * Only paid entries; a doubles pair appears once, when both partners are ready.
  */
 function smash_export(PDO $db): array
 {
@@ -350,7 +343,7 @@ function smash_export(PDO $db): array
         FROM entries e JOIN registrations r USING (reference) WHERE e.status = 'entered' ORDER BY e.rowid")->fetchAll();
     $ready = [];
     foreach ($all as $e) {
-        if ($e['paid_at'] && !$e['needs_approval']) {
+        if ($e['paid_at']) {
             $ready[$e['event'] . '|' . smash_name_key("{$e['first_name']} {$e['last_name']}")] = $e;
         }
     }
@@ -360,7 +353,7 @@ function smash_export(PDO $db): array
         $ev = smash_config()['events'][$e['event']];
         $myKey = smash_name_key($name);
         if (!isset($ready[$e['event'] . '|' . $myKey])) {
-            $problems[] = "{$e['reference']} $name, {$ev['name']}: " . (!$e['paid_at'] ? 'not paid' : 'play-up not approved');
+            $problems[] = "{$e['reference']} $name, {$ev['name']}: not paid";
             continue;
         }
         if ($e['type'] === 'doubles') {
@@ -394,9 +387,13 @@ function smash_notice_body(array $c, array $saved): string
 {
     $lines = ['New National Smash Open 2027 entry', '', "Reference: {$saved['reference']}", '', 'PLAYER',
         "Name: {$c['first_name']} {$c['last_name']}", "Date of birth: {$c['dob']}", 'Sex: ' . ($c['sex'] === 'M' ? 'Male' : 'Female'),
-        'Club: ' . ($c['club'] ?: 'None'), 'Email: ' . ($c['email'] ?: 'None'), 'Phone: ' . ($c['phone'] ?: 'None'), '', 'EVENTS'];
+        'Club: ' . ($c['club'] ?: 'None')];
+    if (!$c['minor']) {
+        array_push($lines, "Email: {$c['email']}", "Phone: {$c['phone']}");
+    }
+    array_push($lines, '', 'EVENTS');
     foreach ($saved['entries'] as $e) {
-        $lines[] = "Event: {$e['event']} ({$e['status']}" . ($e['needs_approval'] ? ', play-up needs approval' : '')
+        $lines[] = "Event: {$e['event']} ({$e['status']}"
             . ($e['needs_partner'] ? ', NEEDS A PARTNER' : '') . ')';
     }
     if ($c['partner_name'] !== '') {
