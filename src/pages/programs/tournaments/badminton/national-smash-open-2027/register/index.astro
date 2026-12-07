@@ -46,7 +46,7 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
 
         <fieldset>
           <legend>2. Events</legend>
-          <p class="so-hint">Up to 1 singles and 1 doubles. Enter date of birth and sex to see your events. Age groups use your age on December 31, 2026; U11 is ages 9 and 10, the youngest we take. Playing one group up needs organizer approval.</p>
+          <p class="so-hint">Up to 1 singles and 1 doubles. Enter date of birth and sex to see your events. Age groups use your age on December 31, 2026; U11 is ages 9 and 10, the youngest we take. You may play up in any higher group; moving up two or more groups needs organizer approval.</p>
           <p id="so-young" class="so-note so-bad" role="alert" hidden>Players must be at least 9 years old on December 31, 2026 to enter.</p>
           <div class="form-grid-2">
             <label class="form-group"><span class="form-label">Singles</span><select class="form-input form-select" name="singles"></select></label>
@@ -135,9 +135,7 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
     const ladder = ['U11', 'U13', 'U15', 'U17', 'U19', 'Open'];
     const age = ageOn(dob, '2026-12-31');
     const own = age < 11 ? 0 : age < 19 ? Math.floor((age - 9) / 2) : 5;
-    const out: Record<string, boolean> = { [ladder[own]]: false };
-    if (ladder[own + 1]) out[ladder[own + 1]] = true;
-    return out;
+    return Object.fromEntries(ladder.slice(own).map((group, up) => [group, up >= 2]));
   }
 
   function fillEvents() {
@@ -151,7 +149,7 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
       const mine = groups(dob);
       for (const [id, ev] of Object.entries(events)) {
         if (ev.type !== type || !(ev.group in mine) || ![sex, 'any', 'mixed'].includes(ev.sex)) continue;
-        select.add(new Option(`${ev.name} ($${ev.fee})${mine[ev.group] ? ', playing up' : ''}`, id));
+        select.add(new Option(`${ev.name} ($${ev.fee})${mine[ev.group] ? ', needs approval' : ev.group !== Object.keys(mine)[0] ? ', playing up' : ''}`, id));
       }
       select.value = keep;
       if (select.selectedIndex < 0) select.value = '';

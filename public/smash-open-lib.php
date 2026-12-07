@@ -33,7 +33,7 @@ function smash_needs_waiver(string $dob): bool
     return smash_age_on($dob, SMASH_EVENT_DAY) < 19;
 }
 
-/** Groups the player may enter, as group => needs approval (playing one group up). */
+/** Groups the player may enter (own group and any above), as group => needs approval (two or more up). */
 function smash_eligible_groups(string $dob): array
 {
     $ladder = ['U11', 'U13', 'U15', 'U17', 'U19', 'Open'];
@@ -42,9 +42,9 @@ function smash_eligible_groups(string $dob): array
     }
     $age = smash_age_on($dob, SMASH_CATEGORY_DAY);
     $own = $age < 11 ? 0 : ($age < 19 ? intdiv($age - 9, 2) : 5);
-    $groups = [$ladder[$own] => false];
-    if (isset($ladder[$own + 1])) {
-        $groups[$ladder[$own + 1]] = true;
+    $groups = [];
+    foreach (array_slice($ladder, $own) as $up => $group) {
+        $groups[$group] = $up >= 2;
     }
     return $groups;
 }
