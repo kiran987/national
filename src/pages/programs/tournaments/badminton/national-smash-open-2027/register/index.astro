@@ -12,17 +12,19 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
 >
   <Header />
 
-  <section class="page-hero" style="background:linear-gradient(160deg,var(--color-naa-navy) 0%,#010f24 50%,#83161B 100%);">
-    <div class="container-naa" style="position:relative;z-index:1;text-align:center;">
-      <h1 style="font-size:clamp(1.9rem,5vw,3rem);color:white;font-weight:900;margin-bottom:0.75rem;">National Smash Open 2027 Entry</h1>
-      <p style="color:rgba(255,255,255,0.85);max-width:640px;margin:0 auto;line-height:1.7;">
-        Saturday, Feb 27, 2027 &middot; Green and Gold Gym, University of Regina &middot; Entries close Feb 15, 2027.
-        Each player registers themselves; doubles partners each submit their own form. No partner? We can match you.
-      </p>
+  <section class="so-hero">
+    <div class="container-naa so-hero-inner">
+      <p class="so-eyebrow">Registration open</p>
+      <h1>National Smash Open 2027</h1>
+      <dl class="so-facts">
+        <div><dt>Date</dt><dd>Sat, Feb 27, 2027</dd></div>
+        <div><dt>Venue</dt><dd>Green and Gold Gym<br />University of Regina</dd></div>
+        <div><dt>Entries close</dt><dd>Feb 15, 2027</dd></div>
+      </dl>
     </div>
   </section>
 
-  <section class="section-padding" style="background:#fff;">
+  <section class="so-body">
     <div class="container-naa" style="max-width:760px;">
       <p id="so-status" class="so-note" role="status" hidden></p>
 
@@ -33,6 +35,7 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
 
         <fieldset>
           <legend>1. Player</legend>
+          <p class="so-hint">One form per player. Doubles partners each submit their own.</p>
           <div class="form-grid-2">
             <label class="form-group"><span class="form-label">First name *</span><input class="form-input" name="first_name" required maxlength="60" /></label>
             <label class="form-group"><span class="form-label">Last name *</span><input class="form-input" name="last_name" required maxlength="60" /></label>
@@ -345,9 +348,28 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
 </script>
 
 <style>
-  fieldset { border: 0; border-top: 2px solid var(--color-naa-grey); padding: 1.25rem 0 0.5rem; margin: 0; min-width: 0; }
-  legend { float: left; width: 100%; font-family: var(--font-outfit); font-weight: 800; color: var(--color-naa-navy); font-size: 1.15rem; margin-bottom: 1rem; }
+  .so-hero { background: linear-gradient(150deg, #010f24 0%, var(--color-naa-navy) 60%, #5e0f13 100%); color: #fff; padding: 9.25rem 0 1.75rem; text-align: center; }
+  .so-hero-inner { max-width: 760px; }
+  .so-eyebrow { display: inline-block; font-family: var(--font-outfit); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-naa-navy); background: var(--color-naa-gold); border-radius: 999px; padding: 0.25rem 0.75rem; margin-bottom: 0.75rem; }
+  .so-hero h1 { color: #fff; font-size: clamp(1.6rem, 5.5vw, 2.5rem); font-weight: 900; line-height: 1.15; margin-bottom: 1.1rem; }
+  .so-facts { display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; margin: 0; }
+  .so-facts div { padding: 0.75rem 0.5rem; }
+  .so-facts div + div { border-left: 1px solid rgba(255, 255, 255, 0.16); }
+  .so-facts dt { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-naa-gold); margin-bottom: 0.2rem; }
+  .so-facts dd { margin: 0; font-family: var(--font-outfit); font-weight: 700; font-size: 0.95rem; line-height: 1.35; }
+  .so-body { background: #f1f5f9; padding: 1.5rem 0 3rem; }
+  /* One white card per section, with even spacing inside. */
+  fieldset { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 1.25rem; margin: 0 0 1rem; min-width: 0; }
+  legend { float: left; width: 100%; font-family: var(--font-outfit); font-weight: 800; color: var(--color-naa-navy); font-size: 1.1rem; margin-bottom: 0.85rem; }
   legend + * { clear: both; }
+  .form-grid-2 { gap: 0.85rem; margin-bottom: 0.85rem; }
+  .form-group { margin: 0 0 0.85rem; }
+  .form-grid-2 > .form-group { margin: 0; }
+  fieldset > :last-child { margin-bottom: 0; }
+  .form-label { margin-bottom: 0.3rem; }
+  /* 16px text stops iPhones zooming in when a box is tapped. */
+  .form-input { padding: 0.65rem 0.8rem; font-size: 1rem; min-height: 46px; border-width: 1.5px; }
+  .form-select { padding-right: 2rem; }
   .so-dob { display: grid; grid-template-columns: 1.5fr 1fr 1.15fr; gap: 0.5rem; }
   .so-dob select { padding-left: 0.65rem; padding-right: 1.6rem; background-position: right 0.4rem center; min-width: 0; }
   .so-dob-hint { display: block; font-size: 0.8rem; color: #64748b; margin-top: 0.35rem; }
@@ -365,4 +387,15 @@ import RecaptchaNotice from '../../../../../../components/RecaptchaNotice.astro'
   .so-total { font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--color-naa-navy); }
   .so-note { white-space: pre-line; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem; color: #713f12; }
   .so-bad { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+  @media (max-width: 640px) {
+    /* On phones the three details stack as label and value rows. */
+    .so-facts { grid-template-columns: 1fr; text-align: left; }
+    .so-facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; padding: 0.55rem 0.85rem; }
+    .so-facts div + div { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+    .so-facts dt { margin: 0; white-space: nowrap; }
+    .so-facts dd { font-size: 0.9rem; text-align: right; }
+    .so-body { padding-top: 0.75rem; }
+    .so-body .container-naa { padding-left: 0.75rem; padding-right: 0.75rem; }
+    fieldset { padding: 1rem; border-radius: 14px; margin-bottom: 0.75rem; }
+  }
 </style>
