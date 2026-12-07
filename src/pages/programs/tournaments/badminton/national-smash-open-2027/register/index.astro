@@ -63,6 +63,13 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
         <fieldset>
           <legend>2. Events</legend>
           <p class="so-hint">Up to 1 singles and 1 doubles. Enter date of birth and sex to see your events. Age groups use your age on December 31, 2026; U11 is ages 9 and 10, the youngest we take. You may play up in any higher group.</p>
+          <p class="so-invite-singles" id="so-invite-singles" hidden>
+            <strong>Want to play singles too?</strong> You can add one singles event below. It is optional and charged separately.
+            Your doubles event is set by your partner's invitation.
+          </p>
+          <p class="so-note so-bad" id="so-not-eligible" role="alert" hidden>
+            Based on the date of birth and sex entered, this player cannot play the invited doubles event. Please contact info@naacanada.org or (306) 330-9559.
+          </p>
           <div class="form-grid-2">
             <label class="form-group"><span class="form-label">Singles</span><select class="form-input form-select" name="singles"></select></label>
             <label class="form-group"><span class="form-label">Doubles</span><select class="form-input form-select" name="doubles"></select></label>
@@ -196,12 +203,28 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
   }
 
   let invited: { event: string; partnerName: string } | null = null;
+  /** The only choice is the inviter's event. A player who cannot play it is told so. */
+  function lockDoubles(select: HTMLSelectElement, dob: string, sex: string) {
+    const ev = events[invited!.event];
+    const eligible = !dob || !sex || (groups(dob).includes(ev.group) && [sex, 'any', 'mixed'].includes(ev.sex));
+    select.replaceChildren(
+      eligible ? new Option(`${ev.name} ($${ev.fee})`, invited!.event) : new Option(`Not eligible for ${ev.name}`, ''),
+    );
+    select.classList.add('so-locked');
+    select.tabIndex = -1;
+    select.setAttribute('aria-readonly', 'true');
+    el('so-not-eligible').hidden = eligible;
+  }
   function fillEvents() {
     const dob = field('dob').value;
     const sex = field('sex').value;
     for (const type of ['singles', 'doubles']) {
       const select = field(type) as HTMLSelectElement;
       const keep = select.value;
+      if (type === 'doubles' && invited) {
+        lockDoubles(select, dob, sex);
+        continue;
+      }
       select.replaceChildren(new Option(dob && sex ? 'None' : 'Enter date of birth and sex first', ''));
       if (!dob || !sex) continue;
       const mine = groups(dob);
@@ -211,11 +234,6 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
       }
       select.value = keep;
       if (select.selectedIndex < 0) select.value = '';
-      // An invited partner gets the invitation's doubles event chosen for them.
-      if (type === 'doubles' && !select.value && invited) {
-        select.value = invited.event;
-        if (select.selectedIndex < 0) select.value = '';
-      }
     }
   }
 
@@ -360,10 +378,17 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
           field('partner_name').value = invite.partnerName;
           field('partner_email').value = invite.partnerEmail;
           field('partner_phone').value = invite.partnerPhone;
+          for (const name of ['partner_name', 'partner_email', 'partner_phone']) {
+            field(name).readOnly = true;
+            field(name).classList.add('so-locked');
+          }
+          field('partner_needed').checked = false;
+          field('partner_needed').closest('label')!.hidden = true;
+          el('so-invite-singles').hidden = false;
           fillEvents();
           refresh();
           const fee = events[invite.event].fee;
-          note(`${invite.partnerName} invited you to play ${invite.eventName}. The doubles fee is ${money(fee * 2)} per pair, split equally, so your share is ${money(fee)}. You can also add a singles event below. Fill in your details, sign the waiver and pay.`);
+          note(`${invite.partnerName} invited you to play ${invite.eventName}. The doubles fee is ${money(fee * 2)} per pair, split equally, so your share is ${money(fee)}. Fill in your details, sign the waiver and pay.`);
         })
         .catch(() => {});
     }
@@ -452,6 +477,9 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
   .so-check input { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; accent-color: var(--color-naa-maroon); }
   .so-split { font-weight: 700; color: var(--color-naa-navy); font-size: 0.92rem; margin: 0.5rem 0; }
   .so-split:empty { display: none; }
+  .so-locked { background-color: #f1f5f9; color: #334155; pointer-events: none; }
+  select.so-locked { background-image: none; }
+  .so-invite-singles { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 0.85rem; font-size: 0.92rem; line-height: 1.6; color: #1e3a8a; }
   .so-total { font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--color-naa-navy); }
   .so-note { white-space: pre-line; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem; color: #713f12; }
   .so-bad { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
