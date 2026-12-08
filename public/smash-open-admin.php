@@ -2,12 +2,16 @@
 /**
  * Smash Open desk tool. Command line only (the web gets a 404).
  *   php smash-open-admin.php list               entries and waiver status
- *   php smash-open-admin.php paid SO-XXXXXX     record an e-transfer
+ *   php smash-open-admin.php paid SO-XXXXXX     record an e-transfer and email the confirmation(s)
+ *   php smash-open-admin.php pair SO-XXXXXX     email both partners their doubles confirmation again
  *   php smash-open-admin.php match SO-AAAAAA SO-BBBBBB  pair two players without partners
  *   php smash-open-admin.php partners           named partners who have not registered yet
+ *   php smash-open-admin.php remind             email the 5-day partner reminders that are due
  *   php smash-open-admin.php confirm SO-XXXXXX  email the confirmation again
  *   php smash-open-admin.php invite SO-XXXXXX   email the partner invitation again
+ *   php smash-open-admin.php partner-email SO-XXXXXX new@address   fix a mistyped partner email and resend
  *   php smash-open-admin.php cancel SO-XXXXXX   cancel a registration
+ *   php smash-open-admin.php promote SO-XXXXXX  move a waitlisted doubles pair back in
  *   php smash-open-admin.php export > medaldesk.csv
  */
 if (PHP_SAPI !== 'cli') {
@@ -25,7 +29,32 @@ if (!is_file($path)) {
 }
 $db = smash_db('sqlite:' . $path);
 [$command, $ref] = [$argv[1] ?? '', strtoupper($argv[2] ?? '')];
-$actions = ['paid' => 'smash_mark_paid', 'cancel' => 'smash_cancel'];
+$actions = ['cancel' => 'smash_cancel', 'promote' => 'smash_promote'];
+
+if ($command === 'paid') {
+    require __DIR__ . '/mail-common.php';
+    $r = smash_query($db, 'SELECT paid_at, payment FROM registrations WHERE reference = ? AND cancelled_at IS NULL', [$ref])->fetch();
+    if (!$r || $r['paid_at'] || !smash_mark_paid($db, $ref)) {
+        echo "No change: check the reference $ref (it may already be paid)\n";
+        exit(1);
+    }
+    // A card entry paid by e-Transfer instead never had its partner invited.
+    smash_send_paid_mail($db, $ref, $r['payment'] === 'card');
+    echo "Done: paid $ref, confirmation emailed\n";
+    exit;
+}
+if ($command === 'pair') {
+    require __DIR__ . '/mail-common.php';
+    $mails = smash_pair_mails($db, $ref);
+    foreach ($mails as $mail) {
+        if (!naa_send_mail($mail['subject'], $mail['body'], NAA_MAIL_TO, 0.0, $mail['to'], false, $mail['html'])) {
+            echo "Not sent: {$mail['subject']}\n";
+            exit(1);
+        }
+    }
+    echo $mails ? count($mails) . " pair confirmations sent for $ref\n" : "Nothing to send: both partners need to be registered and paid\n";
+    exit($mails ? 0 : 1);
+}
 
 if ($command === 'confirm') {
     require __DIR__ . '/mail-common.php';
@@ -34,6 +63,14 @@ if ($command === 'confirm') {
     echo $ok ? "Confirmation sent for $ref\n" : "Not sent: check the reference $ref\n";
     exit($ok ? 0 : 1);
 }
+if ($command === 'partner-email') {
+    if (!smash_change_partner_email($db, $ref, $argv[3] ?? '')) {
+        echo "No change: check the reference $ref and the email address\n";
+        exit(1);
+    }
+    echo "Partner email updated for $ref\n";
+    $command = 'invite';
+}
 if ($command === 'invite') {
     require __DIR__ . '/mail-common.php';
     $mail = smash_partner_invite($db, $ref);
@@ -41,10 +78,33 @@ if ($command === 'invite') {
     echo $ok ? "Invitation sent for $ref\n" : "Not sent: no partner is waiting to register for $ref\n";
     exit($ok ? 0 : 1);
 }
+if ($command === 'remind') {
+    require __DIR__ . '/mail-common.php';
+    $failed = 0;
+    foreach (smash_due_reminders($db, time()) as $due) {
+        // Marked first: a mail fault must never turn into the same reminder every day.
+        smash_mark_reminded($db, $due['reference']);
+        foreach ($due['mails'] as $mail) {
+            $failed += naa_send_mail($mail['subject'], $mail['body'], NAA_MAIL_TO, 0.0, $mail['to'], false, $mail['html']) ? 0 : 1;
+        }
+        echo date('c'), " reminder sent for {$due['reference']}\n";
+    }
+    if ($failed) {
+        echo date('c'), " $failed reminder email(s) failed\n";
+    }
+    exit($failed ? 1 : 0);
+}
 if ($command === 'match') {
     $other = strtoupper($argv[3] ?? '');
     $ok = smash_match($db, $ref, $other);
     echo $ok ? "Matched $ref and $other\n" : "No match: both need to be unpartnered in the same doubles event\n";
+    if ($ok) {
+        require __DIR__ . '/mail-common.php';
+        smash_send_waitlist_mail($db);
+    }
+    if ($ok && smash_pair_mails($db, $ref)) {
+        echo "Both are paid. To email them the confirmation: pair $ref\n";
+    }
     exit($ok ? 0 : 1);
 }
 if (isset($actions[$command])) {
@@ -81,5 +141,5 @@ if ($command === 'export') {
     }
     exit;
 }
-fwrite(STDERR, "Use: list | paid REF | match REF REF | partners | confirm REF | invite REF | cancel REF | export\n");
+fwrite(STDERR, "Use: list | paid REF | match REF REF | pair REF | partners | remind | confirm REF | invite REF | partner-email REF EMAIL | cancel REF | promote REF | export\n");
 exit(1);

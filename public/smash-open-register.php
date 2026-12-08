@@ -8,16 +8,42 @@ header('Cache-Control: no-store');
 $open = smash_is_open(defined('SMASH_REGISTRATION_OPEN') && SMASH_REGISTRATION_OPEN === true);
 $cardKey = defined('SMASH_STRIPE_SECRET_KEY') ? SMASH_STRIPE_SECRET_KEY : '';
 
+$path = defined('SMASH_DB_PATH') ? SMASH_DB_PATH : dirname(__DIR__) . '/private/smash-open.sqlite';
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     if (isset($_GET['invite'])) {
         naa_rate_limit('smash-invite', 30);
-        $path = defined('SMASH_DB_PATH') ? SMASH_DB_PATH : dirname(__DIR__) . '/private/smash-open.sqlite';
-        naa_json(200, ['invite' => $open && is_string($_GET['invite']) ? smash_invite_lookup(smash_db('sqlite:' . $path), $_GET['invite']) : null]);
+        $code = is_string($_GET['invite']) ? $_GET['invite'] : '';
+        $db = smash_db('sqlite:' . $path);
+        naa_json(200, ['invite' => $open ? smash_invite_lookup($db, $code) : null, 'registered' => smash_invite_done($db, $code)]);
+    }
+    if (isset($_GET['pay'])) {
+        naa_rate_limit('smash-invite', 30);
+        $entry = smash_pay_lookup(smash_db('sqlite:' . $path), is_string($_GET['pay']) ? $_GET['pay'] : '');
+        unset($entry['email']);
+        naa_json(200, ['pay' => $entry, 'card' => $cardKey !== '']);
     }
     naa_json(200, ['open' => $open, 'card' => $cardKey !== '']);
 }
 naa_require_post();
 naa_rate_limit('smash', 15);
+
+// Paying for an entry already saved. The private link code stands in for the form checks,
+// and it works after registration closes.
+if (isset($_POST['pay'])) {
+    $token = is_string($_POST['pay']) ? $_POST['pay'] : '';
+    $due = smash_pay_lookup(smash_db('sqlite:' . $path), $token);
+    if (!$due || $due['paid'] || $due['amount'] <= 0 || $cardKey === '') {
+        naa_json(409, ['success' => false, 'error' => 'There is nothing to pay on this link. Email info@naacanada.org if that looks wrong.']);
+    }
+    $url = smash_checkout_url(smash_checkout_fields($due['reference'], $due['amount'], $due['email'], $token), $cardKey);
+    if ($url === null) {
+        error_log("Smash Open: Stripe checkout failed for {$due['reference']}");
+        naa_json(502, ['success' => false, 'error' => 'The card page could not be opened. Please try again, or pay by e-Transfer.']);
+    }
+    naa_json(200, ['success' => true, 'checkoutUrl' => $url]);
+}
+
 if (!$open) {
     naa_json(403, ['success' => false, 'error' => 'Registration is not open.']);
 }
@@ -33,7 +59,6 @@ $entry = $result['clean'];
 $entry['ip'] = filter_var($_SERVER['HTTP_CF_CONNECTING_IP'] ?? ($_SERVER['REMOTE_ADDR'] ?? ''), FILTER_VALIDATE_IP) ?: '';
 
 try {
-    $path = defined('SMASH_DB_PATH') ? SMASH_DB_PATH : dirname(__DIR__) . '/private/smash-open.sqlite';
     $saved = smash_register(smash_db('sqlite:' . $path), $entry);
 } catch (SmashDuplicate $e) {
     naa_json(409, ['success' => false, 'error' => $e->getMessage()]);
@@ -46,34 +71,11 @@ $response = ['success' => true] + $saved + ['payment' => $entry['payment']];
 $payer = $entry['minor'] ? $entry['guardian_email'] : $entry['email'];
 
 if ($entry['payment'] === 'card' && $saved['amount'] > 0) {
-    $page = 'https://naacanada.org/programs/tournaments/badminton/national-smash-open-2027/register/';
-    $fields = [
-        'mode' => 'payment',
-        'client_reference_id' => $saved['reference'],
-        'success_url' => $page . '?paid=' . $saved['reference'],
-        'cancel_url' => $page . '?unpaid=' . $saved['reference'],
-        'line_items' => [[
-            'quantity' => 1,
-            'price_data' => [
-                'currency' => 'cad',
-                'unit_amount' => $saved['amount'] * 100,
-                'product_data' => ['name' => "National Smash Open 2027 entry {$saved['reference']}"],
-            ],
-        ]],
-    ];
-    $fields['customer_email'] = $payer;
-
-    $ch = curl_init('https://api.stripe.com/v1/checkout/sessions');
-    curl_setopt_array($ch, [
-        CURLOPT_POSTFIELDS => http_build_query($fields),
-        CURLOPT_USERPWD => $cardKey . ':',
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 15,
-    ]);
-    $session = json_decode((string)curl_exec($ch), true);
-    curl_close($ch);
-    if (!empty($session['url'])) {
-        $response['checkoutUrl'] = $session['url'];
+    $db = smash_db('sqlite:' . $path);
+    $token = substr((string)smash_pay_link($db, $saved['reference']), -32);
+    $url = smash_checkout_url(smash_checkout_fields($saved['reference'], $saved['amount'], $payer, $token), $cardKey);
+    if ($url !== null) {
+        $response['checkoutUrl'] = $url;
     } else {
         error_log("Smash Open: Stripe checkout failed for {$saved['reference']}");
     }
@@ -93,7 +95,8 @@ if (!naa_send_mail("[Smash Open entry] {$saved['reference']}", smash_notice_body
     error_log("Smash Open: admin email failed for {$saved['reference']} (entry is saved)");
 }
 
-// Card entries get their mail from the Stripe webhook once paid; everything else gets it now.
+// Card entries get their mail from the Stripe webhook: confirmed once paid, or "not completed"
+// with ways to retry if the checkout runs out. Everything else gets it now.
 if (empty($response['checkoutUrl'])) {
     smash_send_entry_mail(smash_db('sqlite:' . $path), $saved['reference']);
 }

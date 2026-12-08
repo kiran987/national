@@ -157,13 +157,12 @@ check('organizer can match two players', true, smash_match($db, $one['reference'
 check('matched pair exports once', [['Ana Player', "Women's Doubles", 'F', 'Open', '', 'Bea Player']], smash_export($db)['rows']);
 check('already matched cannot be matched again', false, smash_match($db, $one['reference'], $two['reference']));
 
-// Two solo players fill one place (Women's Doubles cap is 6 pairs)
+// Doubles places are held only by complete, paid pairs (Women's Doubles cap is 6 pairs)
 $db = smash_db('sqlite::memory:');
 foreach (range('A', 'L') as $letter) {
     $last = save($db, $solo('Solo' . $letter));
 }
-check('twelve solo players fill six places', 'entered', $last['entries'][0]['status']);
-check('thirteenth is waitlisted', 'waitlist', save($db, $solo('SoloM'))['entries'][0]['status']);
+check('unpartnered players do not close the event', 'entered', save($db, $solo('SoloM'))['entries'][0]['status']);
 
 // Playing up needs only payment, like any other entry
 $db = smash_db('sqlite::memory:');
@@ -276,15 +275,14 @@ $pairOf = static fn(string $first) => junior(['first_name' => $first, 'singles' 
 foreach (range('A', 'H') as $letter) {
     $eighth = save($db, $pairOf('Pair' . $letter));
 }
-check('eighth pair gets a place', 'entered', $eighth['entries'][0]['status']);
-check('ninth pair is waitlisted', 'waitlist', save($db, $pairOf('PairI'))['entries'][0]['status']);
+check('unfinished pairs do not close the event', 'entered', save($db, $pairOf('PairI'))['entries'][0]['status']);
 
 // Invitation to a named doubles partner
 $db = smash_db('sqlite::memory:');
 $kid = save($db, junior(['first_name' => 'Asha', 'last_name' => 'Rao', 'doubles' => 'U15OD', 'partner_name' => 'Pat Ner']));
 $inv = smash_partner_invite($db, $kid['reference']);
 check('invitation goes to the partner contact', 'partner@example.com', $inv['to']);
-foreach (['Asha Rao', 'Pat Ner', 'Parent Person', '3065550101', 'parent@example.com', 'U15 Open Doubles', '$20', 'February 27, 2027', 'University of Regina', 'February 15, 2027', '/register/?invite=', '/waiver/'] as $expected) {
+foreach (['Asha Rao', 'Pat Ner', 'Parent Person', '3065550101', 'parent@example.com', 'U15 Open Doubles', '$20', 'February 27, 2027', 'University of Regina', 'Spots are limited', '/register/?invite=', '/waiver/'] as $expected) {
     check("invitation includes $expected", true, str_contains($inv['html'], $expected));
     check("text invitation includes $expected", true, str_contains($inv['body'], $expected));
 }
@@ -346,6 +344,203 @@ check('good Stripe signature', true, smash_stripe_signature_ok('{"a":1}', "t=100
 check('changed body is refused', false, smash_stripe_signature_ok('{"a":2}', "t=1000,v1=$sig", 'whsec_test', 1100));
 check('old signature is refused', false, smash_stripe_signature_ok('{"a":1}', "t=1000,v1=$sig", 'whsec_test', 9000));
 check('empty secret is refused', false, smash_stripe_signature_ok('{"a":1}', "t=1000,v1=$sig", '', 1100));
+
+// Pay-by-card link for a saved entry that has not been paid
+$db = smash_db('sqlite::memory:');
+$late = save($db, junior(['first_name' => 'Later', 'doubles' => 'U15OD', 'partner_name' => 'Pat Ner', 'payment' => 'card']));
+$link = smash_pay_link($db, $late['reference']);
+check('an unpaid entry has a pay link', 1, preg_match('~/register/\?pay=([0-9a-f]{32})$~', (string)$link, $p));
+$token = $p[1] ?? '';
+check('the link stays the same', $link, smash_pay_link($db, $late['reference']));
+$invite = smash_query($db, 'SELECT invite_token FROM registrations WHERE reference = ?', [$late['reference']])->fetchColumn();
+check('the pay code is not the partner invitation code', false, $token === $invite);
+check('the partner invitation code cannot pay', null, smash_pay_lookup($db, $invite));
+check('the pay code shows what is owed', [
+    'reference' => $late['reference'], 'player' => 'Later Player', 'events' => ['U15 Boys Singles', 'U15 Open Doubles'],
+    'amount' => 50, 'paid' => false, 'email' => 'parent@example.com',
+], smash_pay_lookup($db, $token));
+check('a made-up pay code gives nothing', null, smash_pay_lookup($db, str_repeat('0', 32)));
+check('a malformed pay code gives nothing', null, smash_pay_lookup($db, "' OR 1=1 --"));
+
+$fields = smash_checkout_fields($late['reference'], 50, 'parent@example.com', $token);
+check('checkout charges the amount owed', 5000, $fields['line_items'][0]['price_data']['unit_amount']);
+check('checkout is tied to the entry', $late['reference'], $fields['client_reference_id']);
+check('leaving checkout returns to the pay page', $link, $fields['cancel_url']);
+
+$mail = smash_confirmation($db, $late['reference'], false);
+check('unpaid email carries the pay link', true, str_contains($mail['body'], $link) && str_contains($mail['html'], $link));
+check('unpaid email still offers e-Transfer', true, str_contains($mail['body'], 'payments@naacanada.org'));
+check('partner is not said to be emailed before the invitation goes', false, str_contains($mail['body'], 'We have emailed') || str_contains($mail['html'], 'We have emailed'));
+
+check('an invitee who has not registered is not "done"', null, smash_invite_done($db, $invite));
+save($db, junior(['first_name' => 'Pat', 'last_name' => 'Ner', 'singles' => '', 'doubles' => 'U15OD', 'partner_name' => 'Later Player']));
+check('a used invitation says who is already registered', 'Pat Ner', smash_invite_done($db, $invite));
+
+smash_mark_paid($db, $late['reference']);
+check('no pay link once paid', null, smash_pay_link($db, $late['reference']));
+check('an old pay link says paid', true, smash_pay_lookup($db, $token)['paid'] ?? null);
+check('paid email has no pay link', false, str_contains(smash_confirmation($db, $late['reference'])['html'], '?pay='));
+smash_cancel($db, $late['reference']);
+check('a cancelled entry cannot be paid', null, smash_pay_lookup($db, $token));
+check('checkout closes itself, so an unfinished payment is noticed', true, abs($fields['expires_at'] - (time() + 1860)) < 60);
+
+// Payment unsuccessful
+$db = smash_db('sqlite::memory:');
+$miss = save($db, entry(['first_name' => 'Missed', 'payment' => 'card']));
+$mail = smash_payment_failed($db, $miss['reference']);
+check('failed payment mail goes to the payer', 'testa@example.com', $mail['to'] ?? null);
+check('its subject says the payment was not completed', true, str_contains($mail['subject'] ?? '', 'payment not completed'));
+foreach (['not completed', '?pay=', 'payments@naacanada.org', $miss['reference']] as $expected) {
+    check("failed payment mail includes $expected", true, str_contains($mail['body'] ?? '', $expected) && str_contains($mail['html'] ?? '', $expected));
+}
+check('it is only sent once', null, smash_payment_failed($db, $miss['reference']));
+$ok = save($db, entry(['first_name' => 'Paidup', 'payment' => 'card']));
+smash_mark_paid($db, $ok['reference']);
+check('no failure mail for a paid entry', null, smash_payment_failed($db, $ok['reference']));
+check('no failure mail for an unknown entry', null, smash_payment_failed($db, 'SO-NOPE00'));
+
+// Both partners confirmed for their doubles event
+$db = smash_db('sqlite::memory:');
+$one = save($db, junior(['first_name' => 'Asha', 'last_name' => 'Rao', 'singles' => '', 'doubles' => 'U15OD', 'partner_name' => 'Ben Lee']));
+smash_mark_paid($db, $one['reference']);
+check('no pair mail while the partner is missing', [], smash_pair_mails($db, $one['reference']));
+$two = save($db, entry(['first_name' => 'Ben', 'last_name' => 'Lee', 'dob' => '2012-06-01', 'sex' => 'M', 'singles' => '', 'doubles' => 'U15OD', 'partner_name' => 'Asha Rao',
+    'guardian_name' => 'Other Parent', 'guardian_relationship' => 'Parent', 'guardian_email' => 'other@example.com', 'guardian_phone' => '3065550111', 'waiver_signature' => 'Other Parent']));
+check('no pair mail until the partner has paid', [], smash_pair_mails($db, $two['reference']));
+smash_mark_paid($db, $two['reference']);
+$mails = smash_pair_mails($db, $two['reference']);
+check('both families get the pair confirmation', ['other@example.com', 'parent@example.com'], array_column($mails, 'to'));
+foreach ($mails as $i => $mail) {
+    foreach (['U15 Open Doubles', 'Asha Rao', 'Ben Lee', 'February 27, 2027'] as $expected) {
+        check("pair mail $i includes $expected", true, str_contains($mail['body'], $expected) && str_contains($mail['html'], $expected));
+    }
+}
+check('each pair mail carries that family\'s own reference', [true, true], [str_contains($mails[0]['body'] ?? '', $two['reference']), str_contains($mails[1]['body'] ?? '', $one['reference'])]);
+check('and not the other\'s', false, str_contains($mails[0]['body'] ?? '', $one['reference']));
+smash_cancel($db, $one['reference']);
+check('no pair mail once a partner cancels', [], smash_pair_mails($db, $two['reference']));
+
+// A player with singles and doubles: one confirmation lists both, the pair mail is separate
+$db = smash_db('sqlite::memory:');
+$both = save($db, junior(['first_name' => 'Asha', 'last_name' => 'Rao', 'doubles' => 'U15OD', 'partner_name' => 'Ben Lee']));
+smash_mark_paid($db, $both['reference']);
+$mail = smash_confirmation($db, $both['reference']);
+check('one confirmation lists singles and doubles', true, str_contains($mail['body'], 'U15 Boys Singles') && str_contains($mail['body'], 'U15 Open Doubles'));
+
+// Friendly reminder when the named partner has not registered after 5 days
+$later = static fn(int $days) => time() + $days * 86400;
+check('no reminder before 5 days', [], smash_due_reminders($db, $later(4)));
+$due = smash_due_reminders($db, $later(6));
+check('a reminder is due after 5 days', [$both['reference']], array_column($due, 'reference'));
+$mails = $due[0]['mails'] ?? [];
+check('it goes to the player\'s family and the partner\'s', ['parent@example.com', 'partner@example.com'], array_column($mails, 'to'));
+check('the partner gets the registration link', true, str_contains($mails[1]['body'] ?? '', '?invite=') && str_contains($mails[1]['html'] ?? '', '?invite='));
+check('the first player does not', false, str_contains(($mails[0]['body'] ?? '') . ($mails[0]['html'] ?? ''), '?invite='));
+check('reminders no longer quote the closing date', false, str_contains(implode('', array_column($mails, 'body')) . implode('', array_column($mails, 'html')), 'February 15'));
+foreach ($mails as $i => $mail) {
+    foreach (['U15 Open Doubles', 'National Smash Open 2027', 'Doubles spots are limited', 'incomplete pairs move to the waitlist.', 'Your spot isn’t held until both partners finish', 'Event Date: Saturday, February 27, 2027', 'info@naacanada.org'] as $expected) {
+        check("reminder $i includes $expected", true, str_contains($mail['body'], $expected) && str_contains(strip_tags($mail['html']), $expected));
+    }
+    check("reminder $i uses the pending badge", true, str_contains($mail['html'], 'Partner registration pending'));
+    check("reminder $i leaves no bold markers behind", false, str_contains($mail['body'] . $mail['html'], '**'));
+    preg_match_all('/[\w.]+@naacanada\.org|[\w.]+@syncturf\.ca/', $mail['body'] . $mail['html'], $found);
+    check("reminder $i gives only the info address", ['info@naacanada.org'], array_values(array_unique($found[0])));
+}
+check('partner headline', true, str_contains($mails[1]['body'], "Complete Ben's U15 Open Doubles entry with Asha Rao"));
+check('partner button shows the share', true, str_contains(strip_tags($mails[1]['html']), 'Complete Registration ($20 CAD)'));
+check('a junior\'s partner mail asks the parent to sign', true, str_contains($mails[1]['body'], 'sign the waiver'));
+check('the first family is told who is missing', true, str_contains($mails[0]['body'], 'Ben Lee'));
+check('the partner\'s email sits on its own line', [true, true], [str_contains($mails[0]['body'], "Invitation sent to:\npartner@example.com\n"), (bool)preg_match('~Invitation sent to:<br />\s*<strong>partner@example\.com</strong><br />~', $mails[0]['html'])]);
+$grown = smash_db('sqlite::memory:');
+save($grown, entry(['first_name' => 'Alex', 'last_name' => 'Sample', 'sex' => 'M', 'singles' => '', 'doubles' => 'MD', 'partner_name' => 'Jordan Example']));
+$adult = smash_due_reminders($grown, $later(6))[0]['mails'];
+foreach (['Complete your Men\'s Doubles entry with Alex Sample', 'Hi Jordan,', 'listed you as their partner', 'it takes about two minutes', '$25 CAD'] as $expected) {
+    check("adult partner reminder includes $expected", true, str_contains($adult[1]['body'], $expected));
+}
+foreach (['We are still waiting for Jordan Example to complete their Men\'s Doubles registration for the National Smash Open 2027.', 'A quick message from you usually helps', 'Typed the wrong email? Reply to this message'] as $expected) {
+    check("first player's reminder says $expected", true, str_contains($adult[0]['body'], $expected));
+}
+$ref = smash_query($grown, 'SELECT reference FROM registrations')->fetchColumn();
+check('a mistyped partner email can be corrected', true, smash_change_partner_email($grown, $ref, 'right@example.com'));
+check('the invitation then goes to the new address', 'right@example.com', smash_partner_invite($grown, $ref)['to'] ?? null);
+check('a bad address is refused', false, smash_change_partner_email($grown, $ref, 'not-an-email'));
+check('an unknown entry is refused', false, smash_change_partner_email($grown, 'SO-NOPE00', 'right@example.com'));
+check('adult reminders mention no waiver or parent', false, (bool)preg_match('/waiver|parent|guardian/i', $adult[0]['body'] . $adult[1]['body']));
+check('no reminder after registration closes', [], smash_due_reminders($db, strtotime('2027-02-16 12:00 America/Regina')));
+smash_mark_reminded($db, $both['reference']);
+check('only one reminder', [], smash_due_reminders($db, $later(20)));
+
+$db = smash_db('sqlite::memory:');
+$card = save($db, junior(['first_name' => 'Asha', 'last_name' => 'Rao', 'doubles' => 'U15OD', 'partner_name' => 'Ben Lee', 'payment' => 'card']));
+check('no reminder if the partner was never invited (card not paid)', [], smash_due_reminders($db, $later(6)));
+smash_mark_paid($db, $card['reference']);
+check('reminded once a card payer has paid', 1, count(smash_due_reminders($db, $later(6))));
+save($db, junior(['first_name' => 'Benjamin', 'last_name' => 'Lee', 'singles' => '', 'doubles' => 'U15OD', 'partner_name' => 'Asha Rao']));
+check('no reminder when the partner registered under a fuller name', [], smash_due_reminders($db, $later(6)));
+
+// No registered office address in any email; the venue is labelled "Tournament Location"
+$db = smash_db('sqlite::memory:');
+$x = save($db, junior(['first_name' => 'Asha', 'last_name' => 'Rao', 'doubles' => 'U15OD', 'partner_name' => 'Ben Lee']));
+$all = [smash_confirmation($db, $x['reference']), smash_partner_invite($db, $x['reference']), ...smash_due_reminders($db, time() + 6 * 86400)[0]['mails']];
+smash_mark_paid($db, $x['reference']);
+$y = save($db, junior(['first_name' => 'Ben', 'last_name' => 'Lee', 'singles' => '', 'doubles' => 'U15OD', 'partner_name' => 'Asha Rao']));
+smash_mark_paid($db, $y['reference']);
+array_push($all, ...smash_pair_mails($db, $y['reference']));
+check('all kinds of email checked', 6, count($all));
+foreach ($all as $i => $mail) {
+    $text = $mail['body'] . $mail['html'];
+    check("email $i has no office address", false, str_contains($text, 'Broad St') || str_contains($text, 'S4R'));
+    check("email $i labels the venue in plain text", true, str_contains($mail['body'], 'Tournament Location: Green and Gold Gym, University of Regina'));
+    check("email $i labels the venue in the design", true, str_contains($mail['html'], 'Tournament Location'));
+}
+
+// Waitlist rule: when complete, paid pairs fill a division, unfinished pairs move to the waitlist
+$db = smash_db('sqlite::memory:');
+$wd = static fn(string $first, string $partner, array $over = []) => entry(array_merge(['first_name' => $first, 'singles' => '', 'doubles' => 'WD', 'partner_name' => $partner, 'email' => strtolower($first) . '@example.com'], $over));
+$half = save($db, $wd('Halfpaid', 'Missing Mate', ['singles' => 'WS']));
+smash_mark_paid($db, $half['reference']);
+$waiting = save($db, $wd('Unpaid', 'Other Mate', ['singles' => 'WS']));
+check('both unfinished entries can still pay', [60, 60], [$half['amount'], $waiting['amount']]);
+$pairs = [];
+foreach (range('A', 'F') as $letter) {
+    $a = save($db, $wd("Ann$letter", "Bee$letter Player"));
+    $b = save($db, $wd("Bee$letter", "Ann$letter Player"));
+    smash_mark_paid($db, $a['reference']);
+    $pairs[$letter] = [$a['reference'], $b['reference']];
+    if ($letter !== 'F') {
+        smash_mark_paid($db, $b['reference']);
+        check("nothing moves while places remain ($letter)", [], smash_settle_doubles($db));
+    }
+}
+smash_mark_paid($db, $pairs['F'][1]);
+$moved = smash_settle_doubles($db);
+check('the sixth complete pair fills the division and unfinished pairs move',
+    [[$half['reference'], true, 25], [$waiting['reference'], false, 25]],
+    array_map(static fn(array $m) => [$m['reference'], $m['paid'], $m['fee']], $moved));
+check('moving happens once', [], smash_settle_doubles($db));
+$status = static fn(string $ref) => smash_query($db, 'SELECT type, status FROM entries WHERE reference = ? ORDER BY rowid', [$ref])->fetchAll(PDO::FETCH_KEY_PAIR);
+check('singles are not affected', ['singles' => 'entered', 'doubles' => 'waitlist'], $status($waiting['reference']));
+$due = static fn(string $ref) => (int)smash_query($db, 'SELECT amount FROM registrations WHERE reference = ?', [$ref])->fetchColumn();
+check('an unpaid player no longer owes the doubles fee', 35, $due($waiting['reference']));
+check('what a paid player sent is kept on record', 60, $due($half['reference']));
+check('a new pair is now waitlisted and not charged', ['waitlist', 0], (static fn(array $r) => [$r['entries'][0]['status'], $r['amount']])(save($db, $wd('Toolate', 'Also Late'))));
+
+$mail = smash_waitlist_mail($db, $moved[0]);
+check('the paid player is told about the refund', true, str_contains($mail['body'], '$25') && str_contains($mail['body'], 'refunded in full') && str_contains(strip_tags($mail['html']), 'refunded in full'));
+check('sent to that player', 'halfpaid@example.com', $mail['to']);
+$mail = smash_waitlist_mail($db, $moved[1]);
+check('the unpaid player is told not to send it', true, str_contains($mail['body'], 'do not need to pay') && !str_contains($mail['body'], 'refunded'));
+check('waitlist notice shows its own badge', true, str_contains($mail['html'], 'Moved to waitlist') && !str_contains($mail['html'], 'Partner registration pending'));
+check('no partner reminder for a waitlisted pair', [], smash_due_reminders($db, time() + 6 * 86400));
+
+check('payment equal to what is owed needs no refund', 0, smash_overpaid($db, $waiting['reference'], 3500));
+check('paying an old, higher total flags the difference', 25, smash_overpaid($db, $waiting['reference'], 6000));
+
+smash_cancel($db, $pairs['A'][0]);
+smash_cancel($db, $pairs['A'][1]);
+check('organizer can move a waitlisted entry back in', true, smash_promote($db, $waiting['reference']));
+check('and the doubles fee is owed again', [['singles' => 'entered', 'doubles' => 'entered'], 60], [$status($waiting['reference']), $due($waiting['reference'])]);
+check('nothing to promote twice', false, smash_promote($db, $waiting['reference']));
 
 echo $fails ? "$fails of $count checks FAILED\n" : "All $count checks passed\n";
 exit($fails ? 1 : 0);

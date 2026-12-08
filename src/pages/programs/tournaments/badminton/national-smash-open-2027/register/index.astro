@@ -29,6 +29,14 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
   <section class="so-body">
     <div class="container-naa" style="max-width:760px;">
       <p id="so-status" class="so-note" role="status" hidden></p>
+      <div id="so-pay" class="so-pay" hidden>
+        <h2>Finish your payment</h2>
+        <p class="so-pay-who"><strong id="so-pay-player"></strong><br />Entry <span id="so-pay-ref"></span></p>
+        <ul id="so-pay-events"></ul>
+        <p class="so-total">Amount due: <strong id="so-pay-amount"></strong> CAD</p>
+        <button type="button" id="so-pay-card" class="btn btn-primary btn-lg">Pay by card</button>
+        <p class="so-hint">Or send an Interac e-Transfer to payments@naacanada.org with <strong id="so-pay-ref2"></strong> in the message. Pay only once: if you have already sent an e-Transfer, there is nothing more to do.</p>
+      </div>
 
       <form id="so-form" novalidate>
         <input type="hidden" name="g-recaptcha-response" value="" />
@@ -86,6 +94,7 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
           </div>
           <p class="so-partner-mail" id="so-partner-mail" hidden></p>
           <p class="so-split" id="so-split"></p>
+          <p class="so-hint">A doubles spot is held only once both partners have registered and paid. If the division fills first, incomplete pairs move to the waitlist, and a doubles fee already paid is refunded in full if no spot opens.</p>
           <p class="so-hint" id="so-partner-hint"></p>
         </fieldset>
 
@@ -107,7 +116,12 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
           <legend>Terms</legend>
           <div class="so-terms">
             <p><strong>Injury and liability.</strong> All athletes participate at their own risk and acknowledge personal responsibility for injury, property loss or damage.</p>
-            <p><strong>Photos and video.</strong> Tournament photography and video may be used for event promotion unless you opt out below.</p>
+            <p><strong>Photo and video coverage.</strong> As this is an open competition, the event will have photo and video coverage, which may be used for event promotion. If you prefer not to be included, check the box below.</p>
+            <label class="so-check so-optout"><input type="checkbox" name="photo_optout" value="1" /><span>
+              <strong>Media opt-out:</strong>{' '}
+              <span data-when="adult" hidden>Do not use photos or video of me for event promotion.</span>
+              <span data-when="unset minor">Do not use photos or video of this player for event promotion.</span>
+            </span></label>
             <p><strong>Refunds.</strong> Full refund minus a $5 processing fee for cancellations requested in writing before Feb 15, 2027. No refunds after draws are published on Feb 20, 2027. If we cannot match you with a partner, your doubles fee is refunded in full.</p>
             <p><strong>Format.</strong> Independent, unsanctioned event. Categories may be combined and formats adjusted based on entries.</p>
           </div>
@@ -119,10 +133,6 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
           <label class="so-check"><input type="checkbox" name="privacy" value="1" required data-label="Accept the privacy policy" /><span>
             <span data-when="unset adult">I accept the <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a> *</span>
             <span data-when="minor" hidden>I accept the <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a> on behalf of myself and the player *</span>
-          </span></label>
-          <label class="so-check"><input type="checkbox" name="photo_optout" value="1" /><span>
-            <span data-when="adult" hidden>Do not use photos or video of me for event promotion</span>
-            <span data-when="unset minor">Do not use photos or video of this player for event promotion</span>
           </span></label>
         </fieldset>
 
@@ -361,13 +371,19 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
         ? `Thank you. Your card payment for entry ${back} was submitted; we will confirm it by email.`
         : `Entry ${back} is saved but not paid. Send your e-Transfer to payments@naacanada.org and put ${back} in the message.`,
     );
+  } else if (/^[0-9a-f]{32}$/.test(params.get('pay') ?? '')) {
+    showPayment(params.get('pay')!);
   } else {
     // Arriving from a partner invitation: fill in the pairing so the names match.
     const code = params.get('invite') ?? '';
     if (/^[0-9a-f]{32}$/.test(code)) {
       fetch(`${endpoint}?invite=${code}`)
         .then((r) => r.json())
-        .then(({ invite }) => {
+        .then(({ invite, registered }) => {
+          if (registered) {
+            form.hidden = true;
+            return note(`${registered} is already registered, so there is no need to fill in the form again.\nIf a card payment did not finish, we email you a retry link within about 30 minutes. Questions: info@naacanada.org or (306) 330-9559.`);
+          }
           if (!invite) return;
           const space = invite.you.lastIndexOf(' ');
           field('first_name').value = invite.you.slice(0, space);
@@ -398,6 +414,49 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
         el('so-card').hidden = !status.card;
       })
       .catch(() => note('Registration is not open yet.'));
+  }
+
+  /** A saved, unpaid entry opened from its private link: show what is owed and open card checkout. */
+  async function showPayment(token: string) {
+    form.hidden = true;
+    const button = el('so-pay-card') as HTMLButtonElement;
+    const help = 'Please email info@naacanada.org or call (306) 330-9559.';
+    try {
+      const { pay, card } = await (await fetch(`${endpoint}?pay=${token}`)).json();
+      if (!pay) return note(`This payment link is no longer active. ${help}`);
+      if (pay.paid) return note(`Entry ${pay.reference} is already paid. There is nothing more to do.`);
+      if (pay.amount <= 0) return note(`Entry ${pay.reference} is on the waitlist, so there is nothing to pay. ${help}`);
+      el('so-pay-player').textContent = pay.player;
+      el('so-pay-ref').textContent = el('so-pay-ref2').textContent = pay.reference;
+      el('so-pay-events').replaceChildren(
+        ...pay.events.map((name: string) => Object.assign(document.createElement('li'), { textContent: name })),
+      );
+      el('so-pay-amount').textContent = `$${pay.amount}`;
+      button.hidden = !card;
+      el('so-pay').hidden = false;
+    } catch {
+      return note(`We could not load your entry. ${help}`);
+    }
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      button.textContent = 'Opening card payment…';
+      try {
+        const data = new FormData();
+        data.set('pay', token);
+        const result = await (await fetch(endpoint, { method: 'POST', body: data })).json();
+        if (!result.success) throw new Error(result.error);
+        location.assign(result.checkoutUrl);
+      } catch (error) {
+        note((error as Error).message || `Something went wrong. ${help}`);
+        button.disabled = false;
+        button.textContent = 'Pay by card';
+      }
+    });
+    // Coming back with the browser's Back button restores the page as it was left.
+    window.addEventListener('pageshow', () => {
+      button.disabled = false;
+      button.textContent = 'Pay by card';
+    });
   }
 
   form.addEventListener('submit', async (e) => {
@@ -474,12 +533,19 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
   .so-check[hidden] { display: none; }
   .so-check input { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; accent-color: var(--color-naa-maroon); }
   .so-partner-mail { background: #fffbeb; border: 2px solid var(--color-naa-gold); border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 0.5rem; font-weight: 700; font-size: 0.95rem; line-height: 1.55; color: var(--color-naa-navy); }
+  .so-terms .so-optout { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.7rem 0.75rem; margin: 0 0 0.9rem; }
   .so-split { font-weight: 700; color: var(--color-naa-navy); font-size: 0.92rem; margin: 0.5rem 0; }
   .so-split:empty { display: none; }
   .so-locked { background-color: #f1f5f9; color: #334155; pointer-events: none; }
   select.so-locked { background-image: none; }
   .so-invite-singles { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 0.85rem; font-size: 0.92rem; line-height: 1.6; color: #1e3a8a; }
   .so-total { font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--color-naa-navy); }
+  .so-pay { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 1.25rem; }
+  .so-pay h2 { font-family: var(--font-outfit); font-weight: 800; color: var(--color-naa-navy); font-size: 1.25rem; margin-bottom: 0.75rem; }
+  .so-pay-who { line-height: 1.6; margin-bottom: 0.5rem; }
+  .so-pay ul { margin: 0 0 0.85rem 1.1rem; list-style: disc; line-height: 1.7; }
+  .so-pay .btn { width: 100%; justify-content: center; margin-bottom: 0.85rem; }
+  .so-pay .btn[hidden] { display: none; }
   .so-note { white-space: pre-line; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem; color: #713f12; }
   .so-bad { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
   @media (max-width: 640px) {

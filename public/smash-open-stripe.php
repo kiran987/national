@@ -18,14 +18,27 @@ if (in_array($event['type'] ?? '', $done, true) && ($session['payment_status'] ?
     $db = smash_db('sqlite:' . $path);
     $ref = (string)($session['client_reference_id'] ?? '');
     $due = smash_query($db, 'SELECT amount FROM registrations WHERE reference = ?', [$ref])->fetchColumn();
-    if ($due !== false && ($session['currency'] ?? '') === 'cad' && (int)($session['amount_total'] ?? -1) === (int)$due * 100) {
+    if ($due !== false && ($session['currency'] ?? '') === 'cad' && (int)($session['amount_total'] ?? -1) >= (int)$due * 100) {
         // Stripe may send the same event twice: confirm only the first time it turns paid.
         $first = smash_query($db, 'UPDATE registrations SET paid_at = ? WHERE reference = ? AND paid_at IS NULL AND cancelled_at IS NULL', [date('c'), $ref])->rowCount() > 0;
         if ($first) {
-            smash_send_entry_mail($db, $ref);
+            $extra = smash_overpaid($db, $ref, (int)$session['amount_total']);
+            if ($extra > 0) {
+                naa_send_mail("[Smash Open] Refund \$$extra for $ref", "Refund needed\n\n$ref paid \$$extra more than it owes, because an event moved to the waitlist.\nRefund it in Stripe.\n", NAA_MAIL_TO, 0.0, 'admin@naacanada.org');
+            }
+            smash_send_paid_mail($db, $ref);
         }
     } else {
         error_log("Smash Open: payment did not match an entry ($ref)");
+    }
+}
+// The checkout ran out unpaid (left, or the card was refused), or a delayed payment bounced.
+if (in_array($event['type'] ?? '', ['checkout.session.expired', 'checkout.session.async_payment_failed'], true)) {
+    $path = defined('SMASH_DB_PATH') ? SMASH_DB_PATH : dirname(__DIR__) . '/private/smash-open.sqlite';
+    $ref = (string)($session['client_reference_id'] ?? '');
+    $mail = smash_payment_failed(smash_db('sqlite:' . $path), $ref);
+    if ($mail && !naa_send_mail($mail['subject'], $mail['body'], NAA_MAIL_TO, 0.0, $mail['to'], false, $mail['html'])) {
+        error_log("Smash Open: payment-not-completed email failed for $ref");
     }
 }
 naa_json(200, ['received' => true]);
