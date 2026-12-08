@@ -517,6 +517,9 @@ function smash_confirmation(PDO $db, string $ref, bool $partnerInvited = true, b
             "Try your card again here: $payLink",
             "Or send it by Interac e-Transfer to payments@naacanada.org and put $id in the message.",
             'Pay only once. Your place is confirmed once paid.');
+        if ($r['payment'] === 'etransfer' && !$failed) {
+            array_push($lines, 'Send your e-Transfer within 2 hours of registering, or your entry becomes invalid.', 'We email your confirmation after we receive your payment, within 6 to 12 hours for e-Transfers.');
+        }
     } else {
         $lines[] = 'Nothing to pay now. We will contact you if a place opens.';
     }
@@ -539,7 +542,7 @@ function smash_confirmation(PDO $db, string $ref, bool $partnerInvited = true, b
         'body' => implode("\n", $lines) . "\n",
         'html' => smash_confirmation_html([
             'reference' => $id, 'player' => "{$r['first_name']} {$r['last_name']}",
-            'paid' => $paid, 'amount' => (int)$r['amount'], 'events' => $designed, 'splitNote' => $splitNote, 'payLink' => $payLink, 'failed' => $failed,
+            'paid' => $paid, 'amount' => (int)$r['amount'], 'events' => $designed, 'splitNote' => $splitNote, 'payLink' => $payLink, 'failed' => $failed, 'timed' => $r['payment'] === 'etransfer' && !$failed,
         ]),
     ];
 }

@@ -578,5 +578,18 @@ $fields = smash_checkout_fields($x['reference'], 50, 'parent@example.com', str_r
 check('Stripe shows the Entry ID but is tied to the internal code', [$x['reference'], 'National Smash Open 2027 entry NSO-1501'],
     [$fields['client_reference_id'], $fields['line_items'][0]['price_data']['product_data']['name']]);
 
+// e-Transfer entries are told the 2-hour deadline and when confirmation arrives
+$db = smash_db('sqlite::memory:');
+$et = save($db, entry(['first_name' => 'Timed']));
+$mail = smash_confirmation($db, $et['reference']);
+foreach (['within 2 hours of registering', 'your entry becomes invalid', '6 to 12 hours'] as $expected) {
+    check("e-Transfer email says $expected", true, str_contains($mail['body'], $expected) && str_contains(strip_tags($mail['html']), $expected));
+}
+$cd = save($db, entry(['first_name' => 'Carded', 'payment' => 'card']));
+$mail = smash_payment_failed($db, $cd['reference']);
+check('a card entry is not given the e-Transfer deadline', false, str_contains($mail['body'] . $mail['html'], 'within 2 hours'));
+smash_mark_paid($db, $et['reference']);
+check('nor is a paid one', false, str_contains(smash_confirmation($db, $et['reference'])['body'], 'within 2 hours'));
+
 echo $fails ? "$fails of $count checks FAILED\n" : "All $count checks passed\n";
 exit($fails ? 1 : 0);

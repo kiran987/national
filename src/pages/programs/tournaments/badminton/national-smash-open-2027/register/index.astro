@@ -140,8 +140,9 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
           <legend>Payment</legend>
           <p class="so-total">Total: <strong id="so-total">$0</strong> CAD</p>
           <p class="so-hint">You are paying National Athletics Academy Inc. for entry to the selected events on Feb 27, 2027. Card details are entered on Stripe's checkout page; we never see or store your card number. <a href="/terms/#tournaments" target="_blank" rel="noopener">Refund policy</a> &middot; Questions: <!--email_off-->info@naacanada.org<!--/email_off--> or (306) 330-9559.</p>
-          <label class="so-check" id="so-card" hidden><input type="radio" name="payment" value="card" /><span>Pay by card (secure Stripe checkout)</span></label>
+          <label class="so-check" id="so-card" hidden><input type="radio" name="payment" value="card" /><span>Pay by Credit/Debit Card (secure Stripe checkout)</span></label>
           <label class="so-check"><input type="radio" name="payment" value="etransfer" checked /><span>Interac e-Transfer to <!--email_off--><strong>payments@naacanada.org</strong><!--/email_off-->. Put your Entry ID (shown after you submit) in the message.</span></label>
+          <p class="so-deadline"><strong>Paying by <span class="so-nw">e-Transfer?</span></strong> Send your <span class="so-nw">e-Transfer</span> within 2 hours of registering, or your entry becomes invalid. We email your confirmation after we receive your payment, within 6 to 12 hours for <span class="so-nw">e-Transfers.</span></p>
         </fieldset>
 
         <p id="so-error" class="so-note so-bad" role="alert" hidden></p>
@@ -481,7 +482,8 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
       note(
         `Entry ID ${result.entry_id} received.\n${lines.join('\n')}\n` +
           (result.amount > 0
-            ? `Send $${result.amount} CAD by Interac e-Transfer to payments@naacanada.org and put ${result.entry_id} in the message. Your place is confirmed once paid.`
+            ? `Send $${result.amount} CAD by Interac e-Transfer to payments@naacanada.org and put ${result.entry_id} in the message. Your place is confirmed once paid.` +
+              (result.payment === 'etransfer' ? '\nSend your e-Transfer within 2 hours of registering, or your entry becomes invalid. We email your confirmation after we receive your payment, within 6 to 12 hours for e-Transfers.' : '')
             : 'Nothing to pay now.'),
       );
       window.scrollTo({ top: el('so-status').offsetTop - 140, behavior: 'smooth' });
@@ -534,6 +536,10 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
   .so-check input { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; accent-color: var(--color-naa-maroon); }
   .so-partner-mail { background: #fffbeb; border: 2px solid var(--color-naa-gold); border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 0.5rem; font-weight: 700; font-size: 0.95rem; line-height: 1.55; color: var(--color-naa-navy); }
   .so-terms .so-optout { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.7rem 0.75rem; margin: 0 0 0.9rem; }
+  .so-deadline { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 0.75rem 0.85rem; margin: 0.6rem 0 0; font-size: 0.9rem; line-height: 1.55; color: #713f12; }
+  .so-nw { white-space: nowrap; }
+  /* The e-Transfer deadline is shown only while e-Transfer is the chosen way to pay. */
+  fieldset:has(input[name="payment"][value="card"]:checked) .so-deadline { display: none; }
   .so-split { font-weight: 700; color: var(--color-naa-navy); font-size: 0.92rem; margin: 0.5rem 0; }
   .so-split:empty { display: none; }
   .so-locked { background-color: #f1f5f9; color: #334155; pointer-events: none; }

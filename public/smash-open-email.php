@@ -60,7 +60,9 @@ function smash_confirmation_html(array $d): string
             . '<div style="font-weight:800;margin-bottom:6px;">How to pay by Interac e-Transfer</div>'
             . '1. Send <strong>$' . (int)$d['amount'] . ' CAD</strong> to <strong>payments@naacanada.org</strong><br />'
             . '2. Put <strong>' . $e($d['reference']) . '</strong> in the message<br />'
-            . '3. Your place is confirmed once we receive it</td></tr></table>');
+            . '3. Your place is confirmed once we receive it'
+            . (empty($d['timed']) ? '' : '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #fcd34d;"><strong>Send your e-Transfer within 2 hours of registering, or your entry becomes invalid.</strong><br />We email your confirmation after we receive your payment, within 6 to 12 hours for e-Transfers.</div>')
+            . '</td></tr></table>');
         if (!empty($d['payLink'])) {
             $pay = $row('<a href="' . $e($d['payLink']) . '" style="display:block;padding:15px 16px;text-align:center;background:#83161B;color:#ffffff;border-radius:8px;font-size:16px;font-weight:700;text-decoration:none;">' . (!empty($d['failed']) ? 'Try again: pay $' : 'Pay $') . (int)$d['amount'] . ' by card</a>'
                 . '<div style="margin-top:8px;font-size:13px;line-height:1.6;color:#6b7280;text-align:center;">Or pay by e-Transfer below. Pay only once.</div>') . $pay;
