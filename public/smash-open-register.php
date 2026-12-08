@@ -36,7 +36,7 @@ if (isset($_POST['pay'])) {
     if (!$due || $due['paid'] || $due['amount'] <= 0 || $cardKey === '') {
         naa_json(409, ['success' => false, 'error' => 'There is nothing to pay on this link. Email info@naacanada.org if that looks wrong.']);
     }
-    $url = smash_checkout_url(smash_checkout_fields($due['reference'], $due['amount'], $due['email'], $token), $cardKey);
+    $url = smash_checkout_url(smash_checkout_fields($due['reference'], $due['amount'], $due['email'], $token, $due['entry_id']), $cardKey);
     if ($url === null) {
         error_log("Smash Open: Stripe checkout failed for {$due['reference']}");
         naa_json(502, ['success' => false, 'error' => 'The card page could not be opened. Please try again, or pay by e-Transfer.']);
@@ -73,7 +73,7 @@ $payer = $entry['minor'] ? $entry['guardian_email'] : $entry['email'];
 if ($entry['payment'] === 'card' && $saved['amount'] > 0) {
     $db = smash_db('sqlite:' . $path);
     $token = substr((string)smash_pay_link($db, $saved['reference']), -32);
-    $url = smash_checkout_url(smash_checkout_fields($saved['reference'], $saved['amount'], $payer, $token), $cardKey);
+    $url = smash_checkout_url(smash_checkout_fields($saved['reference'], $saved['amount'], $payer, $token, $saved['entry_id']), $cardKey);
     if ($url !== null) {
         $response['checkoutUrl'] = $url;
     } else {
@@ -91,7 +91,7 @@ if (function_exists('fastcgi_finish_request')) {
 }
 
 // Full registration details to the admin mailbox; replying goes to the person who pays.
-if (!naa_send_mail("[Smash Open entry] {$saved['reference']}", smash_notice_body($entry, $saved), $payer, $score, 'admin@naacanada.org')) {
+if (!naa_send_mail("[Smash Open entry] {$saved['entry_id']}", smash_notice_body($entry, $saved), $payer, $score, 'admin@naacanada.org')) {
     error_log("Smash Open: admin email failed for {$saved['reference']} (entry is saved)");
 }
 

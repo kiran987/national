@@ -130,7 +130,7 @@ check('pair exports as one row', [['Testa Player', 'Mixed Doubles', 'F', 'Open',
 $db2 = smash_db('sqlite::memory:');
 $mine = save($db2, entry(['singles' => '', 'doubles' => 'XD', 'partner_name' => 'Pat Ner']));
 check('unregistered partner is listed with contact', [[
-    'reference' => $mine['reference'], 'player' => 'Testa Player', 'event' => 'Mixed Doubles',
+    'reference' => $mine['reference'], 'entry_id' => $mine['entry_id'], 'player' => 'Testa Player', 'event' => 'Mixed Doubles',
     'partner' => 'Pat Ner', 'email' => 'partner@example.com', 'phone' => '3065550199',
 ]], smash_missing_partners($db2));
 save($db2, entry(['first_name' => 'Pat', 'last_name' => 'Ner', 'sex' => 'M', 'singles' => '', 'doubles' => 'XD', 'partner_name' => 'Testa Player']));
@@ -176,7 +176,7 @@ $db = smash_db('sqlite::memory:');
 $in = junior(['doubles' => 'U15OD', 'partner_name' => 'Pat Ner', 'club' => 'Test Club', 'photo_optout' => '1']);
 $clean = smash_validate($in)['clean'];
 $body = smash_notice_body($clean, smash_register($db, $clean));
-foreach (['Reference: SO-', 'Name: Testa Player', 'Date of birth: 2013-03-01', 'Club: Test Club', 'Event: U15 Boys Singles', 'Event: U15 Open Doubles',
+foreach (['Entry ID: NSO-', 'Name: Testa Player', 'Date of birth: 2013-03-01', 'Club: Test Club', 'Event: U15 Boys Singles', 'Event: U15 Open Doubles',
     'Partner: Pat Ner', 'Partner parent email: partner@example.com', 'Guardian: Parent Person (Parent)', 'Guardian email: parent@example.com',
     'Waiver signed by: Parent Person', 'Photos: OPTED OUT', 'Amount due: $50 CAD', 'Payment: etransfer'] as $expected) {
     check("notice includes $expected", true, str_contains($body, $expected));
@@ -220,7 +220,7 @@ $db = smash_db('sqlite::memory:');
 $kid = save($db, junior(['first_name' => 'Confirm', 'doubles' => 'U15OD', 'partner_name' => 'Pat Ner']));
 $mail = smash_confirmation($db, $kid['reference']);
 check('a minor\'s confirmation goes to the parent', 'parent@example.com', $mail['to']);
-check('subject carries the reference', true, str_contains($mail['subject'], $kid['reference']));
+check('subject carries the reference', true, str_contains($mail['subject'], $kid['entry_id']));
 foreach (['Confirm Player', 'U15 Boys Singles', 'U15 Open Doubles', 'Pat Ner', '$50 CAD', 'payments@naacanada.org', 'February 27, 2027', 'University of Regina'] as $expected) {
     check("unpaid confirmation includes $expected", true, str_contains($mail['body'], $expected));
 }
@@ -239,7 +239,7 @@ check('cancelled entry has no confirmation', null, smash_confirmation($db, $grow
 $db = smash_db('sqlite::memory:');
 $irish = save($db, entry(['first_name' => 'Pat', 'last_name' => "O'Brien", 'doubles' => 'XD', 'partner_name' => 'Sam Lee']));
 $html = smash_confirmation($db, $irish['reference'])['html'];
-foreach (['Payment needed', $irish['reference'], 'O&#039;Brien', 'Women&#039;s Singles', 'Mixed Doubles', 'Sam Lee', '$60', 'payments@naacanada.org', 'naa-logo-opt.png', 'University of Regina', '/waiver/'] as $expected) {
+foreach (['Payment needed', $irish['entry_id'], 'O&#039;Brien', 'Women&#039;s Singles', 'Mixed Doubles', 'Sam Lee', '$60', 'payments@naacanada.org', 'naa-logo-opt.png', 'University of Regina', '/waiver/'] as $expected) {
     check("unpaid design includes $expected", true, str_contains($html, $expected));
 }
 smash_mark_paid($db, $irish['reference']);
@@ -356,13 +356,13 @@ $invite = smash_query($db, 'SELECT invite_token FROM registrations WHERE referen
 check('the pay code is not the partner invitation code', false, $token === $invite);
 check('the partner invitation code cannot pay', null, smash_pay_lookup($db, $invite));
 check('the pay code shows what is owed', [
-    'reference' => $late['reference'], 'player' => 'Later Player', 'events' => ['U15 Boys Singles', 'U15 Open Doubles'],
+    'reference' => $late['reference'], 'entry_id' => $late['entry_id'], 'player' => 'Later Player', 'events' => ['U15 Boys Singles', 'U15 Open Doubles'],
     'amount' => 50, 'paid' => false, 'email' => 'parent@example.com',
 ], smash_pay_lookup($db, $token));
 check('a made-up pay code gives nothing', null, smash_pay_lookup($db, str_repeat('0', 32)));
 check('a malformed pay code gives nothing', null, smash_pay_lookup($db, "' OR 1=1 --"));
 
-$fields = smash_checkout_fields($late['reference'], 50, 'parent@example.com', $token);
+$fields = smash_checkout_fields($late['reference'], 50, 'parent@example.com', $token, $late['entry_id']);
 check('checkout charges the amount owed', 5000, $fields['line_items'][0]['price_data']['unit_amount']);
 check('checkout is tied to the entry', $late['reference'], $fields['client_reference_id']);
 check('leaving checkout returns to the pay page', $link, $fields['cancel_url']);
@@ -390,7 +390,7 @@ $miss = save($db, entry(['first_name' => 'Missed', 'payment' => 'card']));
 $mail = smash_payment_failed($db, $miss['reference']);
 check('failed payment mail goes to the payer', 'testa@example.com', $mail['to'] ?? null);
 check('its subject says the payment was not completed', true, str_contains($mail['subject'] ?? '', 'payment not completed'));
-foreach (['not completed', '?pay=', 'payments@naacanada.org', $miss['reference']] as $expected) {
+foreach (['not completed', '?pay=', 'payments@naacanada.org', $miss['entry_id']] as $expected) {
     check("failed payment mail includes $expected", true, str_contains($mail['body'] ?? '', $expected) && str_contains($mail['html'] ?? '', $expected));
 }
 check('it is only sent once', null, smash_payment_failed($db, $miss['reference']));
@@ -415,8 +415,8 @@ foreach ($mails as $i => $mail) {
         check("pair mail $i includes $expected", true, str_contains($mail['body'], $expected) && str_contains($mail['html'], $expected));
     }
 }
-check('each pair mail carries that family\'s own reference', [true, true], [str_contains($mails[0]['body'] ?? '', $two['reference']), str_contains($mails[1]['body'] ?? '', $one['reference'])]);
-check('and not the other\'s', false, str_contains($mails[0]['body'] ?? '', $one['reference']));
+check('each pair mail carries that family\'s own reference', [true, true], [str_contains($mails[0]['body'] ?? '', $two['entry_id']), str_contains($mails[1]['body'] ?? '', $one['entry_id'])]);
+check('and not the other\'s', false, str_contains($mails[0]['body'] ?? '', $one['entry_id']));
 smash_cancel($db, $one['reference']);
 check('no pair mail once a partner cancels', [], smash_pair_mails($db, $two['reference']));
 
@@ -541,6 +541,42 @@ smash_cancel($db, $pairs['A'][1]);
 check('organizer can move a waitlisted entry back in', true, smash_promote($db, $waiting['reference']));
 check('and the doubles fee is owed again', [['singles' => 'entered', 'doubles' => 'entered'], 60], [$status($waiting['reference']), $due($waiting['reference'])]);
 check('nothing to promote twice', false, smash_promote($db, $waiting['reference']));
+
+// Entry IDs shown to people: NSO-1501 onwards. The random code stays internal.
+$file = tempnam(sys_get_temp_dir(), 'so');
+$db = smash_db("sqlite:$file");
+$one = save($db, entry(['first_name' => 'First']));
+$two = save($db, entry(['first_name' => 'Second']));
+check('numbering starts at 1501', ['NSO-1501', 'NSO-1502'], [$one['entry_id'] ?? null, $two['entry_id'] ?? null]);
+smash_cancel($db, $two['reference']);
+check('a cancelled number is not reused', 'NSO-1503', save($db, entry(['first_name' => 'Third']))['entry_id'] ?? null);
+check('an Entry ID can be looked up, any case', $one['reference'], smash_find_ref($db, 'nso-1501'));
+check('the old code still works', $one['reference'], smash_find_ref($db, strtolower($one['reference'])));
+check('an unknown ID finds nothing', 'NSO-9999', smash_find_ref($db, 'NSO-9999'));
+// Entries saved before numbering existed are numbered in the order they came in.
+$db->exec('UPDATE registrations SET entry_no = NULL');
+$db = smash_db("sqlite:$file");
+check('older entries are numbered by date', ['First' => 1501, 'Second' => 1502, 'Third' => 1503],
+    array_map('intval', smash_query($db, 'SELECT first_name, entry_no FROM registrations ORDER BY entry_no')->fetchAll(PDO::FETCH_KEY_PAIR)));
+$db = null;
+unlink($file);
+
+$db = smash_db('sqlite::memory:');
+$x = save($db, junior(['first_name' => 'Asha', 'last_name' => 'Rao', 'doubles' => 'U15OD', 'partner_name' => 'Ben Lee', 'payment' => 'card']));
+$unpaid = smash_confirmation($db, $x['reference']);
+smash_mark_paid($db, $x['reference']);
+$y = save($db, junior(['first_name' => 'Ben', 'last_name' => 'Lee', 'singles' => '', 'doubles' => 'U15OD', 'partner_name' => 'Asha Rao']));
+smash_mark_paid($db, $y['reference']);
+$all = [$unpaid, smash_confirmation($db, $x['reference']), ...smash_pair_mails($db, $y['reference']),
+    smash_waitlist_mail($db, ['reference' => $x['reference'], 'event' => 'U15OD', 'paid' => true, 'fee' => 20])];
+foreach ($all as $i => $mail) {
+    $text = $mail['subject'] . $mail['body'] . strip_tags($mail['html']);
+    check("email $i shows an Entry ID", true, (bool)preg_match('/NSO-150[12]/', $text) && str_contains($text, 'Entry ID'));
+    check("email $i hides the internal code", false, (bool)preg_match('/\bSO-[A-Z2-9]{6}\b|Reference/', $text));
+}
+$fields = smash_checkout_fields($x['reference'], 50, 'parent@example.com', str_repeat('a', 32), $x['entry_id'] ?? '');
+check('Stripe shows the Entry ID but is tied to the internal code', [$x['reference'], 'National Smash Open 2027 entry NSO-1501'],
+    [$fields['client_reference_id'], $fields['line_items'][0]['price_data']['product_data']['name']]);
 
 echo $fails ? "$fails of $count checks FAILED\n" : "All $count checks passed\n";
 exit($fails ? 1 : 0);

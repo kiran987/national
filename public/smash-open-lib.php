@@ -182,7 +182,46 @@ function smash_db(string $dsn): PDO
             $db->exec("ALTER TABLE registrations ADD COLUMN $column TEXT");
         }
     }
+    if (!in_array('entry_no', $have, true)) {
+        $db->exec('ALTER TABLE registrations ADD COLUMN entry_no INTEGER');
+    }
+    // Entries saved before numbering existed are numbered in the order they came in.
+    if ($db->query('SELECT 1 FROM registrations WHERE entry_no IS NULL LIMIT 1')->fetch()) {
+        smash_locked($db, static function () use ($db) {
+            foreach ($db->query('SELECT reference FROM registrations WHERE entry_no IS NULL ORDER BY created_at, rowid')->fetchAll() as $row) {
+                smash_query($db, 'UPDATE registrations SET entry_no = ? WHERE reference = ?', [smash_next_no($db), $row['reference']]);
+            }
+        });
+    }
     return $db;
+}
+
+function smash_next_no(PDO $db): int
+{
+    return (int)$db->query('SELECT COALESCE(MAX(entry_no), 1500) + 1 FROM registrations')->fetchColumn();
+}
+
+/** The Entry ID people see, e.g. NSO-1501. The random reference stays internal. @param array $row a registrations row */
+function smash_id_of(array $row): string
+{
+    return 'NSO-' . $row['entry_no'];
+}
+
+function smash_entry_id(PDO $db, string $ref): string
+{
+    $row = smash_query($db, 'SELECT entry_no FROM registrations WHERE reference = ?', [$ref])->fetch();
+    return $row ? smash_id_of($row) : $ref;
+}
+
+/** Accepts an Entry ID or an old reference, in any case, and returns the internal reference. */
+function smash_find_ref(PDO $db, string $typed): string
+{
+    $typed = strtoupper(trim($typed));
+    if (preg_match('/^NSO-?(\d+)$/', $typed, $m)) {
+        $ref = smash_query($db, 'SELECT reference FROM registrations WHERE entry_no = ?', [(int)$m[1]])->fetchColumn();
+        return $ref === false ? $typed : $ref;
+    }
+    return $typed;
 }
 
 function smash_name_key(string $fullName): string
@@ -266,13 +305,13 @@ function smash_register(PDO $db, array $c): array
             $amount += $status === 'entered' ? $ev['fee'] : 0;
             $out[] = ['event' => $ev['name'], 'status' => $status, 'fee' => $ev['fee'], 'needs_partner' => $needsPartner];
         }
-        smash_query($db, 'INSERT INTO registrations VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,NULL,?,?,?,?,NULL,NULL,NULL)', [
+        smash_query($db, 'INSERT INTO registrations VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,NULL,?,?,?,?,NULL,NULL,NULL,?)', [
             $ref, date('c'), $c['first_name'], $c['last_name'], $c['dob'], $c['sex'], $c['club'], $c['email'], $c['phone'],
             $c['guardian_name'], $c['guardian_relationship'], $c['guardian_email'], $c['guardian_phone'],
             smash_config()['waiverVersion'], $c['waiver_signature'], (int)$c['photo_optout'], $c['payment'], $amount,
-            $c['minor'] ? 'PARENT_GUARDIAN' : 'ADULT_SELF', date('c'), $c['ip'] ?? '', bin2hex(random_bytes(16)),
+            $c['minor'] ? 'PARENT_GUARDIAN' : 'ADULT_SELF', date('c'), $c['ip'] ?? '', bin2hex(random_bytes(16)), $no = smash_next_no($db),
         ]);
-        return ['reference' => $ref, 'amount' => $amount, 'entries' => $out];
+        return ['reference' => $ref, 'entry_id' => "NSO-$no", 'amount' => $amount, 'entries' => $out];
     });
 }
 
@@ -284,7 +323,7 @@ function smash_mark_paid(PDO $db, string $ref): bool
 /** Named doubles partners who have not registered yet, so the organizer can contact them. */
 function smash_missing_partners(PDO $db): array
 {
-    $rows = smash_query($db, "SELECT e.reference, e.event, e.partner_name, e.partner_key, e.partner_email, e.partner_phone, r.first_name, r.last_name
+    $rows = smash_query($db, "SELECT e.reference, e.event, e.partner_name, e.partner_key, e.partner_email, e.partner_phone, r.first_name, r.last_name, r.entry_no
         FROM entries e JOIN registrations r USING (reference)
         WHERE e.type = 'doubles' AND e.partner_key <> '' AND e.status <> 'cancelled' ORDER BY e.rowid")->fetchAll();
     $registered = [];
@@ -295,7 +334,7 @@ function smash_missing_partners(PDO $db): array
     foreach ($rows as $row) {
         if (!isset($registered[$row['event'] . '|' . $row['partner_key']])) {
             $missing[] = [
-                'reference' => $row['reference'], 'player' => "{$row['first_name']} {$row['last_name']}",
+                'reference' => $row['reference'], 'entry_id' => smash_id_of($row), 'player' => "{$row['first_name']} {$row['last_name']}",
                 'event' => smash_config()['events'][$row['event']]['name'],
                 'partner' => $row['partner_name'], 'email' => $row['partner_email'], 'phone' => $row['partner_phone'],
             ];
@@ -344,7 +383,7 @@ function smash_cancel(PDO $db, string $ref): bool
  */
 function smash_export(PDO $db): array
 {
-    $all = smash_query($db, "SELECT e.*, r.first_name, r.last_name, r.sex, r.club, r.paid_at
+    $all = smash_query($db, "SELECT e.*, r.first_name, r.last_name, r.sex, r.club, r.paid_at, r.entry_no
         FROM entries e JOIN registrations r USING (reference) WHERE e.status = 'entered' ORDER BY e.rowid")->fetchAll();
     $ready = [];
     foreach ($all as $e) {
@@ -358,21 +397,21 @@ function smash_export(PDO $db): array
         $ev = smash_config()['events'][$e['event']];
         $myKey = smash_name_key($name);
         if (!isset($ready[$e['event'] . '|' . $myKey])) {
-            $problems[] = "{$e['reference']} $name, {$ev['name']}: not paid";
+            $problems[] = smash_id_of($e) . " $name, {$ev['name']}: not paid";
             continue;
         }
         if ($e['type'] === 'doubles') {
             if ($e['partner_key'] === '') {
-                $problems[] = "{$e['reference']} $name, {$ev['name']}: needs a partner match";
+                $problems[] = smash_id_of($e) . " $name, {$ev['name']}: needs a partner match";
                 continue;
             }
             $other = $ready[$e['event'] . '|' . $e['partner_key']] ?? null;
             if ($other && $ev['sex'] === 'mixed' && $other['sex'] === $e['sex']) {
-                $problems[] = "{$e['reference']} $name, {$ev['name']}: partner is not a mixed pairing";
+                $problems[] = smash_id_of($e) . " $name, {$ev['name']}: partner is not a mixed pairing";
                 continue;
             }
             if (!$other || $other['partner_key'] !== $myKey) {
-                $problems[] = "{$e['reference']} $name, {$ev['name']}: waiting for partner {$e['partner_name']} to register and pay";
+                $problems[] = smash_id_of($e) . " $name, {$ev['name']}: waiting for partner {$e['partner_name']} to register and pay";
                 continue;
             }
             if (isset($done[$e['event'] . '|' . $e['slot_key']])) {
@@ -390,7 +429,7 @@ function smash_export(PDO $db): array
 /** Plain-text registration details for the admin mailbox (layout understood by naa_html_email). */
 function smash_notice_body(array $c, array $saved): string
 {
-    $lines = ['New National Smash Open 2027 entry', '', "Reference: {$saved['reference']}", '', 'PLAYER',
+    $lines = ['New National Smash Open 2027 entry', '', "Entry ID: {$saved['entry_id']}", '', 'PLAYER',
         "Name: {$c['first_name']} {$c['last_name']}", "Date of birth: {$c['dob']}", 'Sex: ' . ($c['sex'] === 'M' ? 'Male' : 'Female'),
         'Club: ' . ($c['club'] ?: 'None')];
     if (!$c['minor']) {
@@ -427,9 +466,10 @@ function smash_confirmation(PDO $db, string $ref, bool $partnerInvited = true, b
         return null;
     }
     $paid = (bool)$r['paid_at'];
+    $id = smash_id_of($r);
     $lines = [$failed ? 'Your card payment for National Smash Open 2027 was not completed. Your entry is saved, and you can try again below.'
         : ($paid ? 'Your National Smash Open 2027 entry is paid.' : 'We have your National Smash Open 2027 entry.'), '',
-        "Reference: $ref", "Player: {$r['first_name']} {$r['last_name']}", '', 'EVENTS'];
+        "Entry ID: $id", "Player: {$r['first_name']} {$r['last_name']}", '', 'EVENTS'];
     $partner = false;
     $unmatched = false;
     $designed = [];
@@ -462,7 +502,7 @@ function smash_confirmation(PDO $db, string $ref, bool $partnerInvited = true, b
     } elseif ($r['amount'] > 0) {
         array_push($lines, "Amount due: \${$r['amount']} CAD",
             "Try your card again here: $payLink",
-            "Or send it by Interac e-Transfer to payments@naacanada.org and put $ref in the message.",
+            "Or send it by Interac e-Transfer to payments@naacanada.org and put $id in the message.",
             'Pay only once. Your place is confirmed once paid.');
     } else {
         $lines[] = 'Nothing to pay now. We will contact you if a place opens.';
@@ -482,10 +522,10 @@ function smash_confirmation(PDO $db, string $ref, bool $partnerInvited = true, b
 
     return [
         'to' => $r['consent_type'] === 'PARENT_GUARDIAN' ? $r['guardian_email'] : $r['email'],
-        'subject' => 'National Smash Open 2027 ' . ($failed ? 'payment not completed' : ($paid ? 'entry confirmed' : 'entry received')) . " ($ref)",
+        'subject' => 'National Smash Open 2027 ' . ($failed ? 'payment not completed' : ($paid ? 'entry confirmed' : 'entry received')) . " ($id)",
         'body' => implode("\n", $lines) . "\n",
         'html' => smash_confirmation_html([
-            'reference' => $ref, 'player' => "{$r['first_name']} {$r['last_name']}",
+            'reference' => $id, 'player' => "{$r['first_name']} {$r['last_name']}",
             'paid' => $paid, 'amount' => (int)$r['amount'], 'events' => $designed, 'splitNote' => $splitNote, 'payLink' => $payLink, 'failed' => $failed,
         ]),
     ];
@@ -608,14 +648,14 @@ function smash_pay_lookup(PDO $db, string $token): ?array
     }
     $events = smash_query($db, "SELECT event FROM entries WHERE reference = ? AND status = 'entered' ORDER BY rowid", [$r['reference']])->fetchAll(PDO::FETCH_COLUMN);
     return [
-        'reference' => $r['reference'], 'player' => "{$r['first_name']} {$r['last_name']}",
+        'reference' => $r['reference'], 'entry_id' => smash_id_of($r), 'player' => "{$r['first_name']} {$r['last_name']}",
         'events' => array_map(static fn(string $id) => smash_config()['events'][$id]['name'], $events),
         'amount' => (int)$r['amount'], 'paid' => (bool)$r['paid_at'], 'email' => smash_contact($r)[0],
     ];
 }
 
 /** Fields for a Stripe Checkout session; leaving checkout comes back to the pay link. */
-function smash_checkout_fields(string $ref, int $amount, string $email, string $token): array
+function smash_checkout_fields(string $ref, int $amount, string $email, string $token, string $entryId): array
 {
     return [
         'mode' => 'payment',
@@ -623,14 +663,14 @@ function smash_checkout_fields(string $ref, int $amount, string $email, string $
         'expires_at' => time() + 1860,
         'client_reference_id' => $ref,
         'customer_email' => $email,
-        'success_url' => SMASH_REGISTER_PAGE . '?paid=' . $ref,
+        'success_url' => SMASH_REGISTER_PAGE . '?paid=' . $entryId,
         'cancel_url' => SMASH_REGISTER_PAGE . '?pay=' . $token,
         'line_items' => [[
             'quantity' => 1,
             'price_data' => [
                 'currency' => 'cad',
                 'unit_amount' => $amount * 100,
-                'product_data' => ['name' => "National Smash Open 2027 entry $ref"],
+                'product_data' => ['name' => "National Smash Open 2027 entry $entryId"],
             ],
         ]],
     ];
@@ -680,12 +720,12 @@ function smash_pair_mails(PDO $db, string $ref): array
                 $partner = "{$with['first_name']} {$with['last_name']}";
                 $mails[] = [
                     'to' => smash_contact($to)[0],
-                    'subject' => "Doubles pair confirmed: $event ({$to['reference']})",
+                    'subject' => "Doubles pair confirmed: $event (" . smash_id_of($to) . ')',
                     'body' => implode("\n", ["$player and $partner are successfully registered for $event at National Smash Open 2027.", '',
-                        "Reference: {$to['reference']}", "Event: $event", "Player: $player", "Partner: $partner", 'Payment: received from both players', '',
+                        'Entry ID: ' . smash_id_of($to), "Event: $event", "Player: $player", "Partner: $partner", 'Payment: received from both players', '',
                         'TOURNAMENT DAY', 'Date: Saturday, February 27, 2027', 'Tournament Location: Green and Gold Gym, University of Regina',
                         'Address: 3737 Wascana Parkway, Regina, SK', 'Check-in: from 7:30 AM', 'Draws: published February 20, 2027']) . "\n",
-                    'html' => smash_pair_html(['reference' => $to['reference'], 'player' => $player, 'partner' => $partner, 'event' => $event]),
+                    'html' => smash_pair_html(['reference' => smash_id_of($to), 'player' => $player, 'partner' => $partner, 'event' => $event]),
                 ];
             }
             break;
@@ -846,11 +886,11 @@ function smash_waitlist_mail(PDO $db, array $moved): array
             : "You do not need to pay the **\${$moved['fee']} CAD** doubles fee, so please do not send it.")
         . "\n\nOther events entered are not affected.";
     $closing = 'Questions about the tournament? Reply to this email or contact the organizer at info@naacanada.org.';
-    $body = implode("\n", [$headline, '', $greeting, '', $intro, '', "Reference: {$moved['reference']}",
+    $body = implode("\n", [$headline, '', $greeting, '', $intro, '', 'Entry ID: ' . smash_id_of($r),
         'Event Date: Saturday, February 27, 2027', 'Tournament Location: Green and Gold Gym, University of Regina', '', $closing]);
     return [
         'to' => smash_contact($r)[0],
-        'subject' => "National Smash Open 2027: $name moved to the waitlist ({$moved['reference']})",
+        'subject' => "National Smash Open 2027: $name moved to the waitlist (" . smash_id_of($r) . ')',
         'body' => str_replace('**', '', $body) . "\n",
         'html' => smash_reminder_html(['badge' => 'Moved to waitlist', 'headline' => $headline, 'greeting' => $greeting, 'intro' => $intro,
             'bullets' => [], 'closing' => $closing, 'link' => '', 'button' => '']),
@@ -870,7 +910,7 @@ function smash_send_waitlist_mail(PDO $db): void
         if (!naa_send_mail($mail['subject'], $mail['body'], NAA_MAIL_TO, 0.0, $mail['to'], false, $mail['html'])) {
             error_log("Smash Open: waitlist email failed for {$m['reference']}");
         }
-        $lines[] = "{$m['reference']}: " . smash_config()['events'][$m['event']]['name']
+        $lines[] = smash_entry_id($db, $m['reference']) . ': ' . smash_config()['events'][$m['event']]['name']
             . ($m['paid'] ? " - PAID \${$m['fee']}, refund it if no spot opens" : ' - not paid');
     }
     naa_send_mail('[Smash Open] Doubles entries moved to the waitlist', implode("\n", $lines) . "\n", NAA_MAIL_TO, 0.0, 'admin@naacanada.org');

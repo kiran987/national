@@ -1,0 +1,239 @@
+<?php
+// National Smash Open 2027 organizer dashboard: registrations per division. Players appear as initial and last name only.
+require_once __DIR__ . '/mail-common.php'; // loads private/naa_config.php
+require_once __DIR__ . '/smash-open-lib.php';
+require_once __DIR__ . '/smash-open-dash-lib.php';
+
+header('Cache-Control: no-store');
+header('X-Robots-Tag: noindex, nofollow');
+header('X-Content-Type-Options: nosniff');
+header('Content-Type: text/html; charset=utf-8');
+
+$users = defined('SMASH_DASHBOARD_USERS') ? SMASH_DASHBOARD_USERS : [];
+$secret = defined('SMASH_DASHBOARD_SECRET') ? SMASH_DASHBOARD_SECRET : '';
+$path = defined('SMASH_DB_PATH') ? SMASH_DB_PATH : dirname(__DIR__) . '/private/smash-open.sqlite';
+$self = '/smash-open-dashboard.php';
+$local = preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/', $_SERVER['HTTP_HOST'] ?? '') === 1;
+$cookie = static fn(string $value, int $expires) => setcookie('so_dash', $value,
+    ['expires' => $expires, 'path' => $self, 'secure' => !$local, 'httponly' => true, 'samesite' => 'Strict']);
+
+$message = '';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    if (isset($_POST['logout'])) {
+        $cookie('', 1);
+        header("Location: $self", true, 303);
+        exit;
+    }
+    $phone = is_string($_POST['phone'] ?? null) ? $_POST['phone'] : '';
+    $pin = is_string($_POST['pin'] ?? null) ? $_POST['pin'] : '';
+    $result = $users && $secret !== '' ? smash_dash_login(smash_db('sqlite:' . $path), $users, $phone, $pin, time()) : 'wrong';
+    if ($result === 'ok') {
+        $digits = smash_dash_phone($phone);
+        $expires = time() + 8 * 3600;
+        $cookie(smash_dash_token($digits, $users[$digits], $secret, $expires), $expires);
+        header("Location: $self", true, 303);
+        exit;
+    }
+    $message = $result === 'locked' ? 'Too many wrong tries. Please wait 15 minutes and try again.' : 'That mobile number and PIN do not match.';
+}
+
+$user = smash_dash_user((string)($_COOKIE['so_dash'] ?? ''), $users, $secret, time());
+$e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+?>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Smash Open 2027 dashboard</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f8fafc;color:#0f172a;font:15px/1.45 system-ui,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+  header{background:#fff;border-bottom:1px solid #e2e8f0}
+  .brand{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:12px;color:#64748b}
+  .logos{display:flex;align-items:center;gap:14px}
+  .logos .crest{width:52px;height:52px;object-fit:contain}
+  .logos .smash{height:52px;width:auto;max-width:200px;object-fit:contain}
+  .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 0}
+  h1{margin:0;font-size:21px;letter-spacing:-.01em}
+  .live{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;vertical-align:3px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+  .live.off{background:#0f172a;color:#fff;border-color:#0f172a}
+  .sub{margin:2px 0 0;font-size:13px;color:#64748b}
+  button,input,select{font:inherit}
+  .btn{padding:8px 14px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+  main{padding:20px 0 40px;display:grid;gap:16px}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .kpi{text-align:left;padding:14px;cursor:pointer;color:inherit}
+  .kpi span{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#64748b}
+  .kpi i{width:10px;height:10px;border-radius:50%;flex:none}
+  .kpi b{display:block;margin-top:6px;font-size:28px;line-height:1.1}
+  .kpi b small{font-size:14px;font-weight:400;color:#94a3b8}
+  .kpi p{margin:4px 0 0;font-size:12px;color:#64748b}
+  .kpi[aria-pressed=true]{border-color:#0f172a;box-shadow:0 0 0 1px #0f172a}
+  .bar{display:block;height:5px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin-top:8px}
+  .bar em{display:block;height:100%;background:#10b981;border-radius:99px}
+  .panel{padding:14px}
+  .title{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#64748b}
+  .divs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .div{text-align:left;padding:10px;border-radius:10px;border:1px solid #e2e8f0;background:#f8fafc;color:#1e293b;cursor:pointer}
+  .div strong{display:flex;justify-content:space-between;gap:6px;font-size:12px}
+  .div span{display:block;margin-top:3px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .div[aria-pressed=true]{background:#0f172a;border-color:#0f172a;color:#fff}
+  .div[aria-pressed=true] .bar{background:#334155}
+  .search{width:100%;max-width:420px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:9px}
+  .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:12px;color:#64748b}
+  .list h2{display:flex;justify-content:space-between;margin:0;padding:12px 14px;font-size:15px;border-bottom:1px solid #e2e8f0}
+  .row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 14px;border-top:1px solid #f1f5f9}
+  .row:first-of-type{border-top:0}
+  .who{font-weight:700}
+  .meta{font-size:12px;color:#64748b}
+  .ref{font-family:ui-monospace,Consolas,monospace}
+  .row>div:nth-child(2){text-align:right}
+  .tags{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .pill{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;border:1px solid}
+  .completed{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+  .waiting{background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+  .pending{background:#fffbeb;color:#92400e;border-color:#fde68a}
+  .waitlist{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
+  .optout{background:#faf5ff;color:#7e22ce;border-color:#e9d5ff}
+  .none{padding:14px;font-size:13px;color:#94a3b8}
+  .login{max-width:360px;margin:32px auto;padding:20px}
+  .login label{display:block;margin-bottom:12px;font-weight:600;font-size:14px}
+  .login input{display:block;width:100%;margin-top:4px;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:17px}
+  .login button{width:100%;padding:13px;border:0;border-radius:9px;background:#0f172a;color:#fff;font-weight:700;cursor:pointer}
+  .error{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:8px;padding:10px 12px;margin:0 0 12px}
+  [hidden]{display:none!important}
+  @media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}.divs{grid-template-columns:repeat(4,1fr)}
+    .row{grid-template-columns:1.4fr 1fr 210px}.row>div:nth-child(2){text-align:left}.tags{grid-column:auto;justify-content:flex-end}}
+  @media(min-width:1000px){.divs{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><span class="logos"><img src="/images/naa-logo-sm.webp" alt="National Athletics Academy" class="crest"><img src="/images/national-smash-logo.webp" alt="National Smash Badminton" class="smash"></span><span>Saturday, February 27, 2027 &middot; Green and Gold Gym, University of Regina</span></div>
+  <div class="head">
+    <div>
+      <h1>National Smash Open 2027<?php if ($user !== null): $open = smash_is_open(defined('SMASH_REGISTRATION_OPEN') && SMASH_REGISTRATION_OPEN === true); ?><span class="live<?= $open ? '' : ' off' ?>">Registration <?= $open ? 'open' : 'closed' ?></span><?php endif; ?></h1>
+      <p class="sub">Registration dashboard<?php if ($user !== null): ?> &middot; updated <?= $e((new DateTimeImmutable('now', new DateTimeZone('America/Regina')))->format('M j, g:i A')) ?><?php endif; ?></p>
+    </div>
+    <?php if ($user !== null): ?>
+    <form method="post" action="<?= $self ?>"><a class="btn" href="<?= $self ?>">Refresh</a> <button class="btn" name="logout" value="1">Sign out</button></form>
+    <?php endif; ?>
+  </div>
+</div></header>
+
+<?php if ($user === null): ?>
+<main class="wrap">
+  <form class="card login" method="post" action="<?= $self ?>">
+    <?php if (!$users || $secret === ''): ?><p class="error">The dashboard login is not set up yet.</p><?php endif; ?>
+    <?php if ($message !== ''): ?><p class="error" role="alert"><?= $e($message) ?></p><?php endif; ?>
+    <label>Mobile number<input name="phone" type="tel" inputmode="tel" autocomplete="username" required></label>
+    <label>5-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="current-password" required></label>
+    <button>Sign in</button>
+  </form>
+</main>
+<?php else:
+    $db = smash_db('sqlite:' . $path);
+    $divisions = smash_dashboard($db);
+    $entries = smash_dashboard_entries($db);
+    $events = smash_config()['events'];
+    $total = static fn(string $key) => array_sum(array_column($divisions, $key));
+    $capacity = array_sum(array_column($divisions, 'cap'));
+    $filled = $total('completed');
+    $percent = static fn(int $n, ?int $of) => $of ? min(100, (int)round(100 * $n / $of)) : 0;
+    $sections = [
+        'completed' => ['Completed entries', 'Completed', 'Paid; a doubles pair counts once', '#10b981'],
+        'waiting' => ['Waiting for partner', 'Waiting partner', 'Paid, partner not complete yet', '#f97316'],
+        'pending' => ['Payment pending', 'Payment pending', 'Registered, not paid yet', '#f59e0b'],
+        'waitlist' => ['Waitlist', 'Waitlist', 'Division full', '#6366f1'],
+    ];
+?>
+<main class="wrap">
+  <div class="kpis">
+    <?php foreach ($sections as $key => [, $label, $hint, $dot]): ?>
+    <button type="button" class="card kpi" data-section="<?= $key ?>" aria-pressed="false">
+      <span><?= $label ?><i style="background:<?= $dot ?>"></i></span>
+      <b><?= $total($key) ?><?php if ($key === 'completed'): ?><small> / <?= $capacity ?></small><?php endif; ?></b>
+      <?php if ($key === 'completed'): ?><div class="bar"><em style="width:<?= $percent($filled, $capacity) ?>%"></em></div><?php endif; ?>
+      <p><?= $hint ?></p>
+    </button>
+    <?php endforeach; ?>
+  </div>
+
+  <div class="card panel">
+    <p class="title"><span>Divisions &middot; completed / spots</span><span>Tap to filter</span></p>
+    <div class="divs">
+      <?php foreach ($divisions as $d): ?>
+      <button type="button" class="div" data-event="<?= $e($d['id']) ?>" aria-pressed="false">
+        <strong><b><?= $e($d['id']) ?></b><b><?= $d['completed'] ?>/<?= $d['cap'] ?></b></strong>
+        <span><?= $e($d['name']) ?></span>
+        <div class="bar"><em style="width:<?= $percent($d['completed'], $d['cap']) ?>%"></em></div>
+      </button>
+      <?php endforeach; ?>
+    </div>
+  </div>
+
+  <div class="card panel tools">
+    <input class="search" id="q" type="search" placeholder="Search name or Entry ID" aria-label="Search name or Entry ID">
+    <button type="button" class="btn" id="clear" hidden>Clear filters</button>
+  </div>
+
+  <?php foreach ($sections as $key => [$heading]):
+      $rows = array_filter($entries, static fn(array $r) => $r['section'] === $key);
+      if ($key === 'waitlist' && !$rows) {
+          continue;
+      } ?>
+  <section class="card list" data-list="<?= $key ?>">
+    <h2><span><?= $heading ?></span><span class="count"><?= count($rows) ?></span></h2>
+    <?php foreach ($rows as $r): ?>
+    <div class="row" data-event="<?= $e($r['event']) ?>" data-text="<?= $e(mb_strtolower(implode(' ', array_merge($r['names'], $r['refs'])))) ?>">
+      <div>
+        <div class="who"><?= $e(implode(' + ', $r['names'])) ?></div>
+        <div class="meta">Entry ID: <span class="ref"><?= $e(implode(' · ', $r['refs'])) ?></span></div>
+      </div>
+      <div>
+        <div><?= $e($events[$r['event']]['name']) ?></div>
+        <?php if ($r['note'] !== ''): ?><div class="meta"><?= $e($r['note']) ?></div><?php endif; ?>
+      </div>
+      <div class="tags">
+        <span class="pill <?= $key ?>"><?= $e($key === 'waitlist' ? 'Waitlist' : $r['payment']) ?></span>
+        <?php if ($r['optout']): ?><span class="pill optout">No photos</span><?php endif; ?>
+      </div>
+    </div>
+    <?php endforeach; ?>
+    <div class="none"<?= $rows ? ' hidden' : '' ?>>None right now.</div>
+  </section>
+  <?php endforeach; ?>
+</main>
+<script>
+(() => {
+  let section = '', event = '';
+  const q = document.getElementById('q'), clear = document.getElementById('clear');
+  const apply = () => {
+    const text = q.value.trim().toLowerCase();
+    document.querySelectorAll('[data-list]').forEach((list) => {
+      list.hidden = section !== '' && list.dataset.list !== section;
+      let shown = 0;
+      list.querySelectorAll('.row').forEach((row) => {
+        row.hidden = (event !== '' && row.dataset.event !== event) || !row.dataset.text.includes(text);
+        if (!row.hidden) shown++;
+      });
+      list.querySelector('.count').textContent = shown;
+      list.querySelector('.none').hidden = shown > 0;
+    });
+    document.querySelectorAll('.kpi').forEach((b) => b.setAttribute('aria-pressed', b.dataset.section === section));
+    document.querySelectorAll('.div').forEach((b) => b.setAttribute('aria-pressed', b.dataset.event === event));
+    clear.hidden = !section && !event && !text;
+  };
+  document.querySelectorAll('.kpi').forEach((b) => b.addEventListener('click', () => { section = section === b.dataset.section ? '' : b.dataset.section; apply(); }));
+  document.querySelectorAll('.div').forEach((b) => b.addEventListener('click', () => { event = event === b.dataset.event ? '' : b.dataset.event; apply(); }));
+  q.addEventListener('input', apply);
+  clear.addEventListener('click', () => { section = ''; event = ''; q.value = ''; apply(); });
+})();
+</script>
+<?php endif; ?>
+</body>
+</html>

@@ -1,0 +1,35 @@
+#!/bin/bash
+# Set who can open the Smash Open dashboard. Run with sudo on the server.
+# PINs are typed hidden, stored only as one-way hashes, and never printed or passed on a command line.
+set -euo pipefail
+CONFIG="${CONFIG:-/var/www/naa/private/naa_config.php}"
+[ -f "$CONFIG" ] || { echo "Config not found: $CONFIG" >&2; exit 1; }
+
+USERS=""
+for WHO in "You" "Technical director"; do
+    read -rp "$WHO - 10-digit mobile number (Enter to skip): " PHONE
+    PHONE="$(printf '%s' "$PHONE" | tr -cd '0-9')"
+    [ -z "$PHONE" ] && continue
+    [ "${#PHONE}" = 11 ] && PHONE="${PHONE#1}"
+    [ "${#PHONE}" = 10 ] || { echo "That is not a 10-digit number. Nothing changed." >&2; exit 1; }
+    read -rsp "$WHO - choose a 5-digit PIN: " PIN; echo
+    [[ "$PIN" =~ ^[0-9]{5}$ ]] || { echo "The PIN must be 5 digits. Nothing changed." >&2; exit 1; }
+    case "$PIN" in 00000|11111|22222|33333|44444|55555|66666|77777|88888|99999|12345|54321)
+        echo "That PIN is too easy to guess. Nothing changed." >&2; exit 1 ;;
+    esac
+    read -rsp "$WHO - type the PIN again: " AGAIN; echo
+    [ "$PIN" = "$AGAIN" ] || { echo "The PINs did not match. Nothing changed." >&2; exit 1; }
+    HASH="$(printf '%s' "$PIN" | php -r 'echo password_hash(stream_get_contents(STDIN), PASSWORD_DEFAULT);')"
+    USERS="$USERS'$PHONE' => '$HASH', "
+done
+[ -n "$USERS" ] || { echo "No one entered. Nothing changed." >&2; exit 1; }
+SECRET="$(php -r 'echo bin2hex(random_bytes(32));')"
+
+# Build the new file next to the old one, check it, then write it back (keeps owner and permissions).
+NEW="$(mktemp "$CONFIG.XXXXXX")"
+trap 'rm -f "$NEW"' EXIT
+grep -v -e "SMASH_DASHBOARD_" -e '^[[:space:]]*?>[[:space:]]*$' "$CONFIG" > "$NEW"
+printf "\ndefine('SMASH_DASHBOARD_USERS', [%s]);\ndefine('SMASH_DASHBOARD_SECRET', '%s');\n" "$USERS" "$SECRET" >> "$NEW"
+php -l "$NEW" > /dev/null || { echo "The new config did not pass a syntax check. Nothing changed." >&2; exit 1; }
+cat "$NEW" > "$CONFIG"
+echo "Saved. Sign in at https://naacanada.org/smash-open-dashboard.php"

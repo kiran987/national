@@ -108,7 +108,7 @@ function smash_confirmation_html(array $d): string
         . '<div style="margin-top:4px;font-size:14px;color:#374151;">' . $e($sub) . '</div></td></tr>'
         // Player and reference
         . $row($box("<tr><td style=\"padding:12px 14px;\"><div style=\"{$label}\">Player</div><div style=\"margin-top:2px;font-size:17px;font-weight:700;color:#111827;\">" . $e($d['player']) . '</div></td></tr>'
-            . "<tr><td style=\"border-top:1px solid #eef0f3;padding:12px 14px;\"><div style=\"{$label}\">Reference</div><div style=\"margin-top:2px;font-size:20px;font-weight:800;letter-spacing:.04em;color:#83161B;\">" . $e($d['reference']) . '</div></td></tr>'), '18px 16px 16px')
+            . "<tr><td style=\"border-top:1px solid #eef0f3;padding:12px 14px;\"><div style=\"{$label}\">Entry ID</div><div style=\"margin-top:2px;font-size:20px;font-weight:800;letter-spacing:.04em;color:#83161B;\">" . $e($d['reference']) . '</div></td></tr>'), '18px 16px 16px')
         . $row($title('Your events') . $box($events . $total))
         . $pay
         . $row($title('Tournament day') . $box($facts))
@@ -185,7 +185,7 @@ function smash_pair_html(array $d): string
         . '<div style="margin-top:10px;font-size:19px;line-height:1.45;font-weight:800;color:#166534;">' . $e($d['player']) . ' and ' . $e($d['partner']) . ' are successfully registered for ' . $e($d['event']) . '</div></td></tr>'
         . '<tr><td style="padding:18px 16px 16px;">' . $box([
             'Event' => '<strong>' . $e($d['event']) . '</strong>', 'Player' => $e($d['player']), 'Partner' => $e($d['partner']),
-            'Payment' => 'Received from both players', 'Your reference' => '<strong>' . $e($d['reference']) . '</strong>',
+            'Payment' => 'Received from both players', 'Your Entry ID' => '<strong>' . $e($d['reference']) . '</strong>',
         ]) . '</td></tr>'
         . '<tr><td style="padding:0 16px 16px;">' . $box([
             'Date' => 'Saturday, February 27, 2027', 'Check-in' => 'From 7:30 AM',

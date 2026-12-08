@@ -28,7 +28,8 @@ if (!is_file($path)) {
     exit(1);
 }
 $db = smash_db('sqlite:' . $path);
-[$command, $ref] = [$argv[1] ?? '', strtoupper($argv[2] ?? '')];
+// REF can be the Entry ID (NSO-1501) or an old reference.
+[$command, $ref] = [$argv[1] ?? '', smash_find_ref($db, $argv[2] ?? '')];
 $actions = ['cancel' => 'smash_cancel', 'promote' => 'smash_promote'];
 
 if ($command === 'paid') {
@@ -95,7 +96,7 @@ if ($command === 'remind') {
     exit($failed ? 1 : 0);
 }
 if ($command === 'match') {
-    $other = strtoupper($argv[3] ?? '');
+    $other = smash_find_ref($db, $argv[3] ?? '');
     $ok = smash_match($db, $ref, $other);
     echo $ok ? "Matched $ref and $other\n" : "No match: both need to be unpartnered in the same doubles event\n";
     if ($ok) {
@@ -113,18 +114,18 @@ if (isset($actions[$command])) {
     exit($ok ? 0 : 1);
 }
 if ($command === 'list') {
-    $rows = smash_query($db, 'SELECT r.reference, r.first_name, r.last_name, r.dob, r.paid_at, r.waiver_signature, r.photo_optout, r.sex, r.consent_type, e.event, e.status, e.type, e.partner_name
+    $rows = smash_query($db, 'SELECT r.reference, r.first_name, r.last_name, r.dob, r.paid_at, r.waiver_signature, r.photo_optout, r.sex, r.consent_type, r.entry_no, e.event, e.status, e.type, e.partner_name
         FROM entries e JOIN registrations r USING (reference) ORDER BY r.last_name, r.first_name')->fetchAll();
     foreach ($rows as $r) {
         $waiver = $r['consent_type'] === 'ADULT_SELF' ? 'waiver: self'
             : ($r['waiver_signature'] !== '' ? "waiver: {$r['waiver_signature']}" : 'NO WAIVER');
-        echo implode(' | ', [$r['reference'], "{$r['first_name']} {$r['last_name']}", smash_config()['events'][$r['event']]['name'], $r['status'], $r['paid_at'] ? 'paid' : 'unpaid', $waiver, $r['photo_optout'] ? 'NO PHOTOS' : '', $r['type'] !== 'doubles' ? '' : ($r['partner_name'] !== '' ? "with {$r['partner_name']}" : "NEEDS PARTNER ({$r['sex']})")]) . "\n";
+        echo implode(' | ', [smash_id_of($r), "{$r['first_name']} {$r['last_name']}", smash_config()['events'][$r['event']]['name'], $r['status'], $r['paid_at'] ? 'paid' : 'unpaid', $waiver, $r['photo_optout'] ? 'NO PHOTOS' : '', $r['type'] !== 'doubles' ? '' : ($r['partner_name'] !== '' ? "with {$r['partner_name']}" : "NEEDS PARTNER ({$r['sex']})")]) . "\n";
     }
     exit;
 }
 if ($command === 'partners') {
     foreach (smash_missing_partners($db) as $m) {
-        echo "{$m['partner']} | {$m['email']} | {$m['phone']} | {$m['event']} with {$m['player']} ({$m['reference']})\n";
+        echo "{$m['partner']} | {$m['email']} | {$m['phone']} | {$m['event']} with {$m['player']} ({$m['entry_id']})\n";
     }
     exit;
 }

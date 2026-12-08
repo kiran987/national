@@ -31,7 +31,7 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
       <p id="so-status" class="so-note" role="status" hidden></p>
       <div id="so-pay" class="so-pay" hidden>
         <h2>Finish your payment</h2>
-        <p class="so-pay-who"><strong id="so-pay-player"></strong><br />Entry <span id="so-pay-ref"></span></p>
+        <p class="so-pay-who"><strong id="so-pay-player"></strong><br />Entry ID: <span id="so-pay-ref"></span></p>
         <ul id="so-pay-events"></ul>
         <p class="so-total">Amount due: <strong id="so-pay-amount"></strong> CAD</p>
         <button type="button" id="so-pay-card" class="btn btn-primary btn-lg">Pay by card</button>
@@ -141,7 +141,7 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
           <p class="so-total">Total: <strong id="so-total">$0</strong> CAD</p>
           <p class="so-hint">You are paying National Athletics Academy Inc. for entry to the selected events on Feb 27, 2027. Card details are entered on Stripe's checkout page; we never see or store your card number. <a href="/terms/#tournaments" target="_blank" rel="noopener">Refund policy</a> &middot; Questions: <!--email_off-->info@naacanada.org<!--/email_off--> or (306) 330-9559.</p>
           <label class="so-check" id="so-card" hidden><input type="radio" name="payment" value="card" /><span>Pay by card (secure Stripe checkout)</span></label>
-          <label class="so-check"><input type="radio" name="payment" value="etransfer" checked /><span>Interac e-Transfer to <!--email_off--><strong>payments@naacanada.org</strong><!--/email_off-->. Put your reference code (shown after you submit) in the message.</span></label>
+          <label class="so-check"><input type="radio" name="payment" value="etransfer" checked /><span>Interac e-Transfer to <!--email_off--><strong>payments@naacanada.org</strong><!--/email_off-->. Put your Entry ID (shown after you submit) in the message.</span></label>
         </fieldset>
 
         <p id="so-error" class="so-note so-bad" role="alert" hidden></p>
@@ -364,7 +364,7 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
   const endpoint = '/smash-open-register.php';
   const params = new URLSearchParams(location.search);
   const back = params.get('paid') ?? params.get('unpaid') ?? '';
-  if (/^SO-[A-Z2-9]{6}$/.test(back)) {
+  if (/^(NSO-\d{4,}|SO-[A-Z2-9]{6})$/.test(back)) {
     form.hidden = true;
     note(
       params.has('paid')
@@ -424,10 +424,10 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
     try {
       const { pay, card } = await (await fetch(`${endpoint}?pay=${token}`)).json();
       if (!pay) return note(`This payment link is no longer active. ${help}`);
-      if (pay.paid) return note(`Entry ${pay.reference} is already paid. There is nothing more to do.`);
-      if (pay.amount <= 0) return note(`Entry ${pay.reference} is on the waitlist, so there is nothing to pay. ${help}`);
+      if (pay.paid) return note(`Entry ${pay.entry_id} is already paid. There is nothing more to do.`);
+      if (pay.amount <= 0) return note(`Entry ${pay.entry_id} is on the waitlist, so there is nothing to pay. ${help}`);
       el('so-pay-player').textContent = pay.player;
-      el('so-pay-ref').textContent = el('so-pay-ref2').textContent = pay.reference;
+      el('so-pay-ref').textContent = el('so-pay-ref2').textContent = pay.entry_id;
       el('so-pay-events').replaceChildren(
         ...pay.events.map((name: string) => Object.assign(document.createElement('li'), { textContent: name })),
       );
@@ -479,9 +479,9 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
       );
       form.hidden = true;
       note(
-        `Entry ${result.reference} received.\n${lines.join('\n')}\n` +
+        `Entry ID ${result.entry_id} received.\n${lines.join('\n')}\n` +
           (result.amount > 0
-            ? `Send $${result.amount} CAD by Interac e-Transfer to payments@naacanada.org and put ${result.reference} in the message. Your place is confirmed once paid.`
+            ? `Send $${result.amount} CAD by Interac e-Transfer to payments@naacanada.org and put ${result.entry_id} in the message. Your place is confirmed once paid.`
             : 'Nothing to pay now.'),
       );
       window.scrollTo({ top: el('so-status').offsetTop - 140, behavior: 'smooth' });
