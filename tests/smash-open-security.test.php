@@ -88,6 +88,27 @@ check('guessing codes locks the code step', 'locked', $step2(smash_totp_code($ke
 $users = ['3065550111' => password_hash('246802', PASSWORD_DEFAULT)];
 check('a correct PIN does not reset the code count', ['ok', 'locked'], [smash_dash_login($db, $users, '3065550111', '246802', $now + 101), $step2('000000', $now + 102)]);
 
+// Three wrong sign-ins block that internet address for 24 hours
+$db = smash_db('sqlite::memory:');
+$ip = '203.0.113.7';
+check('a new address is not blocked', false, smash_dash_ip_blocked($db, $ip, 1000));
+smash_dash_ip_fail($db, $ip, 1000);
+smash_dash_ip_fail($db, $ip, 1001);
+check('two wrong tries are still allowed', false, smash_dash_ip_blocked($db, $ip, 1002));
+smash_dash_ip_fail($db, $ip, 1002);
+check('the third blocks it', true, smash_dash_ip_blocked($db, $ip, 1003));
+check('other addresses are not affected', false, smash_dash_ip_blocked($db, '203.0.113.8', 1003));
+check('still blocked hours later', true, smash_dash_ip_blocked($db, $ip, 1002 + 86000));
+check('open again after 24 hours', false, smash_dash_ip_blocked($db, $ip, 1002 + 86401));
+smash_dash_ip_clear($db, $ip);
+check('a successful sign-in clears the count', false, smash_dash_ip_blocked($db, $ip, 1003));
+foreach (['2001:db8:1:2::a', '2001:db8:1:2::b', '2001:db8:1:2:ffff::1'] as $six) {
+    smash_dash_ip_fail($db, $six, 2000);
+}
+check('changing the last part of an IPv6 address does not escape', true, smash_dash_ip_blocked($db, '2001:db8:1:2::999', 2001));
+check('the organizer can lift every block', 3, smash_dash_unblock($db));
+check('and then it is open', false, smash_dash_ip_blocked($db, '2001:db8:1:2::999', 2001));
+
 // Form limits count per visitor address, so clearing cookies does not reset them
 $file = tempnam(sys_get_temp_dir(), 'rl');
 $allowed = [];

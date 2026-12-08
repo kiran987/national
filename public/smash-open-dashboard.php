@@ -37,7 +37,11 @@ if (is_file($totpFile) && !$totp) {
 }
 // "PIN accepted, waiting for the code": signed differently from a session, and good for five minutes.
 $stepSecret = $secret === '' ? '' : "$secret|code";
-$signIn = static function (string $number) use ($cookie, $keys, $secret, $self) {
+// The visitor's own address, passed on by Cloudflare (the server accepts no other route in).
+$ip = (string)($_SERVER['HTTP_CF_CONNECTING_IP'] ?? ($_SERVER['REMOTE_ADDR'] ?? ''));
+$blockedText = 'This connection is blocked for 24 hours after 3 wrong tries.';
+$signIn = static function (string $number) use ($cookie, $keys, $secret, $self, $ip, $path) {
+    smash_dash_ip_clear(smash_db('sqlite:' . $path), $ip);
     $expires = time() + 8 * 3600;
     $cookie(smash_dash_token($number, $keys[$number], $secret, $expires), $expires);
     $cookie(smash_dash_device($number, $keys[$number], $secret), time() + 90 * 86400, 'so_device');
@@ -54,7 +58,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !$payment) {
         header("Location: $self", true, 303);
         exit;
     }
-    if (isset($_POST['code'])) {
+    $blocked = smash_dash_ip_blocked($attempts = smash_db('sqlite:' . $path), $ip, time());
+    if ($blocked) {
+        // Nothing is checked at all, so a blocked address learns nothing even with the right PIN.
+        $message = $blockedText;
+        $waiting = null;
+    } elseif (isset($_POST['code'])) {
         $code = is_string($_POST['code']) ? preg_replace('/\D/', '', $_POST['code']) : '';
         $result = $waiting !== null && isset($totp[$waiting]) ? smash_dash_code(smash_db('sqlite:' . $path), $waiting, $totp[$waiting], $code, time()) : 'wrong';
         if ($result === 'ok') {
@@ -62,6 +71,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !$payment) {
         }
         $message = $result === 'locked' ? 'Too many wrong tries. Please try again later.'
             : ($waiting === null ? 'That took too long. Please sign in again.' : 'That code does not match. Use the newest code in your app.');
+        smash_dash_ip_fail($attempts, $ip, time());
+        if (smash_dash_ip_blocked($attempts, $ip, time())) {
+            $message = $blockedText;
+            $waiting = null;
+        }
     } else {
         $phone = is_string($_POST['phone'] ?? null) ? $_POST['phone'] : '';
         $pin = is_string($_POST['pin'] ?? null) ? $_POST['pin'] : '';
@@ -79,6 +93,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !$payment) {
         }
         $waiting = null;
         $message = $result === 'locked' ? 'Too many wrong tries. Please try again later.' : 'That mobile number and PIN do not match.';
+        smash_dash_ip_fail($attempts, $ip, time());
+        if (smash_dash_ip_blocked($attempts, $ip, time())) {
+            $message = $blockedText;
+        }
     }
 }
 

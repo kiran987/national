@@ -285,6 +285,42 @@ function smash_totp_step(string $base32, string $code, int $now): ?int
     return null;
 }
 
+/**
+ * Wrong sign-ins are also counted per internet address: three within 24 hours block that address
+ * from signing in for 24 hours. An IPv6 customer holds a whole /64, so that is what is counted.
+ */
+function smash_dash_ip_key(PDO $db, string $ip): string
+{
+    $db->exec('CREATE TABLE IF NOT EXISTS dashboard_ip (ip TEXT, at INTEGER)');
+    $raw = (string)@inet_pton($ip);
+    return strlen($raw) === 16 ? bin2hex(substr($raw, 0, 8)) . '::/64' : $ip;
+}
+
+function smash_dash_ip_blocked(PDO $db, string $ip, int $now): bool
+{
+    $key = smash_dash_ip_key($db, $ip);
+    return (int)smash_query($db, 'SELECT COUNT(*) FROM dashboard_ip WHERE ip = ? AND at > ?', [$key, $now - 86400])->fetchColumn() >= 3;
+}
+
+function smash_dash_ip_fail(PDO $db, string $ip, int $now): void
+{
+    $key = smash_dash_ip_key($db, $ip);
+    smash_query($db, 'DELETE FROM dashboard_ip WHERE at <= ?', [$now - 86400]);
+    smash_query($db, 'INSERT INTO dashboard_ip VALUES (?, ?)', [$key, $now]);
+}
+
+function smash_dash_ip_clear(PDO $db, string $ip): void
+{
+    smash_query($db, 'DELETE FROM dashboard_ip WHERE ip = ?', [smash_dash_ip_key($db, $ip)]);
+}
+
+/** Organizer lifts every block. Returns how many wrong tries were forgotten. */
+function smash_dash_unblock(PDO $db): int
+{
+    smash_dash_ip_key($db, '');
+    return smash_query($db, 'DELETE FROM dashboard_ip')->rowCount();
+}
+
 /** Marks a browser that has signed in successfully; it proves nothing else. */
 function smash_dash_device(string $phone, string $pinHash, string $secret): string
 {

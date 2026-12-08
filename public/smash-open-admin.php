@@ -12,6 +12,7 @@
  *   php smash-open-admin.php partner-email SO-XXXXXX new@address   fix a mistyped partner email and resend
  *   php smash-open-admin.php cancel SO-XXXXXX   cancel a registration
  *   php smash-open-admin.php promote SO-XXXXXX  move a waitlisted doubles pair back in
+ *   php smash-open-admin.php unblock            lift dashboard blocks after wrong sign-ins
  *   php smash-open-admin.php export > medaldesk.csv
  */
 if (PHP_SAPI !== 'cli') {
@@ -79,6 +80,14 @@ if ($command === 'invite') {
     echo $ok ? "Invitation sent for $ref\n" : "Not sent: no partner is waiting to register for $ref\n";
     exit($ok ? 0 : 1);
 }
+if ($command === 'unblock') {
+    require __DIR__ . '/smash-open-dash-lib.php';
+    echo 'Unblocked. Wrong tries forgotten: ', smash_dash_unblock($db), "\n";
+    // The per-number pause is lifted too, so the right PIN works straight away.
+    $db->exec('CREATE TABLE IF NOT EXISTS dashboard_fails (phone TEXT, at INTEGER)');
+    $db->exec('DELETE FROM dashboard_fails');
+    exit;
+}
 if ($command === 'remind') {
     require __DIR__ . '/mail-common.php';
     $failed = 0;
@@ -142,5 +151,5 @@ if ($command === 'export') {
     }
     exit;
 }
-fwrite(STDERR, "Use: list | paid REF | match REF REF | pair REF | partners | remind | confirm REF | invite REF | partner-email REF EMAIL | cancel REF | promote REF | export\n");
+fwrite(STDERR, "Use: list | paid REF | match REF REF | pair REF | partners | remind | confirm REF | invite REF | partner-email REF EMAIL | cancel REF | promote REF | unblock | export\n");
 exit(1);
