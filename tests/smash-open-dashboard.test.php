@@ -71,6 +71,35 @@ $json = json_encode($rows);
 check('no full first names, contacts, birth dates or clubs', false, (bool)preg_match('/Cassandra|Deepak|Evan|Bobby|Ann"|example\.com|306555|1995-05-05|Hidden Club/', $json));
 
 $db = smash_db('sqlite::memory:');
+// Recording an e-Transfer (admin only)
+$db = $pay = smash_db('sqlite::memory:');
+$a = $add('Payer', ['singles' => 'MS']);                       // owes $35, NSO-1501
+$b = $add('Splitter', ['singles' => 'MS', 'payment' => 'card']); // owes $35, NSO-1502
+$rec = static fn(array $over = []) => smash_record_etransfer($pay, array_merge(
+    ['entry' => 'NSO-1501', 'reference' => 'CA1abc234', 'date' => '2026-12-07', 'amount' => '35'], $over), 'Admin Person', '2026-12-08');
+$paidAt = static fn(string $ref) => smash_query($pay, 'SELECT paid_at FROM registrations WHERE reference = ?', [$ref])->fetchColumn();
+foreach ([['entry' => 'NSO-9999'], ['reference' => ''], ['reference' => '<script>'], ['date' => '2026-12-09'], ['date' => 'yesterday'], ['amount' => '0'], ['amount' => '-5'], ['amount' => 'abc']] as $bad) {
+    check('refused: ' . json_encode($bad), false, $rec($bad)['ok']);
+}
+check('nothing saved by refused attempts', 0, (int)$pay->query('SELECT COUNT(*) FROM payments')->fetchColumn());
+$r = $rec();
+check('a full payment marks the entry paid', [true, true, $a], [$r['ok'], $r['paid'], $r['ref']]);
+check('and it is stored paid', true, (bool)$paidAt($a));
+check('who recorded what is kept', [['CA1ABC234', '2026-12-07', 3500, 'Admin Person']],
+    array_map(static fn($p) => [$p['transfer_ref'], $p['paid_on'], (int)$p['cents'], $p['recorded_by']], smash_payments($pay)));
+check('the same entry cannot be paid twice', false, $rec(['reference' => 'CA1other99'])['ok']);
+check('one e-Transfer cannot pay two entries', false, $rec(['entry' => 'NSO-1502', 'reference' => 'ca1abc234'])['ok']);
+$r = $rec(['entry' => 'nso-1502', 'reference' => 'CA2part', 'amount' => '20']);
+check('a short payment is recorded but not confirmed', [true, false, false], [$r['ok'], $r['paid'], (bool)$paidAt($b)]);
+check('it says what is still owed', true, str_contains($r['message'], '$15.00'));
+$r = $rec(['entry' => 'NSO-1502', 'reference' => 'CA2rest', 'amount' => '20.00']);
+check('the rest completes it and flags the extra', [true, true], [$r['paid'], str_contains($r['message'], 'refund $5.00')]);
+check('a card entry paid by e-Transfer is recorded as e-Transfer', 'etransfer', smash_query($pay, 'SELECT payment FROM registrations WHERE reference = ?', [$b])->fetchColumn());
+
+// Only listed numbers may record, and each form carries its own proof
+check('admin by list only', [true, false], [smash_dash_is_admin(['3065550111'], '3065550111'), smash_dash_is_admin(['3065550111'], '3065550122')]);
+check('form proof is tied to the signed-in cookie', false, smash_dash_csrf('cookie-a', 'secret') === smash_dash_csrf('cookie-b', 'secret'));
+
 // Who is signed in
 check('the saved name is shown', 'Kim', smash_dash_name(['3065550111' => 'Kim'], '3065550111'));
 check('without a name, only the last four digits', 'Number ending 0111', smash_dash_name([], '3065550111'));

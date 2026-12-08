@@ -21,7 +21,8 @@ $cookie = static fn(string $value, int $expires, string $name = 'so_dash') => se
     ['expires' => $expires, 'path' => $self, 'secure' => !$local, 'httponly' => true, 'samesite' => 'Strict']);
 
 $message = '';
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+$payment = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['record']);
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !$payment) {
     if (isset($_POST['logout'])) {
         $cookie('', 1);
         header("Location: $self", true, 303);
@@ -42,11 +43,39 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $message = $result === 'locked' ? 'Too many wrong tries. Please try again later.' : 'That mobile number and PIN do not match.';
 }
 
-$user = smash_dash_user((string)($_COOKIE['so_dash'] ?? ''), $users, $secret, time());
+$session = (string)($_COOKIE['so_dash'] ?? '');
+$user = smash_dash_user($session, $users, $secret, time());
 // Names sit beside the database in the private folder; they are only for the greeting.
 $namesFile = dirname($path) . '/dashboard-names.json';
 $names = is_file($namesFile) ? (array)json_decode((string)file_get_contents($namesFile), true) : [];
 $name = $user === null ? '' : smash_dash_name($names, $user);
+// Only numbers listed in the private folder may record payments; everyone else can only look.
+$adminsFile = dirname($path) . '/dashboard-admins.json';
+$admins = is_file($adminsFile) ? (array)json_decode((string)file_get_contents($adminsFile), true) : [];
+$isAdmin = $user !== null && smash_dash_is_admin($admins, $user);
+$today = (new DateTimeImmutable('now', new DateTimeZone('America/Regina')))->format('Y-m-d');
+
+$flash = null;
+if ($payment) {
+    if (!$isAdmin || !hash_equals(smash_dash_csrf($session, $secret), (string)($_POST['proof'] ?? ''))) {
+        http_response_code(403);
+        $flash = ['ok' => false, 'message' => 'You are not signed in as the administrator, or the page was out of date. Nothing was changed.'];
+    } else {
+        $db = smash_db('sqlite:' . $path);
+        $flash = smash_record_etransfer($db, $_POST, $name, $today);
+        if ($flash['ok']) {
+            // Every record is also reported to the office, so a wrong or unexpected one is noticed.
+            $row = smash_payments($db)[0];
+            naa_send_mail('[Smash Open] e-Transfer recorded for ' . smash_id_of($row),
+                "e-Transfer recorded on the dashboard\n\nEntry ID: " . smash_id_of($row) . "\nReference: {$row['transfer_ref']}\nReceived: {$row['paid_on']}\n"
+                . 'Amount: $' . number_format($row['cents'] / 100, 2) . "\nRecorded by: $name\n\n{$flash['message']}\n", NAA_MAIL_TO, 0.0, 'admin@naacanada.org');
+            if ($flash['paid']) {
+                // A card entry paid this way never had its partner invited.
+                smash_send_paid_mail($db, $flash['ref'], $flash['was'] === 'card');
+            }
+        }
+    }
+}
 $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!doctype html>
@@ -113,6 +142,17 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
   .waitlist{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
   .optout{background:#faf5ff;color:#7e22ce;border-color:#e9d5ff}
   .none{padding:14px;font-size:13px;color:#94a3b8}
+  .admin summary{cursor:pointer;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .admin form{display:grid;gap:12px;margin-top:14px}
+  @media(min-width:700px){.admin form{grid-template-columns:2fr 1.3fr 1fr 1fr}.admin form button,.admin form p{grid-column:1/-1}}
+  .admin label{display:block;font-size:13px;font-weight:600}
+  .admin input,.admin select{display:block;width:100%;margin-top:4px;padding:11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font-size:16px}
+  .save{padding:13px;border:0;border-radius:9px;background:#047857;color:#fff;font-weight:700;cursor:pointer}
+  .history{margin:18px 0 4px}
+  .admin .row{padding:10px 0}
+  .flash{margin:0;padding:12px 14px;border-radius:12px;border:1px solid;font-weight:600}
+  .good{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
+  .bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
   .login{max-width:360px;margin:32px auto;padding:20px}
   .login label{display:block;margin-bottom:12px;font-weight:600;font-size:14px}
   .login input{display:block;width:100%;margin-top:4px;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:17px}
@@ -134,7 +174,7 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
     </div>
     <?php if ($user !== null): ?>
     <div class="account">
-      <span class="me"><span class="avatar" aria-hidden="true"><?= $e(mb_strtoupper(mb_substr($name, 0, 1))) ?></span><span>Welcome, <strong><?= $e($name) ?></strong><small>View only</small></span></span>
+      <span class="me"><span class="avatar" aria-hidden="true"><?= $e(mb_strtoupper(mb_substr($name, 0, 1))) ?></span><span>Welcome, <strong><?= $e($name) ?></strong><small><?= $isAdmin ? 'Administrator' : 'View only' ?></small></span></span>
       <form method="post" action="<?= $self ?>"><a class="btn" href="<?= $self ?>">Refresh</a> <button class="btn" name="logout" value="1">Sign out</button></form>
     </div>
     <?php endif; ?>
@@ -179,6 +219,45 @@ document.querySelectorAll('[data-digits]').forEach((box) => box.addEventListener
     ];
 ?>
 <main class="wrap">
+  <?php if ($flash): ?><p class="flash <?= $flash['ok'] ? 'good' : 'bad' ?>" role="status"><?= $e($flash['message']) ?></p><?php endif; ?>
+  <?php if ($isAdmin):
+      smash_payments_table($db = smash_db('sqlite:' . $path));
+      $owing = smash_query($db, 'SELECT entry_no, first_name, last_name, amount, reference FROM registrations WHERE paid_at IS NULL AND cancelled_at IS NULL AND amount > 0 ORDER BY entry_no')->fetchAll();
+      $history = smash_payments($db);
+      $typed = $flash && !$flash['ok'] ? $_POST : [];
+      $value = static fn(string $k, string $else = '') => $e(is_string($typed[$k] ?? null) ? $typed[$k] : $else);
+  ?>
+  <details class="card panel admin"<?= $flash ? ' open' : '' ?>>
+    <summary>Record an e-Transfer payment <span class="pill pending"><?= count($owing) ?> unpaid</span></summary>
+    <?php if (!$owing): ?><p class="none">Every entry is paid.</p><?php else: ?>
+    <form method="post" action="<?= $self ?>" id="record">
+      <input type="hidden" name="proof" value="<?= $e(smash_dash_csrf($session, $secret)) ?>">
+      <label>Entry
+        <select name="entry" required>
+          <option value="">Choose an unpaid entry</option>
+          <?php foreach ($owing as $o):
+              $left = (int)$o['amount'] - (int)smash_query($db, 'SELECT COALESCE(SUM(cents), 0) FROM payments WHERE reference = ?', [$o['reference']])->fetchColumn() / 100; ?>
+          <option value="<?= $e(smash_id_of($o)) ?>" data-due="<?= $e((string)$left) ?>"<?= ($typed['entry'] ?? '') === smash_id_of($o) ? ' selected' : '' ?>><?= $e(smash_id_of($o) . ' · ' . smash_short_name($o['first_name'], $o['last_name']) . ' · owes $' . $left) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+      <label>e-Transfer reference number<input name="reference" maxlength="40" autocomplete="off" value="<?= $value('reference') ?>" required></label>
+      <label>Date received<input name="date" type="date" min="2026-12-01" max="<?= $today ?>" value="<?= $value('date', $today) ?>" required></label>
+      <label>Amount received (CAD)<input name="amount" inputmode="decimal" pattern="\d{1,4}(\.\d{1,2})?" value="<?= $value('amount') ?>" required></label>
+      <button class="save" name="record" value="1">Save payment</button>
+      <p class="meta">When the full amount is recorded, the entry is marked paid and the confirmation email is sent.</p>
+    </form>
+    <?php endif; ?>
+    <?php if ($history): ?>
+    <p class="title history">Recorded payments</p>
+    <?php foreach ($history as $h): ?>
+    <div class="row"><div><div class="who"><?= $e(smash_id_of($h) . ' · ' . smash_short_name($h['first_name'], $h['last_name'])) ?></div><div class="meta">Ref <span class="ref"><?= $e($h['transfer_ref']) ?></span></div></div>
+      <div><div><?= $e('$' . number_format($h['cents'] / 100, 2)) ?></div><div class="meta">Received <?= $e($h['paid_on']) ?></div></div>
+      <div class="tags"><span class="meta">by <?= $e($h['recorded_by']) ?></span></div></div>
+    <?php endforeach; ?>
+    <?php endif; ?>
+  </details>
+  <?php endif; ?>
   <div class="kpis">
     <?php foreach ($sections as $key => [, $label, $hint, $dot]): ?>
     <button type="button" class="card kpi" data-section="<?= $key ?>" aria-pressed="false">
@@ -258,6 +337,14 @@ document.querySelectorAll('[data-digits]').forEach((box) => box.addEventListener
   document.querySelectorAll('.kpi').forEach((b) => b.addEventListener('click', () => { section = section === b.dataset.section ? '' : b.dataset.section; apply(); }));
   document.querySelectorAll('.div').forEach((b) => b.addEventListener('click', () => { event = event === b.dataset.event ? '' : b.dataset.event; apply(); }));
   q.addEventListener('input', apply);
+  const record = document.getElementById('record');
+  if (record) {
+    // Fill in what is owed, and ask once before saving: a full payment emails the family.
+    record.entry.addEventListener('change', () => { record.amount.value = record.entry.selectedOptions[0].dataset.due || ''; });
+    record.addEventListener('submit', (ev) => {
+      if (!confirm('Save $' + record.amount.value + ' for ' + record.entry.value + '?')) ev.preventDefault();
+    });
+  }
   clear.addEventListener('click', () => { section = ''; event = ''; q.value = ''; apply(); });
 })();
 </script>

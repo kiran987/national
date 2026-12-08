@@ -111,6 +111,84 @@ function smash_dashboard_entries(PDO $db): array
     return $out;
 }
 
+function smash_payments_table(PDO $db): void
+{
+    $db->exec('CREATE TABLE IF NOT EXISTS payments (reference TEXT, transfer_ref TEXT UNIQUE, paid_on TEXT, cents INTEGER, recorded_by TEXT, recorded_at TEXT)');
+}
+
+/** Recorded e-Transfers, newest first, with the Entry ID. */
+function smash_payments(PDO $db): array
+{
+    return smash_query($db, 'SELECT p.*, r.entry_no, r.first_name, r.last_name FROM payments p JOIN registrations r USING (reference) ORDER BY p.rowid DESC')->fetchAll();
+}
+
+/**
+ * Record an e-Transfer against an Entry ID. The entry is marked paid once what has been recorded
+ * covers what it owes. Returns ok, message, and when ok: ref, paid (bool, true only the moment it becomes paid).
+ * @param array $in entry, reference (the bank's), date (Y-m-d), amount (dollars)
+ */
+function smash_record_etransfer(PDO $db, array $in, string $by, string $today): array
+{
+    smash_payments_table($db);
+    $get = static fn(string $k) => is_string($in[$k] ?? null) ? trim($in[$k]) : '';
+    $no = static fn(string $message) => ['ok' => false, 'message' => $message];
+    $transfer = strtoupper($get('reference'));
+    $date = $get('date');
+    $amount = $get('amount');
+    if (!preg_match('/^[A-Z0-9][A-Z0-9 -]{3,39}$/', $transfer)) {
+        return $no('Enter the e-Transfer reference number (letters and numbers).');
+    }
+    $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+    if (!$parsed || $parsed->format('Y-m-d') !== $date || $date > $today || $date < '2026-12-01') {
+        return $no('Enter the date the payment was received (not in the future).');
+    }
+    if (!preg_match('/^\d{1,4}(\.\d{1,2})?$/', $amount) || (float)$amount <= 0) {
+        return $no('Enter the amount received, for example 30 or 55.00.');
+    }
+    $cents = (int)round((float)$amount * 100);
+    $ref = smash_find_ref($db, $get('entry'));
+
+    return smash_locked($db, static function () use ($db, $ref, $transfer, $date, $cents, $by, $no) {
+        $r = smash_query($db, 'SELECT * FROM registrations WHERE reference = ? AND cancelled_at IS NULL', [$ref])->fetch();
+        if (!$r) {
+            return $no('That Entry ID was not found.');
+        }
+        $id = smash_id_of($r);
+        if ($r['paid_at']) {
+            return $no("$id is already paid. Nothing was changed.");
+        }
+        if ((int)$r['amount'] <= 0) {
+            return $no("$id has nothing to pay (waitlisted).");
+        }
+        if (smash_query($db, 'SELECT 1 FROM payments WHERE transfer_ref = ?', [$transfer])->fetch()) {
+            return $no('That e-Transfer reference has already been recorded.');
+        }
+        smash_query($db, 'INSERT INTO payments VALUES (?,?,?,?,?,?)', [$ref, $transfer, $date, $cents, $by, date('c')]);
+        $received = (int)smash_query($db, 'SELECT SUM(cents) FROM payments WHERE reference = ?', [$ref])->fetchColumn();
+        $due = (int)$r['amount'] * 100;
+        $money = static fn(int $c) => '$' . number_format($c / 100, 2);
+        if ($received < $due) {
+            return ['ok' => true, 'ref' => $ref, 'paid' => false,
+                'message' => "$id: " . $money($received) . ' recorded, ' . $money($due - $received) . ' still owed. No confirmation sent yet.'];
+        }
+        smash_query($db, "UPDATE registrations SET paid_at = ?, payment = 'etransfer' WHERE reference = ?", [date('c'), $ref]);
+        return ['ok' => true, 'ref' => $ref, 'paid' => true, 'was' => $r['payment'],
+            'message' => "$id is paid and the confirmation email is on its way."
+                . ($received > $due ? ' Received more than owed: refund ' . $money($received - $due) . '.' : '')];
+    });
+}
+
+function smash_dash_is_admin(array $admins, string $phone): bool
+{
+    return in_array($phone, array_map('strval', $admins), true);
+}
+
+/** Proof that a form was served to this signed-in browser. */
+function smash_dash_csrf(string $session, string $secret): string
+{
+    return hash_hmac('sha256', "form.$session", $secret);
+}
+
 /** Name to greet the signed-in person with. @param array $names mobile digits => name */
 function smash_dash_name(array $names, string $phone): string
 {
