@@ -157,8 +157,8 @@ function smash_invite_html(array $d): string
             'Your share' => '<strong>$' . (int)$d['fee'] . ' CAD</strong>',
         ]) . '</td></tr>'
         . $row($title('Who invited you') . $box($who))
-        . $row("<a href=\"{$e($d['link'])}\" style=\"display:block;padding:15px 16px;text-align:center;background:#83161B;color:#ffffff;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;\">Complete entry, sign waiver and pay</a>"
-            . '<div style="margin-top:8px;font-size:13px;line-height:1.6;color:#374151;text-align:center;">A parent or guardian signs for a player under 18. You can also add a singles event on the same form.</div>'
+        . $row("<a href=\"{$e($d['link'])}\" style=\"display:block;padding:15px 16px;text-align:center;background:#83161B;color:#ffffff;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;\">" . ($d['guardian'] !== '' ? 'Complete entry, sign waiver and pay' : 'Complete entry and pay') . "</a>"
+            . '<div style="margin-top:8px;font-size:13px;line-height:1.6;color:#374151;text-align:center;">' . ($d['guardian'] !== '' ? 'A parent or guardian signs for a player under 18. ' : '') . 'You can also add a singles event on the same form.</div>'
             . '<div style="margin-top:8px;font-size:13px;line-height:1.6;color:#6b7280;text-align:center;">Register by February 15, 2027. The pair is entered once both players have registered and paid.</div>')
         . $row($title('Tournament day') . $box(['Date' => 'Saturday, February 27, 2027', 'Venue' => 'Green and Gold Gym<br />University of Regina<br />3737 Wascana Parkway, Regina, SK']))
         . $row("<div style=\"font-size:12px;line-height:1.7;color:#6b7280;border-top:1px solid #eef0f3;padding-top:14px;\">If you do not know this player or do not want to take part, ignore this email. Nothing is entered for you.<br />"

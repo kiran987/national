@@ -84,6 +84,7 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
             <label class="form-group"><span class="form-label"><span data-partner-contact>Partner's</span> email *</span><input class="form-input" type="email" name="partner_email" required maxlength="120" /></label>
             <label class="form-group"><span class="form-label"><span data-partner-contact>Partner's</span> mobile *</span><input class="form-input" type="tel" name="partner_phone" required maxlength="30" /></label>
           </div>
+          <p class="so-partner-mail" id="so-partner-mail" hidden></p>
           <p class="so-split" id="so-split"></p>
           <p class="so-hint" id="so-partner-hint"></p>
         </fieldset>
@@ -264,27 +265,24 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
     }
     el('so-partner-contact').hidden = noPartner;
     form.querySelectorAll<HTMLElement>('[data-partner-contact]').forEach((s) => (s.textContent = minor ? "Partner's parent" : "Partner's"));
-    el('so-partner-hint').textContent = noPartner
-      ? 'We will try to match you with a partner, but a match is not guaranteed. If we cannot match you, your doubles fee is refunded in full.'
-      : minor
-      ? "We use these to ask your partner's parent to complete your partner's entry: date of birth, signed waiver and payment. The pair is entered once both have registered."
-      : 'We use these to ask your partner to complete their own entry and accept the waiver. The pair is entered once both have registered.';
     const doubles = events[field('doubles').value];
     const share = doubles ? money(doubles.fee) : '';
     el('so-split').textContent = doubles
       ? `Doubles fee ${money(doubles.fee * 2)} per pair, split equally: you pay ${share}, your partner pays ${share}.`
       : '';
     const alreadyIn = !!invited && field('partner_name').value === invited.partnerName;
-    if (alreadyIn) {
-      el('so-partner-hint').textContent = `${invited!.partnerName} has already registered. Pay your ${share} share to complete the pair.`;
-    } else if (!noPartner) {
-      el('so-partner-hint').textContent = minor
-        ? `We will email your partner's parent to pay their ${share} share and sign the waiver. The pair is entered once both have registered.`
-        : `We will email your partner to complete their entry, accept the waiver and pay their ${share} share. The pair is entered once both have registered.`;
-      el('so-partner-hint').textContent += ` We will email them an invitation that includes ${
-        minor ? "the player's name and the parent or guardian's name, phone and email" : 'your name, phone and email'
-      }. Give these details only with their permission.`;
-    }
+    // Highlighted: a named partner hears from us separately. Wording follows this player's age.
+    el('so-partner-mail').hidden = noPartner || alreadyIn;
+    el('so-partner-mail').textContent = minor
+      ? 'We will send your partner a separate email to complete their registration. For a partner under 18, their parent must sign the waiver.'
+      : 'We will send your partner a separate email to complete their registration.';
+    el('so-partner-hint').textContent = noPartner
+      ? 'We will try to match you with a partner, but a match is not guaranteed. If we cannot match you, your doubles fee is refunded in full.'
+      : alreadyIn
+        ? `${invited!.partnerName} has already registered. Pay your ${share} share to complete the pair.`
+        : `The email includes ${
+            minor ? "the player's name and the parent or guardian's name, phone and email" : 'your name, phone and email'
+          }, so give these details only with their permission. The pair is entered once both have registered.`;
     // Under 18: the parent's contact details are used instead of the player's.
     form.querySelectorAll<HTMLElement>('[data-adult-only]').forEach((label) => {
       label.hidden = minor;
@@ -452,7 +450,7 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
   legend { float: left; width: 100%; font-family: var(--font-outfit); font-weight: 800; color: var(--color-naa-navy); font-size: 1.1rem; margin-bottom: 0.85rem; }
   legend + * { clear: both; }
   .form-grid-2 { gap: 0.85rem; margin-bottom: 0.85rem; }
-  .form-group { margin: 0 0 0.85rem; }
+  .form-group { display: block; margin: 0 0 0.85rem; }
   .form-grid-2 > .form-group { margin: 0; }
   fieldset > :last-child { margin-bottom: 0; }
   .form-label { margin-bottom: 0.3rem; }
@@ -475,6 +473,7 @@ const waiver = '/programs/tournaments/badminton/national-smash-open-2027/waiver/
   .so-check { display: flex; gap: 0.65rem; align-items: flex-start; margin-bottom: 0.75rem; font-size: 0.92rem; color: #1e293b; cursor: pointer; }
   .so-check[hidden] { display: none; }
   .so-check input { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; accent-color: var(--color-naa-maroon); }
+  .so-partner-mail { background: #fffbeb; border: 2px solid var(--color-naa-gold); border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 0.5rem; font-weight: 700; font-size: 0.95rem; line-height: 1.55; color: var(--color-naa-navy); }
   .so-split { font-weight: 700; color: var(--color-naa-navy); font-size: 0.92rem; margin: 0.5rem 0; }
   .so-split:empty { display: none; }
   .so-locked { background-color: #f1f5f9; color: #334155; pointer-events: none; }

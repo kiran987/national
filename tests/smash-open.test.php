@@ -326,6 +326,16 @@ $mail = smash_confirmation($db, $second['reference']);
 check('no one is said to be emailed once both have registered', false, str_contains($mail['body'], 'We have emailed') || str_contains($mail['html'], 'We have emailed'));
 check('adult pair fee', true, str_contains(smash_confirmation($db, save($db, entry(['first_name' => 'Grown', 'singles' => '', 'doubles' => 'XD', 'partner_name' => 'Sam Lee']))['reference'])['body'], '$50 CAD per pair'));
 
+// Adults are not told about a parent or a waiver in partner wording
+$db = smash_db('sqlite::memory:');
+$grown = save($db, entry(['first_name' => 'Grown', 'singles' => '', 'doubles' => 'XD', 'partner_name' => 'Sam Lee']));
+$mail = smash_confirmation($db, $grown['reference']);
+check('adult confirmation says partner gets a separate email', true, str_contains($mail['body'], 'separate email to your partner to complete their registration'));
+check('adult confirmation mentions no waiver for the partner', false, str_contains($mail['body'], 'waiver') || str_contains($mail['body'], 'parent'));
+$inv = smash_partner_invite($db, $grown['reference']);
+check('adult invitation does not ask to sign a waiver', false, str_contains($inv['body'], 'sign the waiver') || str_contains($inv['html'], 'sign waiver') || str_contains($inv['html'], 'under 18'));
+check('adult invitation asks to register and pay', true, str_contains($inv['html'], 'Complete entry and pay'));
+
 // Registration window and Stripe signature
 $now = new DateTimeImmutable('2027-01-10 12:00', new DateTimeZone('America/Regina'));
 check('closed unless switched on', false, smash_is_open(false, $now));

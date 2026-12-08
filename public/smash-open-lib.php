@@ -452,8 +452,9 @@ function smash_confirmation(PDO $db, string $ref): ?array
             $share = (int)smash_config()['events'][$e['event']]['fee'];
             $splitNote = 'The doubles fee is $' . (2 * $share) . ' CAD per pair, split equally: $' . $share . ' for each player.';
             if ($invited) {
-                $whom = $r['consent_type'] === 'PARENT_GUARDIAN' ? "your partner's parent" : 'your partner';
-                $splitNote .= " We have emailed $whom to pay their \$$share share and sign the waiver.";
+                $splitNote .= $r['consent_type'] === 'PARENT_GUARDIAN'
+                    ? " We have emailed your partner's parent to pay their \$$share share and sign the waiver."
+                    : " We have sent a separate email to your partner to complete their registration and pay their \$$share share.";
             }
             $lines[] = $e['partner_name'] !== '' ? "Partner: {$e['partner_name']}"
                 : 'Partner: we will try to match you, but a match is not guaranteed';
@@ -533,10 +534,14 @@ function smash_partner_invite(PDO $db, string $ref): ?array
     if ($minor) {
         $lines[] = "Parent or guardian: {$r['guardian_name']}";
     }
-    array_push($lines, "Phone: $phone", "Email: $email", '', 'TO JOIN', 'Complete your own entry, sign the waiver (a parent or guardian signs for a player under 18) and pay your share here:', $link,
+    array_push($lines, "Phone: $phone", "Email: $email", '', 'TO JOIN', $minor ? 'Complete your own entry, sign the waiver (a parent or guardian signs for a player under 18) and pay your share here:'
+            : 'Complete your own registration and pay your share here:', $link,
         'You can also add a singles event on the same form.',
-        'Register by February 15, 2027. The pair is entered once both players have registered and paid.',
-        "Participant waiver: {$page}waiver/", '', 'TOURNAMENT DAY', 'Date: Saturday, February 27, 2027',
+        'Register by February 15, 2027. The pair is entered once both players have registered and paid.');
+    if ($minor) {
+        $lines[] = "Participant waiver: {$page}waiver/";
+    }
+    array_push($lines, '', 'TOURNAMENT DAY', 'Date: Saturday, February 27, 2027',
         'Venue: Green and Gold Gym, University of Regina', '',
         'If you do not know this player or do not want to take part, ignore this email. Nothing is entered for you.');
 
