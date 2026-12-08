@@ -181,6 +181,69 @@ export const AthleticsIcon: React.FC<IconProps> = ({ size = 24, className = '', 
   </svg>
 );
 
+// ── Table Tennis Paddle & Ball Icon ──
+export const TableTennisIcon: React.FC<IconProps> = ({ size = 24, className = '', color = 'currentColor', strokeWidth = 2 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth={strokeWidth}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <circle cx="9.5" cy="10" r="7.5" fill={color} stroke="none" />
+    <path d="M14.5 15.2l5.2 5.3" strokeWidth={4} />
+    <circle cx="19.5" cy="4.5" r="2.2" fill={color} stroke="none" />
+  </svg>
+);
+
+// ── Chess Pawn Icon ──
+export const ChessIcon: React.FC<IconProps> = ({ size = 24, className = '', color = 'currentColor', strokeWidth = 2 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth={strokeWidth}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="6" r="3" />
+    <path d="M9 9.5h6" />
+    <path d="M10.5 9.5c0 4-1 6.5-3 8h9c-2-1.5-3-4-3-8" />
+    <path d="M6 21.5v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2z" />
+  </svg>
+);
+
+// ── Snowboard Icon ──
+export const SnowboardIcon: React.FC<IconProps> = ({ size = 24, className = '', color = 'currentColor', strokeWidth = 2 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth={strokeWidth}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <circle cx="14.5" cy="4" r="2" />
+    <path d="M5 8.500l5-.500 3.500 3 4.500.500" />
+    <path d="M13 8.500l-2.500 5.500 4 2-.500 4" />
+    <path d="M10.500 14l-3.500 4.500" />
+    <path d="M2.500 17c.300 1 1.100 1.500 2.300 1.800l13.700 3c1.500.300 2.600-.100 3-1.100" />
+  </svg>
+);
+
 // ── Generic Sport Dispatcher ─────────────────────────────────
 export const SportIcon: React.FC<{ sport: string; size?: number | string; className?: string; color?: string }> = ({
   sport,
@@ -189,6 +252,9 @@ export const SportIcon: React.FC<{ sport: string; size?: number | string; classN
   color = 'currentColor',
 }) => {
   const s = (sport || '').toLowerCase();
+  if (s.includes('table tennis') || s.includes('spin')) return <TableTennisIcon size={size} className={className} color={color} />;
+  if (s.includes('chess')) return <ChessIcon size={size} className={className} color={color} />;
+  if (s.includes('snowboard') || s.includes('shred')) return <SnowboardIcon size={size} className={className} color={color} />;
   if (s.includes('badminton') || s.includes('smash')) return <BadmintonIcon size={size} className={className} color={color} />;
   if (s.includes('volleyball') || s.includes('spike')) return <VolleyballIcon size={size} className={className} color={color} />;
   if (s.includes('basketball') || s.includes('hoops')) return <BasketballIcon size={size} className={className} color={color} />;
