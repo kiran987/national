@@ -103,6 +103,7 @@ function smash_confirmation_html(array $d): string
         . "<img src=\"$site/images/naa-logo-opt.png\" width=\"76\" height=\"76\" alt=\"National Athletics Academy\" style=\"display:block;margin:0 auto 10px;border:0;\" />"
         . '<div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#DDAA40;font-weight:700;">National Athletics Academy</div>'
         . '<div style="margin-top:4px;font-size:21px;color:#ffffff;font-weight:800;">National Smash Open 2027</div></td></tr>'
+        . "<tr><td align=\"center\" style=\"padding:16px 24px 12px;background:#ffffff;\"><img src=\"$site/images/smash-logo-email.png\" width=\"260\" height=\"83\" alt=\"National Smash Badminton\" style=\"display:block;width:260px;max-width:100%;height:auto;border:0;\" /></td></tr>"
         // Status
         . "<tr><td align=\"center\" style=\"background:$tint;padding:20px 24px;\">"
         . "<div style=\"display:inline-block;padding:4px 12px;border-radius:999px;background:$colour;color:#ffffff;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;\">$badge</div>"
@@ -145,6 +146,7 @@ function smash_reminder_html(array $d): string
         . "<img src=\"$site/images/naa-logo-opt.png\" width=\"76\" height=\"76\" alt=\"National Athletics Academy\" style=\"display:block;margin:0 auto 10px;border:0;\" />"
         . '<div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#DDAA40;font-weight:700;">National Athletics Academy</div>'
         . '<div style="margin-top:4px;font-size:21px;color:#ffffff;font-weight:800;">National Smash Open 2027</div></td></tr>'
+        . "<tr><td align=\"center\" style=\"padding:16px 24px 12px;background:#ffffff;\"><img src=\"$site/images/smash-logo-email.png\" width=\"260\" height=\"83\" alt=\"National Smash Badminton\" style=\"display:block;width:260px;max-width:100%;height:auto;border:0;\" /></td></tr>"
         . '<tr><td align="center" style="background:#fffbeb;padding:20px 24px;">'
         . '<div style="display:inline-block;padding:4px 12px;border-radius:999px;background:#92400e;color:#ffffff;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;">' . $e($d['badge'] ?? 'Partner registration pending') . '</div>'
         . '<div style="margin-top:10px;font-size:20px;line-height:1.4;font-weight:800;color:#021F47;">' . $e($d['headline']) . '</div></td></tr>'
@@ -182,6 +184,7 @@ function smash_pair_html(array $d): string
         . "<img src=\"$site/images/naa-logo-opt.png\" width=\"76\" height=\"76\" alt=\"National Athletics Academy\" style=\"display:block;margin:0 auto 10px;border:0;\" />"
         . '<div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#DDAA40;font-weight:700;">National Athletics Academy</div>'
         . '<div style="margin-top:4px;font-size:21px;color:#ffffff;font-weight:800;">National Smash Open 2027</div></td></tr>'
+        . "<tr><td align=\"center\" style=\"padding:16px 24px 12px;background:#ffffff;\"><img src=\"$site/images/smash-logo-email.png\" width=\"260\" height=\"83\" alt=\"National Smash Badminton\" style=\"display:block;width:260px;max-width:100%;height:auto;border:0;\" /></td></tr>"
         . '<tr><td align="center" style="background:#ecfdf3;padding:20px 24px;">'
         . '<div style="display:inline-block;padding:4px 12px;border-radius:999px;background:#166534;color:#ffffff;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;">Doubles pair confirmed</div>'
         . '<div style="margin-top:10px;font-size:19px;line-height:1.45;font-weight:800;color:#166534;">' . $e($d['player']) . ' and ' . $e($d['partner']) . ' are successfully registered for ' . $e($d['event']) . '</div></td></tr>'
@@ -231,6 +234,7 @@ function smash_invite_html(array $d): string
         . "<img src=\"$site/images/naa-logo-opt.png\" width=\"76\" height=\"76\" alt=\"National Athletics Academy\" style=\"display:block;margin:0 auto 10px;border:0;\" />"
         . '<div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#DDAA40;font-weight:700;">National Athletics Academy</div>'
         . '<div style="margin-top:4px;font-size:21px;color:#ffffff;font-weight:800;">National Smash Open 2027</div></td></tr>'
+        . "<tr><td align=\"center\" style=\"padding:16px 24px 12px;background:#ffffff;\"><img src=\"$site/images/smash-logo-email.png\" width=\"260\" height=\"83\" alt=\"National Smash Badminton\" style=\"display:block;width:260px;max-width:100%;height:auto;border:0;\" /></td></tr>"
         . '<tr><td align="center" style="background:#eff6ff;padding:20px 24px;">'
         . '<div style="display:inline-block;padding:4px 12px;border-radius:999px;background:#1e3a8a;color:#ffffff;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;">Doubles invitation</div>'
         . '<div style="margin-top:10px;font-size:19px;line-height:1.4;font-weight:800;color:#021F47;">' . $e($d['player']) . ' named ' . $e($d['partner']) . ' as their partner</div></td></tr>'

@@ -349,6 +349,16 @@ export const ProgramMatrix: React.FC = () => {
 
                 {/* Top Header Strip */}
                 <div className="p-6 pb-4 border-b border-slate-100">
+                  {(prog.id === 'badminton' || prog.id === 'volleyball') && (
+                    <img
+                      src={`/images/${prog.id === 'badminton' ? 'smash' : 'spike'}-logo.webp`}
+                      alt=""
+                      width={900}
+                      height={288}
+                      loading="lazy"
+                      className="w-56 max-w-full h-auto mb-4"
+                    />
+                  )}
                   {!prog.image && (
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <span

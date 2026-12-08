@@ -8,6 +8,7 @@ const sports = [
     tag: 'HARDWOOD GYM',
     sport: 'Badminton',
     title: 'National Smash Badminton',
+    logo: '/images/smash-logo.webp',
     image: '/images/programs/badminton-action-1.webp',
     status: 'Registration Open',
     badge: 'Winter 2027 · Registration Open',
@@ -23,6 +24,7 @@ const sports = [
     tag: 'HARDWOOD GYM',
     sport: 'Volleyball',
     title: 'National Spike Volleyball',
+    logo: '/images/spike-logo.webp',
     image: '/images/programs/volleyball-action-1.webp',
     status: 'Registration Open',
     badge: 'Winter 2027 · Registration Open',
@@ -212,6 +214,11 @@ const initial = sports[0];
           </div>
         </div>
 
+        {/* Program wordmark for the selected sport */}
+        <div id="hero-brand-plate" class="mb-3 rounded-2xl bg-white px-4 py-2.5 shadow-xl">
+          <img id="hero-brand-logo" src={initial.logo} alt={initial.title} width="900" height="288" class="w-52 sm:w-60 h-auto" />
+        </div>
+
         {/* Real Athlete Photography Container */}
         <div class="w-full relative rounded-3xl overflow-hidden border-2 border-slate-700/80 shadow-2xl bg-slate-900 group">
           <img
@@ -349,6 +356,15 @@ const initial = sports[0];
         if (photo) {
           photo.src = s.image;
           photo.alt = s.title + ' in Regina';
+        }
+        const plate = document.getElementById('hero-brand-plate');
+        const logo = document.getElementById('hero-brand-logo');
+        if (plate && logo) {
+          plate.hidden = !s.logo;
+          if (s.logo) {
+            logo.src = s.logo;
+            logo.alt = s.title;
+          }
         }
         if (badgeText) badgeText.textContent = s.badge;
         if (priceText) priceText.textContent = s.price;

@@ -2,6 +2,7 @@
 // Mobile-first one-page "season landing page" shared by /badminton-2027/ and /volleyball-2027/.
 import Layout from '../layouts/Layout.astro';
 import Header from './Header.astro';
+import BrandLogo from './BrandLogo.astro';
 import Footer from './Footer.astro';
 
 interface Tier {
@@ -15,6 +16,7 @@ interface Tier {
 interface Props {
   seoTitle: string;
   seoDescription: string;
+  brand: 'smash' | 'spike';
   heroImage: string;
   pill: string;
   titleTop: string;
@@ -59,6 +61,7 @@ const faqSchema = {
       <img class="b27-hero-img" src={p.heroImage} alt="" aria-hidden="true" fetchpriority="high" />
       <div class="b27-hero-shade"></div>
       <div class="container-naa b27-hero-inner">
+        <BrandLogo brand={p.brand} width={300} plate eager />
         <span class="b27-pill">{p.pill}</span>
         <h1>{p.titleTop}<br /><span>{p.titleAccent}</span></h1>
         <p class="b27-lead">{p.lead}</p>

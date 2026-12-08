@@ -2,6 +2,7 @@
 import Layout from '../../../layouts/Layout.astro';
 import Header from '../../../components/Header.astro';
 import Footer from '../../../components/Footer.astro';
+import BrandLogo from '../../../components/BrandLogo.astro';
 import { activePrograms } from '../../../data/programs';
 
 const program = activePrograms.find((p) => p.slug === 'volleyball')!;
@@ -84,7 +85,8 @@ const sportsEventSchema = {
       </nav>
 
       <div style="max-width:840px;">
-        <div style="display:inline-flex;align-items:center;gap:0.6rem;background:rgba(221,170,64,0.15);border:1px solid rgba(221,170,64,0.35);border-radius:9999px;padding:0.4rem 1.1rem;margin-bottom:1.25rem;">
+        <BrandLogo brand="spike" width={340} plate eager />
+        <div style="display:flex;width:fit-content;max-width:100%;align-items:center;gap:0.6rem;background:rgba(221,170,64,0.15);border:1px solid rgba(221,170,64,0.35);border-radius:9999px;padding:0.4rem 1.1rem;margin-bottom:1.25rem;">
           <span style="font-family:var(--font-outfit);font-weight:700;font-size:0.8rem;color:var(--color-naa-gold);letter-spacing:0.06em;text-transform:uppercase;">
             Program 02 &bull; {program.badge}
           </span>

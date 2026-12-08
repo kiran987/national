@@ -3,6 +3,7 @@
 import Layout from '../../../../../../layouts/Layout.astro';
 import Header from '../../../../../../components/Header.astro';
 import Footer from '../../../../../../components/Footer.astro';
+import BrandLogo from '../../../../../../components/BrandLogo.astro';
 import config from '../../../../../../../public/smash-open-events.json';
 ---
 
@@ -14,6 +15,7 @@ import config from '../../../../../../../public/smash-open-events.json';
   <Header />
 
   <article class="waiver">
+    <BrandLogo brand="smash" width={260} eager />
     <h1>Release of Liability, Waiver of Claims, Assumption of Risks and Indemnity Agreement</h1>
     <p class="meta">National Smash Open 2027 &middot; Saturday, February 27, 2027 &middot; Green and Gold Gym, University of Regina &middot; Version {config.waiverVersion}</p>
 
