@@ -216,12 +216,36 @@ function smash_dash_login(PDO $db, array $users, string $phone, string $pin, int
     }
     // A device that signed in before has its own count, so strangers cannot lock the organizer out.
     $bucket = ($knownDevice ? 'device:' : '') . $phone;
-    return smash_locked($db, static function () use ($db, $users, $phone, $bucket, $pin, $now) {
+    return smash_dash_attempt($db, $bucket, $now, static fn() => password_verify($pin, $users[$phone]));
+}
+
+/**
+ * The authenticator step, after the PIN. It has its own count, so knowing the PIN does not give
+ * endless guesses at the code. Each code works once, so one that was seen cannot be replayed.
+ */
+function smash_dash_code(PDO $db, string $phone, string $totpKey, string $code, int $now): string
+{
+    $db->exec('CREATE TABLE IF NOT EXISTS dashboard_codes (phone TEXT PRIMARY KEY, step INTEGER)');
+    return smash_dash_attempt($db, "code:$phone", $now, static function () use ($db, $phone, $totpKey, $code, $now) {
+        $step = smash_totp_step($totpKey, $code, $now);
+        if ($step === null || $step <= (int)smash_query($db, 'SELECT step FROM dashboard_codes WHERE phone = ?', [$phone])->fetchColumn()) {
+            return false;
+        }
+        smash_query($db, 'REPLACE INTO dashboard_codes VALUES (?, ?)', [$phone, $step]);
+        return true;
+    });
+}
+
+/** Run one limited attempt: 'ok', 'wrong' or 'locked' (5 wrong in 15 minutes, 20 in a day). */
+function smash_dash_attempt(PDO $db, string $bucket, int $now, callable $right): string
+{
+    $db->exec('CREATE TABLE IF NOT EXISTS dashboard_fails (phone TEXT, at INTEGER)');
+    return smash_locked($db, static function () use ($db, $bucket, $now, $right) {
         $since = static fn(int $seconds) => (int)smash_query($db, 'SELECT COUNT(*) FROM dashboard_fails WHERE phone = ? AND at > ?', [$bucket, $now - $seconds])->fetchColumn();
         if ($since(900) >= 5 || $since(86400) >= 20) {
             return 'locked';
         }
-        if (password_verify($pin, $users[$phone])) {
+        if ($right()) {
             smash_query($db, 'DELETE FROM dashboard_fails WHERE phone = ?', [$bucket]);
             return 'ok';
         }
@@ -229,6 +253,36 @@ function smash_dash_login(PDO $db, array $users, string $phone, string $pin, int
         smash_query($db, 'INSERT INTO dashboard_fails VALUES (?, ?)', [$bucket, $now]);
         return 'wrong';
     });
+}
+
+/** The six digits an authenticator app shows for one 30-second step (RFC 6238, SHA-1). */
+function smash_totp_code(string $base32, int $step): string
+{
+    $bits = '';
+    foreach (str_split(strtoupper(preg_replace('/[^A-Za-z2-7]/', '', $base32))) as $char) {
+        $bits .= str_pad(decbin(strpos('ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', $char)), 5, '0', STR_PAD_LEFT);
+    }
+    $key = '';
+    foreach (str_split($bits, 8) as $byte) {
+        if (strlen($byte) === 8) {
+            $key .= chr(bindec($byte));
+        }
+    }
+    $hash = hash_hmac('sha1', pack('J', $step), $key, true);
+    $number = unpack('N', substr($hash, ord($hash[19]) & 0x0f, 4))[1] & 0x7fffffff;
+    return str_pad((string)($number % 1000000), 6, '0', STR_PAD_LEFT);
+}
+
+/** The step a typed code belongs to, allowing one step either side for the phone's clock; null if none. */
+function smash_totp_step(string $base32, string $code, int $now): ?int
+{
+    foreach ([0, -1, 1] as $drift) {
+        $step = intdiv($now, 30) + $drift;
+        if (hash_equals(smash_totp_code($base32, $step), $code)) {
+            return $step;
+        }
+    }
+    return null;
 }
 
 /** Marks a browser that has signed in successfully; it proves nothing else. */

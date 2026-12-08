@@ -40,7 +40,7 @@ check('guardian phone refuses text', false, $kid === []);
 $page = file_get_contents(__DIR__ . '/../public/smash-open-dashboard.php');
 $helper = file_get_contents(__DIR__ . '/../infra/oracle/set-dashboard-pins.sh');
 check('sign-in asks for a 6-digit PIN', true, str_contains($page, '6-digit PIN') && str_contains($page, 'pattern="\d{6}"'));
-check('the helper accepts only 6 digits', true, str_contains($helper, '^[0-9]{6}$'));
+check('the helper takes digits only, and exactly six', true, str_contains($helper, '[0-9]) PIN=') && str_contains($helper, '"${#PIN}" != 6'));
 
 // Dashboard login cannot be used to fill the database or lock the organizer out
 $db = smash_db('sqlite::memory:');
@@ -62,6 +62,31 @@ check('device marker is signed and tied to the PIN', [true, false], [
     hash_equals($device, smash_dash_device('3065550111', $users['3065550111'], 'secret')),
     hash_equals($device, smash_dash_device('3065550111', password_hash('13579', PASSWORD_DEFAULT), 'secret')),
 ]);
+
+// Authenticator app codes (standard test values from RFC 6238, last six digits)
+$key = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+check('code at 59 seconds', '287082', smash_totp_code($key, intdiv(59, 30)));
+check('code with a leading zero', '081804', smash_totp_code($key, intdiv(1111111109, 30)));
+check('a key typed with spaces and small letters is the same key', '287082', smash_totp_code('gezd gnbv gy3t qojq gezd gnbv gy3t qojq', 1));
+$now = 1111111109;
+$step = intdiv($now, 30);
+check('the current code is accepted', $step, smash_totp_step($key, '081804', $now));
+check('and one step either side, for a slow phone clock', $step, smash_totp_step($key, '081804', $now + 30));
+check('not an old one', null, smash_totp_step($key, '081804', $now + 90));
+check('not a blank or wrong one', [null, null], [smash_totp_step($key, '', $now), smash_totp_step($key, '000000', $now)]);
+
+$db = smash_db('sqlite::memory:');
+$step2 = static fn(string $code, int $at) => smash_dash_code($db, '3065550111', $key, $code, $at);
+check('a wrong code is refused', 'wrong', $step2('000000', $now));
+check('a blank code is refused', 'wrong', $step2('', $now));
+check('the right code', 'ok', $step2('081804', $now));
+check('the same code cannot be used twice', 'wrong', $step2('081804', $now + 5));
+for ($i = 0; $i < 5; $i++) {
+    $step2('000000', $now + 100);
+}
+check('guessing codes locks the code step', 'locked', $step2(smash_totp_code($key, intdiv($now + 100, 30)), $now + 100));
+$users = ['3065550111' => password_hash('246802', PASSWORD_DEFAULT)];
+check('a correct PIN does not reset the code count', ['ok', 'locked'], [smash_dash_login($db, $users, '3065550111', '246802', $now + 101), $step2('000000', $now + 102)]);
 
 // Form limits count per visitor address, so clearing cookies does not reset them
 $file = tempnam(sys_get_temp_dir(), 'rl');

@@ -20,31 +20,70 @@ $local = preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/', $_SERVER['HTTP_HOST']
 $cookie = static fn(string $value, int $expires, string $name = 'so_dash') => setcookie($name, $value,
     ['expires' => $expires, 'path' => $self, 'secure' => !$local, 'httponly' => true, 'samesite' => 'Strict']);
 
+// Authenticator keys, for whoever has set one up. A signed-in cookie is tied to the key as well as the PIN,
+// so adding or changing it signs that person out everywhere.
+$totpFile = dirname($path) . '/dashboard-totp.json';
+$totp = is_file($totpFile) ? (array)json_decode((string)file_get_contents($totpFile), true) : [];
+$keys = [];
+foreach ($users as $number => $hash) {
+    $keys[$number] = $hash . ($totp[$number] ?? '');
+}
+
 $message = '';
 $payment = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['record']);
+// A damaged key file must not quietly turn the second step off.
+if (is_file($totpFile) && !$totp) {
+    $users = $keys = [];
+}
+// "PIN accepted, waiting for the code": signed differently from a session, and good for five minutes.
+$stepSecret = $secret === '' ? '' : "$secret|code";
+$signIn = static function (string $number) use ($cookie, $keys, $secret, $self) {
+    $expires = time() + 8 * 3600;
+    $cookie(smash_dash_token($number, $keys[$number], $secret, $expires), $expires);
+    $cookie(smash_dash_device($number, $keys[$number], $secret), time() + 90 * 86400, 'so_device');
+    $cookie('', 1, 'so_step');
+    header("Location: $self", true, 303);
+    exit;
+};
+$waiting = smash_dash_user((string)($_COOKIE['so_step'] ?? ''), $keys, $stepSecret, time());
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !$payment) {
     if (isset($_POST['logout'])) {
         $cookie('', 1);
+        $cookie('', 1, 'so_step');
         header("Location: $self", true, 303);
         exit;
     }
-    $phone = is_string($_POST['phone'] ?? null) ? $_POST['phone'] : '';
-    $pin = is_string($_POST['pin'] ?? null) ? $_POST['pin'] : '';
-    $digits = smash_dash_phone($phone);
-    $known = isset($users[$digits]) && hash_equals(smash_dash_device($digits, $users[$digits], $secret), (string)($_COOKIE['so_device'] ?? ''));
-    $result = $users && $secret !== '' ? smash_dash_login(smash_db('sqlite:' . $path), $users, $phone, $pin, time(), $known) : 'wrong';
-    if ($result === 'ok') {
-        $expires = time() + 8 * 3600;
-        $cookie(smash_dash_token($digits, $users[$digits], $secret, $expires), $expires);
-        $cookie(smash_dash_device($digits, $users[$digits], $secret), time() + 90 * 86400, 'so_device');
-        header("Location: $self", true, 303);
-        exit;
+    if (isset($_POST['code'])) {
+        $code = is_string($_POST['code']) ? preg_replace('/\D/', '', $_POST['code']) : '';
+        $result = $waiting !== null && isset($totp[$waiting]) ? smash_dash_code(smash_db('sqlite:' . $path), $waiting, $totp[$waiting], $code, time()) : 'wrong';
+        if ($result === 'ok') {
+            $signIn($waiting);
+        }
+        $message = $result === 'locked' ? 'Too many wrong tries. Please try again later.'
+            : ($waiting === null ? 'That took too long. Please sign in again.' : 'That code does not match. Use the newest code in your app.');
+    } else {
+        $phone = is_string($_POST['phone'] ?? null) ? $_POST['phone'] : '';
+        $pin = is_string($_POST['pin'] ?? null) ? $_POST['pin'] : '';
+        $digits = smash_dash_phone($phone);
+        $known = isset($keys[$digits]) && hash_equals(smash_dash_device($digits, $keys[$digits], $secret), (string)($_COOKIE['so_device'] ?? ''));
+        $result = $users && $secret !== '' ? smash_dash_login(smash_db('sqlite:' . $path), $users, $phone, $pin, time(), $known) : 'wrong';
+        if ($result === 'ok' && isset($totp[$digits])) {
+            $expires = time() + 300;
+            $cookie(smash_dash_token($digits, $keys[$digits], $stepSecret, $expires), $expires, 'so_step');
+            header("Location: $self", true, 303);
+            exit;
+        }
+        if ($result === 'ok') {
+            $signIn($digits);
+        }
+        $waiting = null;
+        $message = $result === 'locked' ? 'Too many wrong tries. Please try again later.' : 'That mobile number and PIN do not match.';
     }
-    $message = $result === 'locked' ? 'Too many wrong tries. Please try again later.' : 'That mobile number and PIN do not match.';
 }
 
 $session = (string)($_COOKIE['so_dash'] ?? '');
-$user = smash_dash_user($session, $users, $secret, time());
+$user = smash_dash_user($session, $keys, $secret, time());
 // Names sit beside the database in the private folder; they are only for the greeting.
 $namesFile = dirname($path) . '/dashboard-names.json';
 $names = is_file($namesFile) ? (array)json_decode((string)file_get_contents($namesFile), true) : [];
@@ -105,7 +144,7 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
   .avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#021F47;color:#fff;font-weight:700}
   button,input,select{font:inherit}
   .btn{padding:8px 14px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
-  main{padding:20px 0 40px;display:grid;gap:16px}
+  main.wrap{padding-top:24px;padding-bottom:64px;display:grid;gap:16px}
   .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
   .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
   .kpi{text-align:left;padding:14px;cursor:pointer;color:inherit}
@@ -142,11 +181,19 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
   .waitlist{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
   .optout{background:#faf5ff;color:#7e22ce;border-color:#e9d5ff}
   .none{padding:14px;font-size:13px;color:#94a3b8}
-  .admin summary{cursor:pointer;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .admin form{display:grid;gap:12px;margin-top:14px}
-  @media(min-width:700px){.admin form{grid-template-columns:2fr 1.3fr 1fr 1fr}.admin form button,.admin form p{grid-column:1/-1}}
+  dialog.admin{width:min(720px,calc(100vw - 24px));max-height:90vh;overflow:auto;border:0;border-radius:16px;padding:18px;box-shadow:0 24px 60px rgba(15,23,42,.35);color:inherit}
+  dialog.admin::backdrop{background:rgba(15,23,42,.55)}
+  .admin .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .admin h2{margin:0;font-size:17px}
+  .admin .flash{margin-top:12px}
+  .btn.primary{background:#047857;border-color:#047857;color:#fff}
+  .badge{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:#fff;color:#047857;font-size:12px;text-align:center}
+  .admin form{display:grid;gap:14px 16px;align-items:end;margin-top:16px}
+  .admin form p{margin:0;text-align:center}
+  .admin label{min-width:0}
+  @media(min-width:620px){.admin form{grid-template-columns:1fr 1fr}.admin form button,.admin form p{grid-column:1/-1}}
   .admin label{display:block;font-size:13px;font-weight:600}
-  .admin input,.admin select{display:block;width:100%;margin-top:4px;padding:11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font-size:16px}
+  .admin input,.admin select{display:block;width:100%;height:46px;margin-top:6px;padding:0 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font-size:16px}
   .save{padding:13px;border:0;border-radius:9px;background:#047857;color:#fff;font-weight:700;cursor:pointer}
   .history{margin:18px 0 4px}
   .admin .row{padding:10px 0}
@@ -157,6 +204,7 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
   .login label{display:block;margin-bottom:12px;font-weight:600;font-size:14px}
   .login input{display:block;width:100%;margin-top:4px;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:17px}
   .login button{width:100%;padding:13px;border:0;border-radius:9px;background:#0f172a;color:#fff;font-weight:700;cursor:pointer}
+  .again{text-align:center}
   .error{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:8px;padding:10px 12px;margin:0 0 12px}
   [hidden]{display:none!important}
   @media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}.divs{grid-template-columns:repeat(4,1fr)}
@@ -175,6 +223,10 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
     <?php if ($user !== null): ?>
     <div class="account">
       <span class="me"><span class="avatar" aria-hidden="true"><?= $e(mb_strtoupper(mb_substr($name, 0, 1))) ?></span><span>Welcome, <strong><?= $e($name) ?></strong><small><?= $isAdmin ? 'Administrator' : 'View only' ?></small></span></span>
+      <?php if ($isAdmin):
+          $unpaid = (int)smash_db('sqlite:' . $path)->query('SELECT COUNT(*) FROM registrations WHERE paid_at IS NULL AND cancelled_at IS NULL AND amount > 0')->fetchColumn(); ?>
+      <button type="button" class="btn primary" id="open-record">Record e-Transfer <span class="badge"><?= $unpaid ?></span></button>
+      <?php endif; ?>
       <form method="post" action="<?= $self ?>"><a class="btn" href="<?= $self ?>">Refresh</a> <button class="btn" name="logout" value="1">Sign out</button></form>
     </div>
     <?php endif; ?>
@@ -183,6 +235,14 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
 
 <?php if ($user === null): ?>
 <main class="wrap">
+  <?php if ($waiting !== null): ?>
+  <form class="card login" method="post" action="<?= $self ?>">
+    <?php if ($message !== ''): ?><p class="error" role="alert"><?= $e($message) ?></p><?php endif; ?>
+    <label>Authenticator code<input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" data-digits="6" placeholder="6-digit code from your app" required autofocus></label>
+    <button>Verify</button>
+  </form>
+  <form class="again" method="post" action="<?= $self ?>"><button class="btn" name="logout" value="1">Start again</button></form>
+  <?php else: ?>
   <form class="card login" method="post" action="<?= $self ?>">
     <?php if (!$users || $secret === ''): ?><p class="error">The dashboard login is not set up yet.</p><?php endif; ?>
     <?php if ($message !== ''): ?><p class="error" role="alert"><?= $e($message) ?></p><?php endif; ?>
@@ -190,6 +250,7 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
     <label>6-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="current-password" data-digits="6" required></label>
     <button>Sign in</button>
   </form>
+  <?php endif; ?>
 </main>
 <script nonce="<?= $nonce ?>">
 // Digits only, and no more than the field takes. A pasted "+1 (306) ..." is tidied rather than cut off.
@@ -227,8 +288,9 @@ document.querySelectorAll('[data-digits]').forEach((box) => box.addEventListener
       $typed = $flash && !$flash['ok'] ? $_POST : [];
       $value = static fn(string $k, string $else = '') => $e(is_string($typed[$k] ?? null) ? $typed[$k] : $else);
   ?>
-  <details class="card panel admin"<?= $flash ? ' open' : '' ?>>
-    <summary>Record an e-Transfer payment <span class="pill pending"><?= count($owing) ?> unpaid</span></summary>
+  <dialog class="admin" id="record-box" aria-labelledby="record-title"<?= $flash && !$flash['ok'] ? ' data-open' : '' ?>>
+    <div class="top"><h2 id="record-title">Record an e-Transfer payment</h2><button type="button" class="btn" id="close-record">Close</button></div>
+    <?php if ($flash && !$flash['ok']): ?><p class="flash bad" role="alert"><?= $e($flash['message']) ?></p><?php endif; ?>
     <?php if (!$owing): ?><p class="none">Every entry is paid.</p><?php else: ?>
     <form method="post" action="<?= $self ?>" id="record">
       <input type="hidden" name="proof" value="<?= $e(smash_dash_csrf($session, $secret)) ?>">
@@ -256,7 +318,7 @@ document.querySelectorAll('[data-digits]').forEach((box) => box.addEventListener
       <div class="tags"><span class="meta">by <?= $e($h['recorded_by']) ?></span></div></div>
     <?php endforeach; ?>
     <?php endif; ?>
-  </details>
+  </dialog>
   <?php endif; ?>
   <div class="kpis">
     <?php foreach ($sections as $key => [, $label, $hint, $dot]): ?>
@@ -337,6 +399,12 @@ document.querySelectorAll('[data-digits]').forEach((box) => box.addEventListener
   document.querySelectorAll('.kpi').forEach((b) => b.addEventListener('click', () => { section = section === b.dataset.section ? '' : b.dataset.section; apply(); }));
   document.querySelectorAll('.div').forEach((b) => b.addEventListener('click', () => { event = event === b.dataset.event ? '' : b.dataset.event; apply(); }));
   q.addEventListener('input', apply);
+  const box = document.getElementById('record-box');
+  if (box) {
+    document.getElementById('open-record').addEventListener('click', () => box.showModal());
+    document.getElementById('close-record').addEventListener('click', () => box.close());
+    if (box.hasAttribute('data-open')) box.showModal();
+  }
   const record = document.getElementById('record');
   if (record) {
     // Fill in what is owed, and ask once before saving: a full payment emails the family.
