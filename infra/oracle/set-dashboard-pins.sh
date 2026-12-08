@@ -5,9 +5,20 @@ set -euo pipefail
 CONFIG="${CONFIG:-/var/www/naa/private/naa_config.php}"
 [ -f "$CONFIG" ] || { echo "Config not found: $CONFIG" >&2; exit 1; }
 
+# Numbers saved in the private folder (one "Name|number" per line) are used as they are, so only PINs are typed.
+NUMBERS="${NUMBERS:-$(dirname "$CONFIG")/dashboard-numbers}"
+PEOPLE=("You|" "Technical director|")
+[ -f "$NUMBERS" ] && mapfile -t PEOPLE < <(tr -d '\015' < "$NUMBERS" | grep '|')
+
 USERS=""
-for WHO in "You" "Technical director"; do
-    read -rp "$WHO - 10-digit mobile number (Enter to skip): " PHONE
+for PERSON in "${PEOPLE[@]}"; do
+    WHO="${PERSON%%|*}"
+    PHONE="${PERSON#*|}"
+    if [ -n "$PHONE" ]; then
+        echo "$WHO: $PHONE"
+    else
+        read -rp "$WHO - 10-digit mobile number (Enter to skip): " PHONE
+    fi
     PHONE="$(printf '%s' "$PHONE" | tr -cd '0-9')"
     [ -z "$PHONE" ] && continue
     [ "${#PHONE}" = 11 ] && PHONE="${PHONE#1}"
