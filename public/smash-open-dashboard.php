@@ -138,7 +138,10 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
   .live{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;vertical-align:3px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
   .live.off{background:#0f172a;color:#fff;border-color:#0f172a}
   .sub{margin:2px 0 0;font-size:13px;color:#64748b}
-  .account{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+  .account{display:grid;gap:10px;width:100%}
+  .account form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+  .account .btn{display:flex;justify-content:center;align-items:center;min-height:42px;font-size:14px}
+  @media(min-width:700px){.account{display:flex;align-items:center;gap:16px;width:auto}.account form{display:flex;gap:8px}.account .btn{min-height:38px;padding:0 14px;font-size:13px}}
   .me{display:flex;align-items:center;gap:9px;font-size:14px;line-height:1.25}
   .me small{display:block;font-size:11px;color:#64748b}
   .avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#021F47;color:#fff;font-weight:700}
