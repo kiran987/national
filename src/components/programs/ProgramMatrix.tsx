@@ -117,7 +117,7 @@ const PROGRAMS_DATA: ProgramItem[] = [
     ageBracket: ['U8', 'U12', 'U16', 'Adult'],
     ageDisplay: 'Youth 7–15 · Open / Adult 16+',
     location: 'Venue to be announced',
-    schedule: 'Launching Jan 2027 · 8 weeks · 75 min',
+    schedule: 'Coming soon · 8 weeks · 75 min',
     coachRatio: '8–10 players · 4–5 tables, 2 per table',
     statusBadge: 'Coming Soon',
     statusType: 'soon',
