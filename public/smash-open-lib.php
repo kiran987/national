@@ -55,7 +55,17 @@ function smash_valid_dob(string $dob): bool
 
 function smash_valid_name(string $name): bool
 {
-    return (bool)preg_match('/^\p{L}[\p{L}\p{M} .\'’-]{0,59}$/u', $name);
+    // Names are repeated in emails to other people, so anything that reads as a web address is refused.
+    return preg_match('/^\p{L}[\p{L}\p{M} .\'’-]{0,59}$/u', $name) === 1
+        && preg_match('/\.(com|ca|net|org|io|co|info|xyz|ru|me|app|link|top)\b/iu', $name) === 0;
+}
+
+/** Digits and the usual separators only: 10 digits, or 11 starting with 1. */
+function smash_valid_phone(string $phone): bool
+{
+    $digits = preg_replace('/\D/', '', $phone);
+    return strlen($phone) <= 20 && preg_match('/^\+?[0-9() .-]+$/', $phone) === 1
+        && (strlen($digits) === 10 || (strlen($digits) === 11 && $digits[0] === '1'));
 }
 
 /** Returns ['errors' => string[], 'clean' => array]. Never trusts what the browser already checked. */
@@ -89,6 +99,9 @@ function smash_validate(array $in): array
     }
     if ($c['email'] !== '' && !filter_var($c['email'], FILTER_VALIDATE_EMAIL)) {
         $errors[] = 'Enter a valid player email address.';
+    }
+    if (!$c['minor'] && $c['phone'] !== '' && !smash_valid_phone($c['phone'])) {
+        $errors[] = 'Enter a 10-digit phone number.';
     }
     if (!$c['minor'] && ($c['email'] === '' || $c['phone'] === '')) {
         $errors[] = 'Player email and phone are required.';
@@ -131,7 +144,7 @@ function smash_validate(array $in): array
             }
             $c['partner_email'] = mb_substr($get('partner_email'), 0, 120);
             $c['partner_phone'] = mb_substr($get('partner_phone'), 0, 30);
-            if (!filter_var($c['partner_email'], FILTER_VALIDATE_EMAIL) || strlen(preg_replace('/\D/', '', $c['partner_phone'])) < 10) {
+            if (!filter_var($c['partner_email'], FILTER_VALIDATE_EMAIL) || !smash_valid_phone($c['partner_phone'])) {
                 $errors[] = smash_is_minor($c['dob'])
                     ? 'Enter the email and mobile number of your partner\'s parent.'
                     : 'Enter your partner\'s email and mobile number.';
@@ -145,7 +158,7 @@ function smash_validate(array $in): array
             $c[$k] = mb_substr($get($k), 0, 120);
         }
         if (!smash_valid_name($c['guardian_name']) || !in_array($c['guardian_relationship'], ['Parent', 'Legal Guardian'], true)
-            || !filter_var($c['guardian_email'], FILTER_VALIDATE_EMAIL) || $c['guardian_phone'] === '') {
+            || !filter_var($c['guardian_email'], FILTER_VALIDATE_EMAIL) || !smash_valid_phone($c['guardian_phone'])) {
             $errors[] = 'Parent or legal guardian name, relationship, email and phone are required.';
         }
         if (!smash_valid_name($c['waiver_signature'])) {

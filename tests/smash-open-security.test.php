@@ -1,0 +1,71 @@
+<?php
+// Run: php tests/smash-open-security.test.php   (all data below is made up)
+require __DIR__ . '/../public/mail-common.php';
+require __DIR__ . '/../public/smash-open-lib.php';
+require __DIR__ . '/../public/smash-open-dash-lib.php';
+
+$fails = 0;
+$count = 0;
+function check(string $what, $expected, $actual): void
+{
+    global $fails, $count;
+    $count++;
+    if ($expected !== $actual) {
+        $fails++;
+        echo "FAIL: $what\n  expected " . var_export($expected, true) . "\n  got      " . var_export($actual, true) . "\n";
+    }
+}
+
+// Text that reaches other people's inboxes cannot carry links or messages
+$adult = static fn(array $over = []) => smash_validate(array_merge([
+    'first_name' => 'Ann', 'last_name' => 'Lee', 'dob' => '1995-05-05', 'sex' => 'F', 'email' => 'a@example.com', 'phone' => '(306) 555-0100',
+    'singles' => '', 'doubles' => 'WD', 'partner_name' => 'Bea Ray', 'partner_email' => 'b@example.com', 'partner_phone' => '+1 306.555.0199',
+    'payment' => 'etransfer', 'notice' => '1', 'privacy' => '1',
+], $over))['errors'];
+check('ordinary phone styles are accepted', [], $adult());
+foreach (['phone' => '3065550100 pay at evil.example', 'partner_phone' => 'http://x.io 3065550199'] as $field => $bad) {
+    check("$field refuses text and links", false, $adult([$field => $bad]) === []);
+}
+check('an over-long phone is refused', false, $adult(['phone' => str_repeat('3', 40)]) === []);
+check('a web address is not a name', false, $adult(['first_name' => 'evil.com']) === []);
+check('nor a partner name', false, $adult(['partner_name' => 'Visit evil.ca']) === []);
+check('initials are still a name', [], $adult(['first_name' => 'J.R.']));
+$kid = smash_validate([
+    'first_name' => 'Kid', 'last_name' => 'Lee', 'dob' => '2013-03-01', 'sex' => 'F', 'singles' => 'U15GS', 'payment' => 'etransfer', 'notice' => '1', 'privacy' => '1',
+    'guardian_name' => 'Pat Lee', 'guardian_relationship' => 'Parent', 'guardian_email' => 'p@example.com', 'guardian_phone' => 'call 1-900 now please', 'waiver_signature' => 'Pat Lee',
+])['errors'];
+check('guardian phone refuses text', false, $kid === []);
+
+// Dashboard login cannot be used to fill the database or lock the organizer out
+$db = smash_db('sqlite::memory:');
+$users = ['3065550111' => password_hash('24680', PASSWORD_DEFAULT)];
+$rows = static fn() => (int)$db->query('SELECT COUNT(*) FROM dashboard_fails')->fetchColumn();
+smash_dash_login($db, $users, str_repeat('9', 5000), '11111', 1000);
+check('a stranger\'s number stores nothing', [0, 'wrong'], [$rows(), smash_dash_login($db, $users, '3065559999', '11111', 1000)]);
+for ($i = 0; $i < 6; $i++) {
+    smash_dash_login($db, $users, '3065550111', '11111', 1000);
+}
+check('strangers can lock the number', 'locked', smash_dash_login($db, $users, '3065550111', '24680', 1001));
+check('but not a device that signed in before', 'ok', smash_dash_login($db, $users, '3065550111', '24680', 1001, true));
+for ($i = 0; $i < 5; $i++) {
+    smash_dash_login($db, $users, '3065550111', '11111', 1002, true);
+}
+check('a known device is limited too', 'locked', smash_dash_login($db, $users, '3065550111', '24680', 1003, true));
+$device = smash_dash_device('3065550111', $users['3065550111'], 'secret');
+check('device marker is signed and tied to the PIN', [true, false], [
+    hash_equals($device, smash_dash_device('3065550111', $users['3065550111'], 'secret')),
+    hash_equals($device, smash_dash_device('3065550111', password_hash('13579', PASSWORD_DEFAULT), 'secret')),
+]);
+
+// Form limits count per visitor address, so clearing cookies does not reset them
+$file = tempnam(sys_get_temp_dir(), 'rl');
+$allowed = [];
+for ($i = 0; $i < 4; $i++) {
+    $allowed[] = naa_hit($file, 3, 5000);
+}
+check('the fourth try within the hour is refused', [true, true, true, false], $allowed);
+check('allowed again after an hour', true, naa_hit($file, 3, 5000 + 3601));
+unlink($file);
+
+echo $fails ? "$fails of $count checks FAILED\n" : "All $count checks passed\n";
+exit($fails ? 1 : 0);

@@ -130,6 +130,8 @@ const baseSchemaGraph = [
           return s;
         }
         function loadAnalytics() {
+          // Private payment and invitation links must never reach an analytics service.
+          if (/[?&](pay|invite)=/.test(location.search)) return;
           if (started) return;
           started = true;
           addScript('https://www.googletagmanager.com/gtag/js?id=G-0QSTSFCR60');

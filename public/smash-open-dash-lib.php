@@ -111,6 +111,12 @@ function smash_dashboard_entries(PDO $db): array
     return $out;
 }
 
+/** Name to greet the signed-in person with. @param array $names mobile digits => name */
+function smash_dash_name(array $names, string $phone): string
+{
+    return is_string($names[$phone] ?? null) && $names[$phone] !== '' ? $names[$phone] : 'Number ending ' . substr($phone, -4);
+}
+
 function smash_dash_phone(string $phone): string
 {
     $digits = preg_replace('/\D/', '', $phone);
@@ -121,23 +127,36 @@ function smash_dash_phone(string $phone): string
  * 'ok', 'wrong' or 'locked'. A 5-digit PIN is short, so wrong tries are limited per number:
  * 5 in 15 minutes, 20 in a day. @param array $users mobile digits => password_hash of the PIN
  */
-function smash_dash_login(PDO $db, array $users, string $phone, string $pin, int $now): string
+function smash_dash_login(PDO $db, array $users, string $phone, string $pin, int $now, bool $knownDevice = false): string
 {
     $db->exec('CREATE TABLE IF NOT EXISTS dashboard_fails (phone TEXT, at INTEGER)');
     $phone = smash_dash_phone($phone);
-    return smash_locked($db, static function () use ($db, $users, $phone, $pin, $now) {
-        $since = static fn(int $seconds) => (int)smash_query($db, 'SELECT COUNT(*) FROM dashboard_fails WHERE phone = ? AND at > ?', [$phone, $now - $seconds])->fetchColumn();
+    // A stranger's number is turned away without writing anything, after the same work as a wrong PIN.
+    if (!isset($users[$phone])) {
+        password_verify($pin, (string)reset($users));
+        return 'wrong';
+    }
+    // A device that signed in before has its own count, so strangers cannot lock the organizer out.
+    $bucket = ($knownDevice ? 'device:' : '') . $phone;
+    return smash_locked($db, static function () use ($db, $users, $phone, $bucket, $pin, $now) {
+        $since = static fn(int $seconds) => (int)smash_query($db, 'SELECT COUNT(*) FROM dashboard_fails WHERE phone = ? AND at > ?', [$bucket, $now - $seconds])->fetchColumn();
         if ($since(900) >= 5 || $since(86400) >= 20) {
             return 'locked';
         }
-        if (isset($users[$phone]) && password_verify($pin, $users[$phone])) {
-            smash_query($db, 'DELETE FROM dashboard_fails WHERE phone = ?', [$phone]);
+        if (password_verify($pin, $users[$phone])) {
+            smash_query($db, 'DELETE FROM dashboard_fails WHERE phone = ?', [$bucket]);
             return 'ok';
         }
         smash_query($db, 'DELETE FROM dashboard_fails WHERE at <= ?', [$now - 86400]);
-        smash_query($db, 'INSERT INTO dashboard_fails VALUES (?, ?)', [$phone, $now]);
+        smash_query($db, 'INSERT INTO dashboard_fails VALUES (?, ?)', [$bucket, $now]);
         return 'wrong';
     });
+}
+
+/** Marks a browser that has signed in successfully; it proves nothing else. */
+function smash_dash_device(string $phone, string $pinHash, string $secret): string
+{
+    return "$phone." . hash_hmac('sha256', "device.$phone.$pinHash", $secret);
 }
 
 /** Signed cookie value. Tied to the PIN hash, so changing a PIN signs that person out. */

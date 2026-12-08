@@ -8,13 +8,16 @@ header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 header('X-Content-Type-Options: nosniff');
 header('Content-Type: text/html; charset=utf-8');
+// The page may load only its own images, styles and the one script below, post only to itself and never be framed.
+$nonce = base64_encode(random_bytes(16));
+header("Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-$nonce'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 
 $users = defined('SMASH_DASHBOARD_USERS') ? SMASH_DASHBOARD_USERS : [];
 $secret = defined('SMASH_DASHBOARD_SECRET') ? SMASH_DASHBOARD_SECRET : '';
 $path = defined('SMASH_DB_PATH') ? SMASH_DB_PATH : dirname(__DIR__) . '/private/smash-open.sqlite';
 $self = '/smash-open-dashboard.php';
 $local = preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/', $_SERVER['HTTP_HOST'] ?? '') === 1;
-$cookie = static fn(string $value, int $expires) => setcookie('so_dash', $value,
+$cookie = static fn(string $value, int $expires, string $name = 'so_dash') => setcookie($name, $value,
     ['expires' => $expires, 'path' => $self, 'secure' => !$local, 'httponly' => true, 'samesite' => 'Strict']);
 
 $message = '';
@@ -26,18 +29,24 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
     $phone = is_string($_POST['phone'] ?? null) ? $_POST['phone'] : '';
     $pin = is_string($_POST['pin'] ?? null) ? $_POST['pin'] : '';
-    $result = $users && $secret !== '' ? smash_dash_login(smash_db('sqlite:' . $path), $users, $phone, $pin, time()) : 'wrong';
+    $digits = smash_dash_phone($phone);
+    $known = isset($users[$digits]) && hash_equals(smash_dash_device($digits, $users[$digits], $secret), (string)($_COOKIE['so_device'] ?? ''));
+    $result = $users && $secret !== '' ? smash_dash_login(smash_db('sqlite:' . $path), $users, $phone, $pin, time(), $known) : 'wrong';
     if ($result === 'ok') {
-        $digits = smash_dash_phone($phone);
         $expires = time() + 8 * 3600;
         $cookie(smash_dash_token($digits, $users[$digits], $secret, $expires), $expires);
+        $cookie(smash_dash_device($digits, $users[$digits], $secret), time() + 90 * 86400, 'so_device');
         header("Location: $self", true, 303);
         exit;
     }
-    $message = $result === 'locked' ? 'Too many wrong tries. Please wait 15 minutes and try again.' : 'That mobile number and PIN do not match.';
+    $message = $result === 'locked' ? 'Too many wrong tries. Please try again later.' : 'That mobile number and PIN do not match.';
 }
 
 $user = smash_dash_user((string)($_COOKIE['so_dash'] ?? ''), $users, $secret, time());
+// Names sit beside the database in the private folder; they are only for the greeting.
+$namesFile = dirname($path) . '/dashboard-names.json';
+$names = is_file($namesFile) ? (array)json_decode((string)file_get_contents($namesFile), true) : [];
+$name = $user === null ? '' : smash_dash_name($names, $user);
 $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!doctype html>
@@ -61,6 +70,10 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
   .live{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;vertical-align:3px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
   .live.off{background:#0f172a;color:#fff;border-color:#0f172a}
   .sub{margin:2px 0 0;font-size:13px;color:#64748b}
+  .account{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+  .me{display:flex;align-items:center;gap:9px;font-size:14px;line-height:1.25}
+  .me small{display:block;font-size:11px;color:#64748b}
+  .avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#021F47;color:#fff;font-weight:700}
   button,input,select{font:inherit}
   .btn{padding:8px 14px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
   main{padding:20px 0 40px;display:grid;gap:16px}
@@ -120,7 +133,10 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
       <p class="sub">Registration dashboard<?php if ($user !== null): ?> &middot; updated <?= $e((new DateTimeImmutable('now', new DateTimeZone('America/Regina')))->format('M j, g:i A')) ?><?php endif; ?></p>
     </div>
     <?php if ($user !== null): ?>
-    <form method="post" action="<?= $self ?>"><a class="btn" href="<?= $self ?>">Refresh</a> <button class="btn" name="logout" value="1">Sign out</button></form>
+    <div class="account">
+      <span class="me"><span class="avatar" aria-hidden="true"><?= $e(mb_strtoupper(mb_substr($name, 0, 1))) ?></span><span>Welcome, <strong><?= $e($name) ?></strong><small>View only</small></span></span>
+      <form method="post" action="<?= $self ?>"><a class="btn" href="<?= $self ?>">Refresh</a> <button class="btn" name="logout" value="1">Sign out</button></form>
+    </div>
     <?php endif; ?>
   </div>
 </div></header>
@@ -130,13 +146,24 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
   <form class="card login" method="post" action="<?= $self ?>">
     <?php if (!$users || $secret === ''): ?><p class="error">The dashboard login is not set up yet.</p><?php endif; ?>
     <?php if ($message !== ''): ?><p class="error" role="alert"><?= $e($message) ?></p><?php endif; ?>
-    <label>Mobile number<input name="phone" type="tel" inputmode="tel" autocomplete="username" placeholder="Enter your 10-digit mobile number" required></label>
-    <label>5-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="current-password" required></label>
+    <label>Mobile number<input name="phone" type="tel" inputmode="numeric" autocomplete="username" placeholder="Enter your 10-digit mobile number" pattern="[0-9]{10}" title="Enter exactly 10 digits" data-digits="10" required></label>
+    <label>5-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="current-password" data-digits="5" required></label>
     <button>Sign in</button>
   </form>
 </main>
+<script nonce="<?= $nonce ?>">
+// Digits only, and no more than the field takes. A pasted "+1 (306) ..." is tidied rather than cut off.
+document.querySelectorAll('[data-digits]').forEach((box) => box.addEventListener('input', () => {
+  const max = Number(box.dataset.digits);
+  let digits = box.value.replace(/\D/g, '');
+  if (max === 10 && digits.length === 11 && digits.startsWith('1')) digits = digits.slice(1);
+  box.value = digits.slice(0, max);
+}));
+</script>
 <?php else:
     $db = smash_db('sqlite:' . $path);
+    // View only: from here the database refuses any change.
+    $db->exec('PRAGMA query_only = ON');
     $divisions = smash_dashboard($db);
     $entries = smash_dashboard_entries($db);
     $events = smash_config()['events'];
@@ -208,7 +235,7 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
   </section>
   <?php endforeach; ?>
 </main>
-<script>
+<script nonce="<?= $nonce ?>">
 (() => {
   let section = '', event = '';
   const q = document.getElementById('q'), clear = document.getElementById('clear');

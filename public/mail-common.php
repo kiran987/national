@@ -43,14 +43,31 @@ function naa_require_post(): void
 /** Basic per-session rate limit. */
 function naa_rate_limit(string $bucket, int $max): void
 {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_start();
+    // Per visitor address (Cloudflare passes it on), kept on the server so clearing cookies changes nothing.
+    $ip = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? ($_SERVER['REMOTE_ADDR'] ?? '');
+    if (!naa_hit(sys_get_temp_dir() . '/naa-limit-' . hash('sha256', "$bucket|$ip"), $max, time())) {
+        naa_json(429, ['success' => false, 'error' => 'Too many requests. Please wait an hour before trying again.']);
     }
-    $key = $bucket . '_' . md5($_SERVER['REMOTE_ADDR'] ?? '');
-    $_SESSION[$key] = ($_SESSION[$key] ?? 0) + 1;
-    if ($_SESSION[$key] > $max) {
-        naa_json(429, ['success' => false, 'error' => 'Too many requests. Please wait before trying again.']);
+}
+
+/** Count one request in a one-hour window; false once $max is passed. Fails open if the file cannot be used. */
+function naa_hit(string $file, int $max, int $now): bool
+{
+    $h = @fopen($file, 'c+');
+    if (!$h) {
+        return true;
     }
+    flock($h, LOCK_EX);
+    [$start, $count] = array_map('intval', array_pad(explode(' ', (string)stream_get_contents($h)), 2, 0));
+    if ($now - $start > 3600) {
+        [$start, $count] = [$now, 0];
+    }
+    $count++;
+    ftruncate($h, 0);
+    rewind($h);
+    fwrite($h, "$start $count");
+    fclose($h);
+    return $count <= $max;
 }
 
 /** Single-line field: tags and line breaks removed (safe for subjects/headers). */
@@ -226,7 +243,7 @@ function naa_html_email(string $subject, string $body, array $meta, string $repl
         $metaHtml .= '<span style="display:inline-block;margin-right:14px;">' . $e($k) . ': <strong style="color:#4b5563;">' . $e($v) . '</strong></span>';
     }
     $reply = $replyTo !== ''
-        ? '<div style="margin-top:22px;"><a href="mailto:' . $e($replyTo) . '?subject=' . rawurlencode('Re: ' . $subject) . '" style="display:inline-block;padding:11px 22px;background:#021F47;color:#ffffff;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none;">Reply to ' . $e($replyTo) . '</a></div>'
+        ? '<div style="margin-top:22px;"><a href="mailto:' . str_replace('%40', '@', rawurlencode($replyTo)) . '?subject=' . rawurlencode('Re: ' . $subject) . '" style="display:inline-block;padding:11px 22px;background:#021F47;color:#ffffff;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none;">Reply to ' . $e($replyTo) . '</a></div>'
         : '';
 
     return '<!doctype html><html><body style="margin:0;padding:0;background:#f1f5f9;">'

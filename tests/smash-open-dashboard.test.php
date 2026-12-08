@@ -71,6 +71,10 @@ $json = json_encode($rows);
 check('no full first names, contacts, birth dates or clubs', false, (bool)preg_match('/Cassandra|Deepak|Evan|Bobby|Ann"|example\.com|306555|1995-05-05|Hidden Club/', $json));
 
 $db = smash_db('sqlite::memory:');
+// Who is signed in
+check('the saved name is shown', 'Kim', smash_dash_name(['3065550111' => 'Kim'], '3065550111'));
+check('without a name, only the last four digits', 'Number ending 0111', smash_dash_name([], '3065550111'));
+
 // Login: mobile number and 5-digit PIN
 $users = ['3065550111' => password_hash('24680', PASSWORD_DEFAULT)];
 $t = 1000000;
