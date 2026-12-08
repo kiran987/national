@@ -36,6 +36,12 @@ $kid = smash_validate([
 ])['errors'];
 check('guardian phone refuses text', false, $kid === []);
 
+// Sign-in and the PIN helper both ask for six digits
+$page = file_get_contents(__DIR__ . '/../public/smash-open-dashboard.php');
+$helper = file_get_contents(__DIR__ . '/../infra/oracle/set-dashboard-pins.sh');
+check('sign-in asks for a 6-digit PIN', true, str_contains($page, '6-digit PIN') && str_contains($page, 'pattern="\d{6}"'));
+check('the helper accepts only 6 digits', true, str_contains($helper, '^[0-9]{6}$'));
+
 // Dashboard login cannot be used to fill the database or lock the organizer out
 $db = smash_db('sqlite::memory:');
 $users = ['3065550111' => password_hash('24680', PASSWORD_DEFAULT)];

@@ -24,9 +24,9 @@ for PERSON in "${PEOPLE[@]}"; do
     [ -z "$PHONE" ] && continue
     [ "${#PHONE}" = 11 ] && PHONE="${PHONE#1}"
     [ "${#PHONE}" = 10 ] || { echo "That is not a 10-digit number. Nothing changed." >&2; exit 1; }
-    read -rsp "$WHO - choose a 5-digit PIN: " PIN; echo
-    [[ "$PIN" =~ ^[0-9]{5}$ ]] || { echo "The PIN must be 5 digits. Nothing changed." >&2; exit 1; }
-    case "$PIN" in 00000|11111|22222|33333|44444|55555|66666|77777|88888|99999|12345|54321)
+    read -rsp "$WHO - choose a 6-digit PIN: " PIN; echo
+    [[ "$PIN" =~ ^[0-9]{6}$ ]] || { echo "The PIN must be 6 digits. Nothing changed." >&2; exit 1; }
+    case "$PIN" in 000000|111111|222222|333333|444444|555555|666666|777777|888888|999999|123456|654321|123123|121212)
         echo "That PIN is too easy to guess. Nothing changed." >&2; exit 1 ;;
     esac
     read -rsp "$WHO - type the PIN again: " AGAIN; echo

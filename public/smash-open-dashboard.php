@@ -187,7 +187,7 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
     <?php if (!$users || $secret === ''): ?><p class="error">The dashboard login is not set up yet.</p><?php endif; ?>
     <?php if ($message !== ''): ?><p class="error" role="alert"><?= $e($message) ?></p><?php endif; ?>
     <label>Mobile number<input name="phone" type="tel" inputmode="numeric" autocomplete="username" placeholder="Enter your 10-digit mobile number" pattern="[0-9]{10}" title="Enter exactly 10 digits" data-digits="10" required></label>
-    <label>5-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="current-password" data-digits="5" required></label>
+    <label>6-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="current-password" data-digits="6" required></label>
     <button>Sign in</button>
   </form>
 </main>

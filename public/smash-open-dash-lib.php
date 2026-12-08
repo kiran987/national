@@ -202,7 +202,7 @@ function smash_dash_phone(string $phone): string
 }
 
 /**
- * 'ok', 'wrong' or 'locked'. A 5-digit PIN is short, so wrong tries are limited per number:
+ * 'ok', 'wrong' or 'locked'. A 6-digit PIN is short, so wrong tries are limited per number:
  * 5 in 15 minutes, 20 in a day. @param array $users mobile digits => password_hash of the PIN
  */
 function smash_dash_login(PDO $db, array $users, string $phone, string $pin, int $now, bool $knownDevice = false): string
