@@ -3,13 +3,15 @@ title: "National Spike Winter 2027 Volleyball Registration Is Open: Juniors & El
 slug: "spike-winter-2027-volleyball-registration-open"
 date: "2026-11-02"
 author: "National Athletics Academy"
-excerpt: "National Spike Winter 2027 registration is open for ages 8–16. Tuesdays and Thursdays at the U of R Green Gym. See times, prices and how to register."
+excerpt: "National Spike Winter 2027 registration is open for ages 8–16. New Friday batch at Eastview Community Centre; the University of Regina batch is full. See times, prices and how to register."
 category: "Announcements"
 tags: ["registration", "winter 2027", "volleyball", "national spike", "spike juniors", "spike elite"]
 featured: true
 ---
 
 Registration for **National Spike Winter 2027** is now open on TeamLinkt. Two tiers, two evenings a week and ten sessions of structured coaching: Spike Juniors for ages 8 to 12, and Spike Elite for ages 13 to 16, all at the University of Regina Green Gym.
+
+**Update: the University of Regina Green Gym batch (Tuesdays and Thursdays) is now full. We have opened a new Friday batch at Eastview Community Centre, 615 6th Avenue, Regina.** Details are in the [Eastview batch](#new-eastview-friday-batch) section below.
 
 <div class="post-facts">
 <div class="post-fact"><span class="k">Dates</span><span class="v">Jan 26 – Mar 11</span><span class="n">2027, ten sessions</span></div>
@@ -39,6 +41,19 @@ Built for players who are new to volleyball or still learning the fundamentals. 
 
 For players ready to compete. Elite sessions cover overhand float serving, spike approach timing and takeoff, block positioning, defensive digging, offensive transition and full 6v6 play, with an emphasis on communication and the three-contact rally of **pass, set, attack**.
 
+## New Eastview Friday Batch
+
+The University of Regina batch is full, so we have added a second location.
+
+- **Where:** Eastview Community Centre, 615 6th Avenue, Regina
+- **When:** Fridays, January 15 to March 19, 2027 (ten sessions)
+- **Spike Juniors (ages 8–12):** 6:00–7:00 PM
+- **Spike Elite (ages 13–15):** 7:00–8:00 PM
+- **Fees:** shown when you register on TeamLinkt
+- **Registration closes:** January 11, 2027 at 11:55 PM
+
+Eastview dates: January 15, 22, 29; February 5, 12, 19, 26; March 5, 12, 19. Bring a water bottle and non-marking indoor court shoes. Knee pads are optional but recommended.
+
 ## What Your Athlete Will Work On
 
 - **Passing:** platform angle, shoulder shrug and target control
@@ -50,7 +65,7 @@ For players ready to compete. Elite sessions cover overhand float serving, spike
 
 ## Session Dates
 
-Spike Winter 2027 runs ten sessions on Tuesdays and Thursdays:
+University of Regina batch (currently full): ten sessions on Tuesdays and Thursdays:
 
 - **January:** 26, 28
 - **February:** 2, 4, 23, 25
@@ -82,20 +97,20 @@ Tuition can be split into **three installments**. The $30 Training Kit fee is pa
 
 ## How to Register
 
-1. **Choose your tier.** Spike Juniors is 6:00–7:15 PM and Spike Elite is 6:00–7:30 PM, both Tuesdays and Thursdays.
+1. **Choose your location.** The University of Regina batch (Tuesdays and Thursdays) is full. The Eastview batch runs Fridays: Spike Juniors 6:00–7:00 PM and Spike Elite 7:00–8:00 PM.
 2. **Register on TeamLinkt.** Use the button below and complete the registration for your athlete.
 3. **Get the TeamLinkt app.** Schedules, court check-in and any cancellations are posted there.
 
 Groups are kept small by coach-to-athlete ratios, so register early to secure your spot.
 
 <div class="post-cta">
-<span class="title">Spike Winter 2027 registration is open</span>
-<p>Jan 26 – Mar 11 · Tuesdays &amp; Thursdays · U of R Green Gym</p>
+<span class="title">Eastview Friday batch: registration is open</span>
+<p>Jan 15 – Mar 19 · Fridays · Eastview Community Centre · University of Regina batch is full</p>
 <a class="post-btn" href="https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602" target="_blank" rel="noopener noreferrer">Register for Spike Winter 2027 →</a>
 </div>
 
 ## More Than One Athlete in the Family?
 
-[National Smash Winter 2027](/blog/smash-winter-2027-badminton-registration-open/) badminton runs at the same gym on the same Tuesday and Thursday evenings, so siblings can train in different sports on the same night.
+[National Smash Winter 2027](/blog/smash-winter-2027-badminton-registration-open/) badminton runs at the University of Regina Green Gym on the same Tuesday and Thursday evenings as the University Spike batch, which is currently full.
 
 Full details are on the [National Spike program page](/programs/volleyball/). Questions? [Contact us](/contact/) and we will help you choose the right tier.

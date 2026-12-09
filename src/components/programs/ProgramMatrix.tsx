@@ -74,7 +74,7 @@ const PROGRAMS_DATA: ProgramItem[] = [
     description: 'Technical indoor volleyball: Forearm platform angles, overhead finger setting, overhand float serving, and 3-step spike approach footwork at the University of Regina Green Gym.',
     logistics: [
       'Winter 2027: registration is open on TeamLinkt',
-      'New Eastview batch: 10 Fridays, Jan 15 – Mar 19, 2027 (registration closes Jan 23)',
+      'New Eastview batch: 10 Fridays, Jan 15 – Mar 19, 2027 (registration closes Jan 11)',
       'University of Regina Tue & Thu batch (Jan 26 – Mar 11) is currently full'
     ],
     teamLinktUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',

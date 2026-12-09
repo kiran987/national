@@ -64,6 +64,7 @@ const faqSchema = {
       <img class="b27-hero-img" src={p.heroImage} alt="" aria-hidden="true" fetchpriority="high" />
       <div class="b27-hero-shade"></div>
       <div class="container-naa b27-hero-inner">
+       <div class="b27-hero-copy">
         <BrandLogo brand={p.brand} width={300} plate eager />
         <span class="b27-pill">{p.pill}</span>
         <h1>{p.titleTop}<br /><span>{p.titleAccent}</span></h1>
@@ -77,6 +78,17 @@ const faqSchema = {
 
         <a href={p.registerUrl} target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-lg b27-cta">Register on TeamLinkt &rarr;</a>
         <a href="#tiers" class="b27-link">See tiers &amp; times &darr;</a>
+       </div>
+       <figure class="b27-hero-side">
+         <img src={(p.photos[1] ?? p.photos[0]).src} alt={(p.photos[1] ?? p.photos[0]).alt} loading="eager" />
+         {p.venues && (
+           <figcaption>
+             {p.venues.map((v) => (
+               <span class={`b27-side-row is-${v.status}`}><strong>{v.name}</strong><em>{v.status === 'open' ? 'Registration open' : 'Currently full'}</em></span>
+             ))}
+           </figcaption>
+         )}
+       </figure>
       </div>
     </section>
 
@@ -366,6 +378,17 @@ const faqSchema = {
   }
 
   /* Tablet and up */
+  .b27-hero-side { display: none; margin: 0; }
+  @media (min-width: 1024px) {
+    .b27-hero-inner { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 3.5rem; align-items: center; }
+    .b27-hero-side { display: block; position: relative; border-radius: 22px; overflow: hidden; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+    .b27-hero-side img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+    .b27-hero-side figcaption { position: absolute; left: 0.9rem; right: 0.9rem; bottom: 0.9rem; display: grid; gap: 0.4rem; }
+    .b27-side-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.65rem 0.9rem; border-radius: 12px; background: rgba(1,15,36,0.88); color: #fff; font-size: 0.9rem; }
+    .b27-side-row em { font-style: normal; font: 800 0.7rem var(--font-outfit); letter-spacing: 0.05em; text-transform: uppercase; }
+    .b27-side-row.is-open em { color: #4ade80; }
+    .b27-side-row.is-full em { color: #cbd5e1; }
+  }
   @media (min-width: 768px) {
     .b27-hero { padding: 10rem 0 5rem; }
     .b27-section { padding: 4.5rem 0; }

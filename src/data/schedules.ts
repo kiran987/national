@@ -82,7 +82,7 @@ export const SCHEDULE_DATA: ScheduleItem[] = [
     status: 'Open',
     price: 'See TeamLinkt',
     registerUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
-    notes: 'New Eastview batch. Registration closes Jan 23, 2027. Fees are shown at registration in TeamLinkt.'
+    notes: 'New Eastview batch. Registration closes Jan 11, 2027. Fees are shown at registration in TeamLinkt.'
   },
   {
     id: 'volleyball-2027-eastview-elite',
