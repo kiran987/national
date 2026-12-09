@@ -13,7 +13,7 @@ color: '#83161B'
 accentColor: '#DDAA40'
 bgColor: 'rgba(131,22,27,0.08)'
 description: 'Comprehensive indoor volleyball instruction covering forearm platform passing, overhead setting precision, overhand serve consistency, spike approach footwork, and team defensive rotation with age-adjusted net heights.'
-ages: 'Ages 8–15 (Spike Juniors: 8–12, Spike Elite: 13–15)'
+ages: 'Ages 10–15 (Spike Juniors: 10–12, Spike Elite: 13–15)'
 ratio: '1:10 to 1:14 Coach-to-Athlete Ratio'
 venue: 'Eastview Community Centre, 615 6th Avenue, Regina, SK'
 seasonDuration: 'Jan 15 – Mar 19, 2027 (10 Sessions) · Fridays'
@@ -41,8 +41,8 @@ skillsFocus:
   - Rotational Rules, Free-Ball Transition & Rally Management
 tiers:
   - name: Spike Juniors
-    badge: 'Ages 8–12 · 60 min · $200 CAD'
-    ages: Ages 8–12
+    badge: 'Ages 10–12 · 60 min · $200 CAD'
+    ages: Ages 10–12
     format: '60 min · $200 CAD'
     focus: Movement to the ball, solid forearm platform passing, overhead setting touch, underhand & intro overhand serving, and modified Tripleball gameplay.
     ratio: '1:10 to 1:12 Coach Ratio'
@@ -63,7 +63,7 @@ tiers:
       - Perimeter and rotational defensive schemes with vocal calling
       - Full matchplay, referee etiquette, and game tactical management
 whatsIncluded:
-  - 'Spike Juniors (Ages 8–12): $200 CAD · 10 sessions (60 min)'
+  - 'Spike Juniors (Ages 10–12): $200 CAD · 10 sessions (60 min)'
   - 'Spike Elite (Ages 13–15): $230 CAD · 10 sessions (60 min)'
   - Official NAA National Spike Training Shirt
   - Screened, Safe Sport–trained coach instruction, scrimmages & regulation adjusted net facilities
@@ -73,7 +73,7 @@ faqs:
   - question: Are knee pads required for volleyball?
     answer: Volleyball knee pads are strongly recommended for safety and comfort during floor defense and dive progressions. Clean, non-marking indoor court shoes and comfortable athletic wear are mandatory.
   - question: My child has never played volleyball before. Can they join?
-    answer: 'Yes! Our Spike Juniors tier (Ages 8–12) welcomes complete beginners. We use low-impact training balls so athletes learn proper hand and arm positioning without discomfort.'
+    answer: 'Yes! Our Spike Juniors tier (Ages 10–12) welcomes complete beginners. We use low-impact training balls so athletes learn proper hand and arm positioning without discomfort.'
   - question: What ball weight is used for younger athletes?
     answer: We use Mikasa lightweight/soft-touch youth training volleyballs for younger players to encourage proper technique and prevent arm soreness, transitioning to regulation balls for older cohorts.
   - question: Where are National Spike sessions held?

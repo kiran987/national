@@ -62,7 +62,7 @@ const PROGRAMS_DATA: ProgramItem[] = [
     category: 'active',
     slug: 'volleyball',
     ageBracket: ['U12', 'U16'],
-    ageDisplay: 'Ages 8–15 (Juniors & Elite)',
+    ageDisplay: 'Ages 10–15 (Juniors & Elite)',
     location: 'Eastview Community Centre (615 6th Ave), Regina',
     schedule: 'Eastview: Fridays Jan 15 – Mar 19 · Juniors 6:00–7:00 PM · Elite 7:00–8:00 PM',
     coachRatio: '1:10 to 1:14 Coach Ratio',

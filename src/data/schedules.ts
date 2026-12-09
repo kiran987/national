@@ -72,7 +72,7 @@ export const SCHEDULE_DATA: ScheduleItem[] = [
     sport: 'Volleyball',
     season: 'Winter 2027',
     tier: 'Spike Juniors · Eastview',
-    ageGroup: 'Ages 8–12',
+    ageGroup: 'Ages 10–12',
     facility: 'Eastview Community Centre',
     address: '615 6th Avenue, Regina, SK',
     day: 'Friday',
@@ -82,7 +82,7 @@ export const SCHEDULE_DATA: ScheduleItem[] = [
     status: 'Open',
     price: '$200 CAD',
     registerUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
-    notes: 'New Eastview batch. Registration closes Jan 11, 2027. Payment options and any extra fees for Eastview are shown at registration in TeamLinkt.'
+    notes: 'New Eastview batch. Registration closes Jan 11, 2027. Pay in full or in 3 installments: $70 now, then $65 on Jan 29 and Feb 19.'
   },
   {
     id: 'volleyball-2027-eastview-elite',
@@ -99,7 +99,7 @@ export const SCHEDULE_DATA: ScheduleItem[] = [
     status: 'Open',
     price: '$230 CAD',
     registerUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
-    notes: 'New Eastview batch. Payment options and any extra fees for Eastview are shown at registration in TeamLinkt.'
+    notes: 'New Eastview batch. Pay in full or in 3 installments: $80 now, then $75 on Jan 29 and Feb 19.'
   },
 
   // ── Winter 2027 · Smash Pro (6:00 PM – 7:30 PM · Tue & Thu) ──

@@ -234,7 +234,7 @@ const activeProgramsRaw: DetailedProgram[] = [
       'Comprehensive indoor volleyball instruction covering forearm platform passing, overhead setting precision, overhand serve consistency, spike approach footwork, and team defensive rotation with age-adjusted net heights at Eastview Community Centre.',
     longDescription:
       'Volleyball demands explosive agility, exceptional hand-eye coordination, and split-second teamwork. The NAA Volleyball Academy provides Regina youth with a technical foundation that standard school physical education cannot match. Led by screened, Safe Sport–trained coaches (including NCCP Volleyball Canada trained leadership), players master ball control mechanics in structured drills and small-sided modified games at Eastview Community Centre.',
-    ages: 'Ages 8–15 (Spike Juniors: 8–12, Spike Elite: 13–15)',
+    ages: 'Ages 10–15 (Spike Juniors: 10–12, Spike Elite: 13–15)',
     venue: 'Eastview Community Centre, 615 6th Avenue, Regina, SK',
     seasonDuration: 'Winter 2027: Jan 15 – Mar 19, 2027 (10 Sessions · Fridays)',
     sessionsPerWeek: '1× / week · Spike Juniors 6:00–7:00 PM · Spike Elite 7:00–8:00 PM (60 min)',
@@ -246,10 +246,10 @@ const activeProgramsRaw: DetailedProgram[] = [
     highlights: [
       'Winter 2027 registration is now open on TeamLinkt (limited spots)',
       '10 sessions · Fridays · Jan 15 – Mar 19, 2027',
-      'Spike Juniors (Ages 8–12): Fri 6:00–7:00 PM, $200 CAD · Spike Elite (Ages 13–15): Fri 7:00–8:00 PM, $230 CAD',
+      'Spike Juniors (Ages 10–12): Fri 6:00–7:00 PM, $200 CAD · Spike Elite (Ages 13–15): Fri 7:00–8:00 PM, $230 CAD',
       'Venue: Eastview Community Centre, 615 6th Avenue, Regina',
       'Registration closes January 11, 2027 at 11:55 PM',
-      'Payment options and any extra fees are shown at registration in TeamLinkt',
+      'Pay in full or in 3 installments (Juniors $70 now, then $65 on Jan 29 and Feb 19; Elite $80 now, then $75 on Jan 29 and Feb 19)',
       'Age-adjusted net heights and lightweight Mikasa trainer balls for optimal learning',
       'Screened, Safe Sport–trained coaches emphasizing injury-safe landing mechanics',
       'Dedicated focus on the 3-contact rally principle (Pass, Set, Attack)',
@@ -267,8 +267,8 @@ const activeProgramsRaw: DetailedProgram[] = [
     tiers: [
       {
         name: 'Spike Juniors',
-        badge: 'Ages 8–12 · 60-min sessions · $200 CAD',
-        ages: 'Ages 8–12',
+        badge: 'Ages 10–12 · 60-min sessions · $200 CAD',
+        ages: 'Ages 10–12',
         format: '10 sessions · Fridays · 6:00–7:00 PM · $200 CAD',
         focus:
           'Movement to the ball, solid forearm platform passing, overhead setting touch, underhand & intro overhand serving, and modified Tripleball gameplay.',
@@ -297,11 +297,11 @@ const activeProgramsRaw: DetailedProgram[] = [
       },
     ],
     whatsIncluded: [
-      'Spike Juniors (Ages 8–12): $200 CAD · 10 sessions',
+      'Spike Juniors (Ages 10–12): $200 CAD · 10 sessions',
       'Spike Elite (Ages 13–15): $230 CAD · 10 sessions',
       '10 Training Sessions at Eastview Community Centre',
       'Fridays, Jan 15 – Mar 19, 2027 (Spike Juniors 6:00–7:00 PM · Spike Elite 7:00–8:00 PM)',
-      'Payment options and any extra fees are shown at registration in TeamLinkt',
+      'Pay in full or in 3 installments (Juniors $70 now, then $65 on Jan 29 and Feb 19; Elite $80 now, then $75 on Jan 29 and Feb 19)',
       'Screened, Safe Sport–trained coach instruction, scrimmages & regulation adjusted net facilities',
       'End-of-block NAA Volleyball Progress Report',
       'Dedicated team communications & schedule updates via the TeamLinkt app',
@@ -310,7 +310,7 @@ const activeProgramsRaw: DetailedProgram[] = [
       {
         question: 'What does Winter 2027 cost, and can I pay in installments?',
         answer:
-          'Spike Juniors is $200 CAD and Spike Elite is $230 CAD for 10 sessions. Payment options and any extra fees are shown at registration in TeamLinkt.',
+          'Spike Juniors is $200 CAD and Spike Elite is $230 CAD for 10 sessions. Pay in full or in 3 installments. Spike Juniors: $70 now, then $65 on Jan 29 and Feb 19. Spike Elite: $80 now, then $75 on Jan 29 and Feb 19.',
       },
       {
         question: 'When and where does Winter 2027 volleyball run?',
@@ -325,7 +325,7 @@ const activeProgramsRaw: DetailedProgram[] = [
       {
         question: 'My child has never played volleyball before. Can they join?',
         answer:
-          'Yes! Our Spike Juniors tier (Ages 8–12) welcomes complete beginners. We use low-impact training balls so athletes learn proper technique without discomfort.',
+          'Yes! Our Spike Juniors tier (Ages 10–12) welcomes complete beginners. We use low-impact training balls so athletes learn proper technique without discomfort.',
       },
       {
         question: 'How does the Family & Multi-Child Discount work?',

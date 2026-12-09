@@ -6,7 +6,7 @@ const registerUrl = 'https://app.teamlinkt.com/register/find/nationalathleticsac
 const tiers = [
   {
     name: 'Spike Juniors',
-    ages: 'Ages 8–12 · Eastview',
+    ages: 'Ages 10–12 · Eastview',
     price: 200,
     times: ['Fridays · 6:00–7:00 PM', '60-minute sessions · 10 sessions'],
     blurb: 'Beginners welcome. Passing, setting, underhand serving and small-sided games, with lightweight trainer balls and age-adjusted nets.',
@@ -24,7 +24,7 @@ const tiers = [
 const faqs = [
   {
     q: 'Is my child ready if they have never played?',
-    a: 'Yes. Spike Juniors (ages 8–12) is built for players who are new to volleyball or still learning the fundamentals. Spike Elite (ages 13–15) is for players ready to compete.',
+    a: 'Yes. Spike Juniors (ages 10–12) is built for players who are new to volleyball or still learning the fundamentals. Spike Elite (ages 13–15) is for players ready to compete.',
   },
   {
     q: 'What should my child wear and bring?',
@@ -32,7 +32,7 @@ const faqs = [
   },
   {
     q: 'How much does it cost?',
-    a: 'Spike Juniors is $200 and Spike Elite is $230 for 10 Friday sessions. Payment options and any extra fees are shown at registration in TeamLinkt.',
+    a: 'Spike Juniors is $200 and Spike Elite is $230 for 10 Friday sessions. Pay in full or in 3 installments. Spike Juniors: $70 now, then $65 on Jan 29 and Feb 19. Spike Elite: $80 now, then $75 on Jan 29 and Feb 19.',
   },
   {
     q: 'When and where does it run?',
@@ -43,13 +43,13 @@ const faqs = [
 
 <SeasonLandingPage
   seoTitle="Volleyball 2027 in Regina | National Spike Winter Registration"
-  seoDescription="National Spike Winter 2027 volleyball for ages 8–15 in Regina. Fridays at Eastview Community Centre, Jan 15 – Mar 19, from $200. Limited spots. Registration closes Jan 11."
+  seoDescription="National Spike Winter 2027 volleyball for ages 10–15 in Regina. Fridays at Eastview Community Centre, Jan 15 – Mar 19, from $200. Limited spots. Registration closes Jan 11."
   brand="spike"
   heroImage="/images/programs/volleyball-action-1.webp"
   pill="Winter 2027 • Registration Open"
   titleTop="National Spike"
   titleAccent="Volleyball 2027"
-  lead="Coached volleyball for ages 8–15, Fridays at Eastview Community Centre. The University of Regina Tuesday and Thursday batch is full."
+  lead="Coached volleyball for ages 10–15, Fridays at Eastview Community Centre. The University of Regina Tuesday and Thursday batch is full."
   facts={[
     { strong: 'Eastview Fridays', span: 'Jan 15 – Mar 19', highlight: true },
     { strong: 'From $200', span: 'Juniors $200 · Elite $230' },
@@ -57,15 +57,15 @@ const faqs = [
   ]}
   registerUrl={registerUrl}
   venues={[
-    { name: 'Eastview Community Centre', address: '615 6th Avenue, Regina', when: 'Fridays, Jan 15 – Mar 19 · 10 sessions', status: 'open', limited: true, note: 'Spike Juniors (ages 8–12) 6:00–7:00 PM. Spike Elite (ages 13–15) 7:00–8:00 PM. Registration closes January 11. Juniors $200, Elite $230.' },
+    { name: 'Eastview Community Centre', address: '615 6th Avenue, Regina', when: 'Fridays, Jan 15 – Mar 19 · 10 sessions', status: 'open', limited: true, note: 'Spike Juniors (ages 10–12) 6:00–7:00 PM. Spike Elite (ages 13–15) 7:00–8:00 PM. Registration closes January 11. Juniors $200, Elite $230.' },
     { name: 'University of Regina Green Gym', address: '3737 Wascana Parkway, Regina', when: 'Tuesdays & Thursdays, Jan 26 – Mar 11', status: 'full', note: 'This batch is currently full.', href: '/programs/archive/volleyball-winter-2027-university/' },
   ]}
   tiersSub="Fridays at Eastview Community Centre."
-  installmentsNote={{ title: 'Payment options', text: 'Payment options and any extra fees are shown at registration in TeamLinkt.' }}
+  installmentsNote={{ title: 'Pay in full or in 3 installments', text: 'Spike Juniors: $70 now, then $65 on Jan 29 and Feb 19. Spike Elite: $80 now, then $75 on Jan 29 and Feb 19.' }}
   tiers={tiers}
   steps={[
     { title: 'Choose your tier', text: 'Eastview runs Fridays: Juniors 6:00–7:00 PM, Elite 7:00–8:00 PM.' },
-    { title: 'Register on TeamLinkt', text: 'Tap the button, add your athlete, and complete payment. Payment options are shown at checkout.' },
+    { title: 'Register on TeamLinkt', text: 'Tap the button, add your athlete, and pay in full or in 3 installments.' },
     { title: 'Get the TeamLinkt app', text: 'Final schedules, group assignments and any cancellations are posted there.' },
   ]}
   dates={[

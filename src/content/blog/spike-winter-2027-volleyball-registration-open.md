@@ -3,13 +3,13 @@ title: "National Spike Winter 2027 Volleyball Registration Is Open: Juniors & El
 slug: "spike-winter-2027-volleyball-registration-open"
 date: "2026-11-02"
 author: "National Athletics Academy"
-excerpt: "National Spike Winter 2027 registration is open for ages 8–15. Fridays at Eastview Community Centre, January 15 to March 19. Limited spots. See times, prices and how to register."
+excerpt: "National Spike Winter 2027 registration is open for ages 10–15. Fridays at Eastview Community Centre, January 15 to March 19. Limited spots. See times, prices and how to register."
 category: "Announcements"
 tags: ["registration", "winter 2027", "volleyball", "national spike", "spike juniors", "spike elite"]
 featured: true
 ---
 
-Registration for **National Spike Winter 2027** is now open on TeamLinkt. Two tiers and ten Friday sessions of structured coaching at Eastview Community Centre: Spike Juniors for ages 8 to 12, and Spike Elite for ages 13 to 15. Spots are limited.
+Registration for **National Spike Winter 2027** is now open on TeamLinkt. Two tiers and ten Friday sessions of structured coaching at Eastview Community Centre: Spike Juniors for ages 10 to 12, and Spike Elite for ages 13 to 15. Spots are limited.
 
 <div class="post-facts">
 <div class="post-fact"><span class="k">Dates</span><span class="v">Jan 15 – Mar 19</span><span class="n">2027, ten sessions</span></div>
@@ -27,11 +27,11 @@ Registration for **National Spike Winter 2027** is now open on TeamLinkt. Two ti
 Each tier has its own group, its own time slot and a curriculum matched to age and experience.
 
 <div class="post-tiers">
-<div class="post-tier"><span class="ages">Ages 8–12</span><span class="name">Spike Juniors</span><span class="price">$200<small>CAD</small></span><span class="meta">Fridays · 10 sessions<br />6:00–7:00 PM<br />Beginners welcome</span></div>
+<div class="post-tier"><span class="ages">Ages 10–12</span><span class="name">Spike Juniors</span><span class="price">$200<small>CAD</small></span><span class="meta">Fridays · 10 sessions<br />6:00–7:00 PM<br />Beginners welcome</span></div>
 <div class="post-tier pro"><span class="ages">Ages 13–15</span><span class="name">Spike Elite</span><span class="price">$230<small>CAD</small></span><span class="meta">Fridays · 10 sessions<br />7:00–8:00 PM<br />Float serves, spike approach &amp; 6v6 play</span></div>
 </div>
 
-### Spike Juniors (Ages 8–12)
+### Spike Juniors (Ages 10–12)
 
 Built for players who are new to volleyball or still learning the fundamentals. Athletes work on moving to the ball, a solid forearm platform for passing, soft overhead setting touch, and underhand serving that grows into an overhand serve. Lightweight Mikasa trainer balls and age-adjusted net heights keep early learning comfortable, and modified small-sided games mean everyone touches the ball often.
 
@@ -62,10 +62,10 @@ Registration closes **January 11, 2027 at 11:55 PM**.
 
 | Item | Cost |
 | --- | --- |
-| Spike Juniors tuition (ages 8–12) | $200 CAD |
+| Spike Juniors tuition (ages 10–12) | $200 CAD |
 | Spike Elite tuition (ages 13–15) | $230 CAD |
 
-Payment options and any extra fees are shown when you register on TeamLinkt.
+You can pay in full or in **three installments**. Spike Juniors: $70 now, then $65 on January 29 and February 19. Spike Elite: $80 now, then $75 on January 29 and February 19.
 
 ## What to Bring
 
