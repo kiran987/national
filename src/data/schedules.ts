@@ -101,40 +101,6 @@ export const SCHEDULE_DATA: ScheduleItem[] = [
     registerUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
     notes: 'New Eastview batch. Payment options and any extra fees for Eastview are shown at registration in TeamLinkt.'
   },
-  {
-    id: 'volleyball-2027-juniors',
-    sport: 'Volleyball',
-    season: 'Winter 2027',
-    tier: 'Spike Juniors',
-    ageGroup: 'Ages 8–12',
-    facility: 'Green Gym, CKHS (University of Regina)',
-    address: '3737 Wascana Parkway, Regina, SK S4S 0A2',
-    day: 'Tuesday & Thursday',
-    timeSlot: '6:00 PM – 7:15 PM (75 mins)',
-    dates: 'Jan 26 – Mar 11, 2027 (10 Sessions · no sessions Feb 9–18)',
-    coachRatio: '1:10 Ratio',
-    status: 'Full',
-    price: '$195 CAD',
-    registerUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
-    notes: 'Registration is open. Low-impact Mikasa trainer balls & adjusted net heights. Dates: Jan 26, 28, Feb 2, 4, 23, 25, Mar 2, 4, 9, 11. Mandatory $30 Training Kit fee, paid in full (no installments). Tuition can be split into 3 installments.'
-  },
-  {
-    id: 'volleyball-2027-elite',
-    sport: 'Volleyball',
-    season: 'Winter 2027',
-    tier: 'Spike Elite',
-    ageGroup: 'Ages 13–16',
-    facility: 'Green Gym, CKHS (University of Regina)',
-    address: '3737 Wascana Parkway, Regina, SK S4S 0A2',
-    day: 'Tuesday & Thursday',
-    timeSlot: '6:00 PM – 7:30 PM (90 mins)',
-    dates: 'Jan 26 – Mar 11, 2027 (10 Sessions · no sessions Feb 9–18)',
-    coachRatio: '1:12 Ratio',
-    status: 'Full',
-    price: '$245 CAD',
-    registerUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
-    notes: 'Registration is open. Float serves, spike approach footwork & 6v6 play. Dates: Jan 26, 28, Feb 2, 4, 23, 25, Mar 2, 4, 9, 11. Mandatory $30 Training Kit fee, paid in full (no installments). Tuition can be split into 3 installments.'
-  },
 
   // ── Winter 2027 · Smash Pro (6:00 PM – 7:30 PM · Tue & Thu) ──
   {

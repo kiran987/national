@@ -1,6 +1,7 @@
 import type { DetailedProgram } from '../programs';
 import { badmintonFall2026, badmintonFall2026Schedule } from './badminton-fall-2026';
 import { volleyballFall2026, volleyballFall2026Schedule } from './volleyball-fall-2026';
+import { volleyballWinter2027University, volleyballWinter2027UniversitySchedule } from './volleyball-winter-2027-university';
 
 export interface ArchivedProgram {
   slug: string;
@@ -12,6 +13,8 @@ export interface ArchivedProgram {
   schedule: Record<string, any>[];
   currentUrl: string;
   currentLabel: string;
+  /** Replaces the default "Registration is closed" text. */
+  intro?: string;
 }
 
 // To archive a program: snapshot its DetailedProgram into src/data/archive/<name>.ts,
@@ -38,5 +41,17 @@ export const archivedPrograms: ArchivedProgram[] = [
     schedule: volleyballFall2026Schedule as Record<string, any>[],
     currentUrl: '/programs/volleyball/',
     currentLabel: 'See the current volleyball program',
+  },
+  {
+    slug: 'volleyball-winter-2027-university',
+    sport: 'Volleyball',
+    season: 'Winter 2027 · University of Regina',
+    dates: 'Jan 26 – Mar 11, 2027',
+    archivedOn: 'December 2026',
+    program: volleyballWinter2027University,
+    schedule: volleyballWinter2027UniversitySchedule as Record<string, any>[],
+    currentUrl: '/programs/volleyball/',
+    currentLabel: 'See the Eastview volleyball program',
+    intro: 'The University of Regina Tuesday and Thursday batch is full. This page keeps its details for reference. Winter 2027 registration is still open for the Friday batch at Eastview Community Centre.',
   },
 ];

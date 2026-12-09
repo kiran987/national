@@ -38,7 +38,7 @@ const hero = p.image || p.gallery?.[0];
     <div class="container-naa arc-notice" role="note">
       <div>
         <strong>This program has been archived.</strong>
-        Registration is closed and this page is kept for reference only. Details below are as they were during {entry.season}.
+        {entry.intro ?? `Registration is closed and this page is kept for reference only. Details below are as they were during ${entry.season}.`}
       </div>
       <a href={entry.currentUrl} class="arc-btn">{entry.currentLabel} &rarr;</a>
     </div>

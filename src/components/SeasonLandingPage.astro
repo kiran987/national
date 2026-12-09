@@ -28,7 +28,7 @@ interface Props {
   registerUrl: string;
   tiersSub: string;
   installmentsNote?: { title: string; text: string };
-  venues?: { name: string; address: string; when: string; status: 'open' | 'full'; note: string; limited?: boolean }[];
+  venues?: { name: string; address: string; when: string; status: 'open' | 'full'; note: string; limited?: boolean; href?: string }[];
   extraDates?: { title: string; dates: { month: string; days: string }[]; note: string };
   tiers: Tier[];
   steps: { title: string; text: string }[];
@@ -108,6 +108,7 @@ const faqSchema = {
                 <p class="b27-venue-addr">{v.address}</p>
                 <strong>{v.when}</strong>
                 <p>{v.note}</p>
+                {v.href && <a class="b27-venue-link" href={v.href}>See this batch's details &rarr;</a>}
               </article>
             ))}
           </div>
@@ -289,6 +290,7 @@ const faqSchema = {
   .b27-note { margin: 1.25rem 0 0; font-size: 0.85rem; color: #64748b; line-height: 1.6; }
   .b27-note-dark { color: rgba(255,255,255,0.85); font-weight: 600; }
   .b27-tier-full { display: block; text-align: center; padding: 0.8rem 1rem; border-radius: 10px; background: #e2e8f0; color: #475569; font-weight: 700; }
+  .b27-venue-link { display: inline-block; margin-top: 0.5rem; color: var(--color-naa-navy); font-weight: 700; font-size: 0.88rem; }
   .b27-limited { margin: 0 0 1rem; }
   .b27-venue .limited-spots { margin-left: 0.4rem; }
   .b27-extra-h { margin: 2rem 0 0.75rem; color: #fff; font-size: 1.15rem; }
