@@ -54,7 +54,10 @@ function getCatStyle(cat: string) {
 }
 
 const articleText = `${post.data.title} ${post.body ?? ''}`;
-const brands = (['smash', 'spike'] as const).filter((b) => new RegExp(`National ${b}`, 'i').test(articleText));
+const brands = ([
+  /National Smash Open/i.test(articleText) ? 'smash-open' : /National Smash/i.test(articleText) ? 'smash' : null,
+  /National Spike/i.test(articleText) ? 'spike' : null,
+].filter(Boolean)) as ('smash' | 'smash-open' | 'spike')[];
 
 const wordCount = post.body ? post.body.split(/\s+/).length : 0;
 const readTime = Math.max(1, Math.ceil(wordCount / 220));

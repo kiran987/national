@@ -1,7 +1,7 @@
 ---
 // National Smash / National Spike wordmarks. The lettering is navy, so use `plate` on dark backgrounds.
 interface Props {
-  brand: 'smash' | 'spike';
+  brand: 'smash' | 'spike' | 'smash-open';
   width?: number;
   plate?: boolean;
   center?: boolean;
@@ -10,14 +10,16 @@ interface Props {
 }
 
 const { brand, width = 300, plate = false, center = false, eager = false, margin = '0 0 1.25rem' } = Astro.props;
-const names = { smash: 'National Smash Badminton', spike: 'National Spike Volleyball' };
+const names = { smash: 'National Smash Badminton', spike: 'National Spike Volleyball', 'smash-open': 'National Smash Open 2027 Badminton Tournament' };
+const files = { smash: 'smash', spike: 'spike', 'smash-open': 'smash-open-2027' };
+const heights = { smash: 288, spike: 288, 'smash-open': 300 };
 ---
 
 <span
   class:list={['brand-logo', { 'brand-logo--plate': plate }]}
   style={`--w:${width}px;margin:${margin};${center ? 'margin-left:auto;margin-right:auto;' : ''}`}
 >
-  <img src={`/images/${brand}-logo.webp`} alt={names[brand]} width="900" height="288" loading={eager ? 'eager' : 'lazy'} />
+  <img src={`/images/${files[brand]}-logo.webp`} alt={names[brand]} width="900" height={heights[brand]} loading={eager ? 'eager' : 'lazy'} />
 </span>
 
 <style>
