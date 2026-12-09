@@ -40,7 +40,7 @@ export const volleyballWinter2027University: DetailedProgram =
   paymentPlan: true,
   teamLinktUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
   highlights: [
-    'Winter 2027 registration is now open on TeamLinkt',
+    'This session is full and closed to new registrations',
     '10 sessions · Tuesdays & Thursdays · Jan 26 – Mar 11, 2027 (no sessions Feb 9–18)',
     'Spike Juniors: Tue & Thu 6:00–7:15 PM (75 min) · Spike Elite: Tue & Thu 6:00–7:30 PM (90 min)',
     'Venue: Green Gym, Centre for Kinesiology and Health Studies, University of Regina',
@@ -113,7 +113,7 @@ export const volleyballWinter2027University: DetailedProgram =
     {
       question: 'When and where does Winter 2027 volleyball run?',
       answer:
-        'Tuesdays and Thursdays from Jan 26 to Mar 11 (no sessions Feb 9–18) at the University of Regina Green Gym. Spike Juniors runs 6:00–7:15 PM (75 minutes) and Spike Elite runs 6:00–7:30 PM (90 minutes). Registration is now open on TeamLinkt.',
+        'Tuesdays and Thursdays from Jan 26 to Mar 11 (no sessions Feb 9–18) at the University of Regina Green Gym. Spike Juniors runs 6:00–7:15 PM (75 minutes) and Spike Elite runs 6:00–7:30 PM (90 minutes). This session is full.',
     },
     {
       question: 'Are knee pads required for volleyball?',

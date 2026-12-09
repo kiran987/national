@@ -15,6 +15,10 @@ export interface ArchivedProgram {
   currentLabel: string;
   /** Replaces the default "Registration is closed" text. */
   intro?: string;
+  /** Replaces the "Archived · season" chip. */
+  chip?: string;
+  /** Replaces the bold "This program has been archived." lead. */
+  noticeTitle?: string;
 }
 
 // To archive a program: snapshot its DetailedProgram into src/data/archive/<name>.ts,
@@ -52,6 +56,8 @@ export const archivedPrograms: ArchivedProgram[] = [
     schedule: volleyballWinter2027UniversitySchedule as Record<string, any>[],
     currentUrl: '/programs/volleyball/',
     currentLabel: 'See the Eastview volleyball program',
-    intro: 'The University of Regina Tuesday and Thursday batch is full. This page keeps its details for reference. Winter 2027 registration is still open for the Friday batch at Eastview Community Centre.',
+    chip: 'University of Regina session · Full',
+    noticeTitle: 'This session is full.',
+    intro: 'It is no longer taking registrations. Families registered in the University of Regina Tuesday and Thursday session can find its details below. Registration is still open for Fridays at Eastview Community Centre.',
   },
 ];
