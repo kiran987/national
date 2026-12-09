@@ -72,7 +72,7 @@ export const SCHEDULE_DATA: ScheduleItem[] = [
     sport: 'Volleyball',
     season: 'Winter 2027',
     tier: 'Spike Juniors · Eastview',
-    ageGroup: 'Ages 10–12',
+    ageGroup: 'Ages 8–12',
     facility: 'Eastview Community Centre',
     address: '615 6th Avenue, Regina, SK',
     day: 'Friday',
