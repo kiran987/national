@@ -3,6 +3,7 @@
 import Layout from '../layouts/Layout.astro';
 import Header from './Header.astro';
 import BrandLogo from './BrandLogo.astro';
+import LimitedSpots from './LimitedSpots.astro';
 import Footer from './Footer.astro';
 
 interface Tier {
@@ -26,7 +27,7 @@ interface Props {
   facts: { strong: string; span: string; highlight?: boolean }[];
   registerUrl: string;
   tiersSub: string;
-  venues?: { name: string; address: string; when: string; status: 'open' | 'full'; note: string }[];
+  venues?: { name: string; address: string; when: string; status: 'open' | 'full'; note: string; limited?: boolean }[];
   extraDates?: { title: string; dates: { month: string; days: string }[]; note: string };
   tiers: Tier[];
   steps: { title: string; text: string }[];
@@ -67,6 +68,7 @@ const faqSchema = {
        <div class="b27-hero-copy">
         <BrandLogo brand={p.brand} width={300} plate eager />
         <span class="b27-pill">{p.pill}</span>
+        {p.venues?.some((v) => v.limited) && <div class="b27-limited"><LimitedSpots /></div>}
         <h1>{p.titleTop}<br /><span>{p.titleAccent}</span></h1>
         <p class="b27-lead">{p.lead}</p>
 
@@ -100,6 +102,7 @@ const faqSchema = {
             {p.venues.map((v) => (
               <article class={`b27-venue is-${v.status}`}>
                 <span class="b27-venue-tag">{v.status === 'open' ? 'Registration open' : 'Currently full'}</span>
+                {v.limited && <LimitedSpots tone="light" />}
                 <h3>{v.name}</h3>
                 <p class="b27-venue-addr">{v.address}</p>
                 <strong>{v.when}</strong>
@@ -285,6 +288,8 @@ const faqSchema = {
   .b27-note { margin: 1.25rem 0 0; font-size: 0.85rem; color: #64748b; line-height: 1.6; }
   .b27-note-dark { color: rgba(255,255,255,0.85); font-weight: 600; }
   .b27-tier-full { display: block; text-align: center; padding: 0.8rem 1rem; border-radius: 10px; background: #e2e8f0; color: #475569; font-weight: 700; }
+  .b27-limited { margin: 0 0 1rem; }
+  .b27-venue .limited-spots { margin-left: 0.4rem; }
   .b27-extra-h { margin: 2rem 0 0.75rem; color: #fff; font-size: 1.15rem; }
   .b27-venues { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .b27-venue { border: 2px solid #e2e8f0; border-radius: 16px; padding: 1.25rem; background: #fff; }

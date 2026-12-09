@@ -1,0 +1,64 @@
+---
+// Animated "Limited spots" pill. Pulses to draw the eye; motion is turned off for reduced-motion users.
+interface Props {
+  label?: string;
+  tone?: 'dark' | 'light';
+}
+const { label = 'Limited spots', tone = 'dark' } = Astro.props;
+---
+
+<span class:list={['limited-spots', `is-${tone}`]} role="status">
+  <span class="ls-dot" aria-hidden="true"></span>
+  <span class="ls-text">{label}</span>
+</span>
+
+<style>
+  .limited-spots {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.85rem 0.35rem 0.7rem;
+    border-radius: 999px;
+    font: 800 0.74rem var(--font-outfit);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(90deg, #b91c1c, #ea580c, #b91c1c);
+    background-size: 200% 100%;
+    animation: ls-glow 2.4s ease-in-out infinite, ls-sheen 3.2s linear infinite;
+  }
+  .limited-spots.is-light { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.5); }
+  .ls-dot {
+    position: relative;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: #fff;
+    flex: 0 0 auto;
+  }
+  .ls-dot::after {
+    content: '';
+    position: absolute;
+    inset: -0.3rem;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    animation: ls-ping 1.6s ease-out infinite;
+  }
+  @keyframes ls-ping {
+    0% { transform: scale(0.5); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+  @keyframes ls-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.55); transform: scale(1); }
+    50% { box-shadow: 0 0 0 9px rgba(234, 88, 12, 0); transform: scale(1.04); }
+  }
+  @keyframes ls-sheen {
+    0% { background-position: 0% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .limited-spots, .ls-dot::after { animation: none; }
+    .ls-dot::after { display: none; }
+  }
+</style>
