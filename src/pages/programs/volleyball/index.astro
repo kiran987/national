@@ -7,7 +7,6 @@ import LimitedSpots from '../../../components/LimitedSpots.astro';
 import { activePrograms } from '../../../data/programs';
 
 const program = activePrograms.find((p) => p.slug === 'volleyball')!;
-const otherPrograms = activePrograms.filter((p) => p.slug !== 'volleyball');
 
 const faqSchema = {
   "@type": "FAQPage",
@@ -58,460 +57,304 @@ const sportsEventSchema = {
 ---
 
 <Layout
-  title="Youth Volleyball Training & Leagues in Regina, SK | NAA"
-  description="Youth volleyball training programs in Regina, SK. Skill development, passing, setting, and team play for kids and teens in Saskatchewan."
+  title="Youth Volleyball in Regina, SK | National Spike | NAA"
+  description="Co-ed youth volleyball in Regina for ages 10 to 15, open to all athletes. Fridays at Eastview Community Centre, Jan 15 to Mar 19, 2027. Spike Juniors $200, Spike Elite $230."
   schemaGraph={[faqSchema, sportsActivityLocationSchema, sportsEventSchema]}
 >
   <Header />
 
-  <!-- Hero Header -->
-  <section class="page-hero" style="background:linear-gradient(160deg, #010f24 0%, #021F47 50%, #83161B 100%);padding:9.75rem 0 7.5rem;position:relative;overflow:hidden;">
-    <div style="position:absolute;top:-40%;right:-10%;width:550px;height:550px;background:radial-gradient(circle,rgba(221,170,64,0.14) 0%,transparent 70%);border-radius:50%;pointer-events:none;"></div>
-    <div style="position:absolute;bottom:-30%;left:-5%;width:450px;height:450px;background:radial-gradient(circle,rgba(131,22,27,0.2) 0%,transparent 70%);border-radius:50%;pointer-events:none;"></div>
-
-    <div class="container-naa" style="position:relative;z-index:2;">
-      <!-- Breadcrumb -->
-      <nav aria-label="Breadcrumb" style="display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;color:rgba(255,255,255,0.65);margin-bottom:1.5rem;">
-        <a href="/" style="color:rgba(255,255,255,0.7);text-decoration:none;">Home</a>
-        <span>&rsaquo;</span>
-        <a href="/programs/" style="color:rgba(255,255,255,0.7);text-decoration:none;">Programs</a>
-        <span>&rsaquo;</span>
-        <span style="color:var(--color-naa-gold);font-weight:600;">{program.name}</span>
-      </nav>
-
-      <div style="max-width:840px;">
-        <BrandLogo brand="spike" width={340} plate eager />
-        <div style="display:flex;width:fit-content;max-width:100%;align-items:center;gap:0.6rem;background:rgba(221,170,64,0.15);border:1px solid rgba(221,170,64,0.35);border-radius:9999px;padding:0.4rem 1.1rem;margin-bottom:1.25rem;">
-          <span style="font-family:var(--font-outfit);font-weight:700;font-size:0.8rem;color:var(--color-naa-gold);letter-spacing:0.06em;text-transform:uppercase;">
-            Program 02 &bull; {program.badge}
-          </span>
-        </div>
-
-        <h1 style="font-size:clamp(2.2rem,4.5vw,3.5rem);font-weight:900;color:white;line-height:1.1;margin-bottom:1rem;letter-spacing:-0.01em;">
-          {program.name}
-        </h1>
-
-        <p style="font-size:1.25rem;color:var(--color-naa-gold);font-family:var(--font-outfit);font-weight:600;margin-bottom:1rem;">
-          {program.subtitle}
+  <main class="vb">
+    <!-- Hero -->
+    <section class="vb-hero">
+      <div class="vb-hero-text">
+        <nav class="vb-crumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a><span>/</span><a href="/programs/">Programs</a><span>/</span><span>Volleyball</span>
+        </nav>
+        <BrandLogo brand="spike" width={250} plate eager margin="0 0 1.75rem" />
+        <h1>Volleyball for ages 10 to 15, every Friday night in Regina.</h1>
+        <p class="vb-lead">
+          National Spike is open to all athletes. Our teams are co-ed, so boys and girls train and play together. Two groups by age, ten Friday sessions at Eastview Community Centre, coached by screened, Safe Sport&ndash;trained instructors.
         </p>
-
-        <p style="font-size:1.05rem;color:rgba(255,255,255,0.85);line-height:1.75;margin-bottom:2rem;max-width:720px;">
-          {program.description}
-        </p>
-
-        <!-- Head coach chip -->
-        <a href="#coach-heading" style="display:inline-flex;align-items:center;gap:0.85rem;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:9999px;padding:0.4rem 1.25rem 0.4rem 0.4rem;margin-bottom:1.75rem;text-decoration:none;max-width:100%;">
-          <img src="/images/team/kyran-zimmerman.webp" alt="Kyran J. Zimmerman" width="48" height="48" style="width:48px;height:48px;border-radius:9999px;object-fit:cover;object-position:top;border:2px solid var(--color-naa-gold);flex:0 0 auto;" />
-          <span style="display:flex;flex-direction:column;line-height:1.25;">
-            <span style="font-size:0.75rem;color:var(--color-naa-gold);font-family:var(--font-outfit);font-weight:700;letter-spacing:0.07em;text-transform:uppercase;">Head Coach</span>
-            <span style="font-size:0.95rem;color:white;font-weight:700;">Kyran J. Zimmerman</span>
-          </span>
-        </a>
-
-        <!-- Quick Specs Strip -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:2rem;overflow:hidden;">
-          <div>
-            <div style="font-size:0.75rem;color:rgba(255,255,255,0.55);font-family:var(--font-outfit);text-transform:uppercase;letter-spacing:0.05em;">Age Groups</div>
-            <div style="font-size:0.95rem;font-weight:700;color:white;margin-top:0.25rem;">{program.ages.split('(')[0]}</div>
-          </div>
-          <div>
-            <div style="font-size:0.75rem;color:rgba(255,255,255,0.55);font-family:var(--font-outfit);text-transform:uppercase;letter-spacing:0.05em;">Coach Ratio</div>
-            <div style="font-size:0.95rem;font-weight:700;color:white;margin-top:0.25rem;">1:10 to 1:14 Max</div>
-          </div>
-          <div>
-            <div style="font-size:0.75rem;color:rgba(255,255,255,0.55);font-family:var(--font-outfit);text-transform:uppercase;letter-spacing:0.05em;">Block Length</div>
-            <div style="font-size:0.95rem;font-weight:700;color:white;margin-top:0.25rem;">10 Classes &middot; Fridays &middot; 60 min</div>
-          </div>
-          <div>
-            <div style="font-size:0.75rem;color:rgba(255,255,255,0.55);font-family:var(--font-outfit);text-transform:uppercase;letter-spacing:0.05em;">Tuition Fees</div>
-            <div style="font-size:0.92rem;font-weight:700;color:var(--color-naa-gold);margin-top:0.25rem;white-space:nowrap;">$200 &ndash; $230 CAD</div>
-          </div>
+        <div class="vb-actions">
+          <a href="https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-lg">Register on TeamLinkt</a>
+          <LimitedSpots />
         </div>
-
-        <!-- New Eastview batch -->
-        <div style="background:rgba(221,170,64,0.12);border:1px solid rgba(221,170,64,0.6);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;flex-direction:column;gap:1rem;">
-          <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-            <span style="display:inline-block;padding:0.25rem 0.65rem;border-radius:6px;background:rgba(74,222,128,0.18);color:#4ade80;font-weight:800;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em;border:1px solid rgba(74,222,128,0.5);">Registration Open</span>
-            <LimitedSpots />
-            <div>
-              <div style="font-family:var(--font-outfit);font-weight:800;font-size:0.9rem;color:white;text-transform:uppercase;letter-spacing:0.07em;">Winter 2027 &bull; Eastview Community Centre</div>
-              <div style="font-size:0.8rem;color:rgba(255,255,255,0.85);margin-top:0.2rem;">615 6th Avenue, Regina &bull; Fridays, Jan 15 &ndash; Mar 19, 2027 (10 sessions)</div>
-            </div>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0.75rem;">
-            <div style="background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:0.85rem 1rem;">
-              <div style="font-family:var(--font-outfit);font-weight:700;color:var(--color-naa-gold);font-size:0.9rem;margin-bottom:0.25rem;">Spike Juniors &middot; Ages 10&ndash;12 &middot; $200</div>
-              <div style="font-size:0.85rem;font-weight:700;color:white;">Fridays &middot; 6:00 &ndash; 7:00 PM</div>
-            </div>
-            <div style="background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:0.85rem 1rem;">
-              <div style="font-family:var(--font-outfit);font-weight:700;color:var(--color-naa-gold);font-size:0.9rem;margin-bottom:0.25rem;">Spike Elite &middot; Ages 13&ndash;15 &middot; $230</div>
-              <div style="font-size:0.85rem;font-weight:700;color:white;">Fridays &middot; 7:00 &ndash; 8:00 PM</div>
-            </div>
-          </div>
-          <div style="background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:0.85rem 1rem;">
-            <div style="font-family:var(--font-outfit);font-weight:700;color:var(--color-naa-gold);font-size:0.9rem;margin-bottom:0.35rem;">10 Fridays</div>
-            <div style="font-size:0.85rem;color:white;line-height:1.6;">Jan 15, 22, 29 &middot; Feb 5, 12, 19, 26 &middot; Mar 5, 12, 19</div>
-          </div>
-          <div style="font-size:0.82rem;color:rgba(255,255,255,0.8);">Registration closes January 11, 2027 at 11:55 PM. Pay in full or in 3 installments: Juniors $70 now, then $65 on Jan 29 and Feb 19; Elite $80 now, then $75 on Jan 29 and Feb 19. Bring a water bottle and non-marking indoor court shoes. Knee pads are optional but recommended. The University of Regina Tuesday and Thursday batch is full; <a href="/programs/archive/volleyball-winter-2027-university/" style="color:var(--color-naa-gold);">see its details</a>.</div>
-          <a href="https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm" style="align-self:flex-start;">Register for the Eastview batch &rarr;</a>
-        </div>
-
-        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:2rem;">
-          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:1rem;font-size:0.85rem;color:rgba(255,255,255,0.85);line-height:1.5;">
-            <div>
-              <strong style="color:var(--color-naa-gold);display:block;margin-bottom:0.25rem;">Live Schedules in TeamLinkt</strong>
-              Court check-in and schedule updates at Eastview are updated in real time through the TeamLinkt app.
-            </div>
-            <div>
-              <strong style="color:var(--color-naa-gold);display:block;margin-bottom:0.25rem;">Training Balls &amp; Nets</strong>
-              Mikasa lightweight trainer balls and age-adjusted net heights are set up for every practice. Non-marking court shoes required.
-            </div>
-            <div>
-              <strong style="color:var(--color-naa-gold);display:block;margin-bottom:0.25rem;">Safe Sport Standards</strong>
-              All coaches undergo police background screening (CRC-VSS), Respect in Sport, and CAC Rule of Two enforcement.
-            </div>
-          </div>
-        </div>
-
-        <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;">
-          <a href="https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-lg">
-            Register for Winter 2027 &rarr;
-          </a>
-          <a href="/contact/" class="btn btn-outline btn-lg">
-            Contact Coaching Desk
-          </a>
-        </div>
+        <p class="vb-small">Registration closes January 11, 2027 at 11:55 PM.</p>
       </div>
-    </div>
-  </section>
+      <div class="vb-hero-photo">
+        <img src="/images/programs/volleyball-portrait-1.webp" alt="A National Spike player in the ready position, waiting for the serve" width="1067" height="1600" fetchpriority="high" />
+      </div>
+    </section>
 
+    <!-- Facts -->
+    <section class="vb-facts" aria-label="Program details at a glance">
+      <dl>
+        <div><dt>Ages</dt><dd>10 to 15, co-ed</dd></div>
+        <div><dt>When</dt><dd>Fridays, Jan 15 &ndash; Mar 19</dd></div>
+        <div><dt>Where</dt><dd>Eastview Community Centre<br /><span>615 6th Avenue, Regina</span></dd></div>
+        <div><dt>Cost</dt><dd>$200 or $230<br /><span>Pay in full or in 3 installments</span></dd></div>
+      </dl>
+    </section>
 
-  <!-- Age Tiers & Curricula -->
-  <section class="section-padding" style="background:#f8fafc;" aria-labelledby="tiers-heading">
-    <div class="container-naa">
-      <div class="reveal" style="text-align:center;margin-bottom:3.5rem;">
-        <span class="badge" style="background:rgba(2,31,71,0.08);color:var(--color-naa-navy);margin-bottom:1rem;">Skill Streams</span>
-        <h2 id="tiers-heading" class="gold-accent-center" style="font-size:clamp(1.8rem,3.5vw,2.6rem);margin-bottom:1rem;">
-          Volleyball Developmental Streams
-        </h2>
-        <p style="color:#4b5563;font-size:1.02rem;max-width:640px;margin:0 auto;line-height:1.7;">
-          Structured streams designed to transition players from fundamental rally enjoyment to competitive high school and club gameplay.
+    <!-- Who it's for -->
+    <section class="vb-section vb-two" aria-labelledby="who-h">
+      <h2 id="who-h">Open to all athletes</h2>
+      <div class="vb-prose">
+        <p>
+          You do not need to have played before. National Spike welcomes every athlete, and the teams are co-ed: boys and girls train in the same groups and play together.
+        </p>
+        <p>
+          Players are grouped by age. <strong>Spike Juniors</strong>, for ages 10 to 12, suits players who are new to the game or still learning the basics. <strong>Spike Elite</strong>, for ages 13 to 15, suits players ready for a faster, more competitive game.
+        </p>
+        <p>
+          {program.longDescription}
         </p>
       </div>
+    </section>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:2rem;">
-        {program.tiers.map((tier, i) => (
-          <div class="card reveal" style={`animation-delay:${i * 120}ms;display:flex;flex-direction:column;border-top:4px solid ${i === 0 ? 'var(--color-naa-maroon)' : 'var(--color-naa-navy)'};`}>
-            <div style="padding:2rem;">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.75rem;">
-                <span class="badge" style={`background:${i === 0 ? 'rgba(131,22,27,0.08)' : 'rgba(2,31,71,0.08)'};color:${i === 0 ? 'var(--color-naa-maroon)' : 'var(--color-naa-navy)'};font-size:0.75rem;font-weight:700;`}>
-                  {tier.badge}
-                </span>
-                <span style="font-size:0.85rem;font-weight:700;color:var(--color-naa-navy);font-family:var(--font-outfit);">
-                  {tier.ages}
-                </span>
-              </div>
+    <!-- Groups and fees -->
+    <section class="vb-section vb-tint" aria-labelledby="fees-h">
+      <div class="vb-inner">
+        <h2 id="fees-h">Groups and fees</h2>
+        <div class="vb-table-wrap">
+          <table class="vb-table">
+            <thead>
+              <tr><th scope="col">Group</th><th scope="col">Ages</th><th scope="col">Time</th><th scope="col">Fee</th><th scope="col">In 3 installments</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Spike Juniors</th>
+                <td>10 to 12</td>
+                <td>Fridays, 6:00&ndash;7:00 PM</td>
+                <td>$200</td>
+                <td>$70 now, then $65 on Jan 29 and Feb 19</td>
+              </tr>
+              <tr>
+                <th scope="row">Spike Elite</th>
+                <td>13 to 15</td>
+                <td>Fridays, 7:00&ndash;8:00 PM</td>
+                <td>$230</td>
+                <td>$80 now, then $75 on Jan 29 and Feb 19</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="vb-note">Each group has its own registration on TeamLinkt, with its own birth-year range: Juniors are born 2015 to 2017, Elite are born 2012 to 2014. A 10% discount applies from the second child in a family, and TeamLinkt applies it at checkout.</p>
+        <a href="https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Register on TeamLinkt</a>
+      </div>
+    </section>
 
-              <h3 style="font-size:1.3rem;color:var(--color-naa-navy);margin-bottom:0.5rem;">
-                {tier.name}
-              </h3>
-
-              <p style="font-size:0.85rem;color:#64748b;font-weight:600;font-family:var(--font-outfit);margin-bottom:1rem;">
-                {tier.format} &bull; {tier.ratio}
-              </p>
-
-              <p style="font-size:0.9rem;color:#334155;line-height:1.65;margin-bottom:1.5rem;">
-                {tier.focus}
-              </p>
-
-              <div style="border-top:1px solid #e2e8f0;padding-top:1.25rem;">
-                <div style="font-size:0.78rem;font-family:var(--font-outfit);font-weight:700;color:var(--color-naa-navy);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.75rem;">
-                  Weekly Curriculum Modules
-                </div>
-                <ul style="list-style:none;display:flex;flex-direction:column;gap:0.6rem;">
-                  {tier.curriculum.map((c) => (
-                    <li style="display:flex;align-items:flex-start;gap:0.5rem;font-size:0.85rem;color:#475569;line-height:1.5;">
-                      <span style="color:var(--color-naa-maroon);font-weight:700;">&bull;</span>
-                      <span>{c}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div style="margin-top:auto;padding:1.25rem 2rem;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;flex-direction:column;gap:0.5rem;">
-              <a href="https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm" style="width:100%;justify-content:center;">
-                Register for {tier.name} &rarr;
-              </a>
-              <div style="font-size:0.75rem;color:#64748b;text-align:center;">
-                Winter 2027 (Eastview) · registration is open on TeamLinkt
-              </div>
-            </div>
+    <!-- What we teach -->
+    <section class="vb-section" aria-labelledby="teach-h">
+      <h2 id="teach-h">What the sessions cover</h2>
+      <p class="vb-intro">Each session is an hour of drills, small games and match play. We use lighter trainer balls and age-adjusted net heights so players build sound technique before they build power.</p>
+      <div class="vb-groups">
+        {program.tiers.map((tier) => (
+          <div>
+            <h3>{tier.name} <span>ages {tier.ages.replace('Ages ', '').replace('–', ' to ')}</span></h3>
+            <p>{tier.focus}</p>
+            <ul>
+              {tier.curriculum.map((c) => <li>{c}</li>)}
+            </ul>
           </div>
         ))}
       </div>
-    </div>
-  </section>
+      <h3 class="vb-skills-h">Skills we work on</h3>
+      <ul class="vb-skills">
+        {program.skillsFocus.map((skill) => <li>{skill}</li>)}
+      </ul>
+    </section>
 
-  <!-- Detailed Overview Section -->
-  <section class="section-padding" style="background:#ffffff;" aria-labelledby="overview-heading">
-    <div class="container-naa">
-      <div class="naa-overview-split">
-        <div class="reveal">
-          <span class="badge" style="background:rgba(131,22,27,0.1);color:var(--color-naa-maroon);margin-bottom:1rem;">Technical Precision</span>
-          <h2 id="overview-heading" class="gold-accent" style="font-size:clamp(1.75rem,3vw,2.4rem);margin-bottom:1.25rem;">
-            Mastering the 3-Touch Rally Principle
-          </h2>
-          <p style="color:#374151;font-size:1.02rem;line-height:1.8;margin-bottom:1.5rem;">
-            {program.longDescription}
-          </p>
-          <p style="color:#4b5563;font-size:0.95rem;line-height:1.75;margin-bottom:2rem;">
-            Our screened, Safe Sport–trained coaches (including Volleyball Canada trained leadership) use progressive net heights and soft-touch trainer volleyballs, ensuring players develop correct shoulder shrugs, forearm platform angles, and wrist snap mechanics without arm stinging or bad habits.
-          </p>
+    <!-- Photos -->
+    <section class="vb-photos" aria-label="Photos from National Spike sessions">
+      <img class="vb-photo-large" src="/images/programs/volleyball-action-1.webp" alt="Players rallying at the net during a National Spike session" loading="lazy" />
+      <img src="/images/programs/volleyball-portrait-2.webp" alt="A player at the net" loading="lazy" />
+      <img src="/images/programs/volleyball-portrait-3.webp" alt="A player lining up to pass" loading="lazy" />
+    </section>
 
-          <h3 style="font-family:var(--font-outfit);font-size:1.15rem;color:var(--color-naa-navy);margin-bottom:1rem;">
-            Core Skills Developed:
-          </h3>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0.75rem;">
-            {program.skillsFocus.map((skill) => (
-              <div style="display:flex;align-items:flex-start;gap:0.65rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem 1rem;">
-                <span style="color:var(--color-naa-maroon);font-weight:800;font-size:1rem;">✓</span>
-                <span style="font-size:0.88rem;color:#1e293b;font-weight:500;">{skill}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <!-- Right: Highlights Card with Action Photo -->
-        <div class="card reveal" style="padding:0;overflow:hidden;background:linear-gradient(145deg, #f8fafc 0%, #ffffff 100%);border:1px solid #e2e8f0;border-top:5px solid var(--color-naa-maroon);">
-          <div style="position:relative;height:220px;overflow:hidden;background:#0B192C;">
-            <img
-              src="/images/programs/volleyball-action-1.webp"
-              alt="National Spike Volleyball athletes practicing pass and attack mechanics on court"
-              style="width:100%;height:100%;object-fit:cover;"
-              loading="lazy"
-            />
-            <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(11,25,44,0.85) 0%, transparent 60%);"></div>
-            <div style="position:absolute;bottom:1rem;left:1.25rem;right:1.25rem;display:flex;justify-content:space-between;align-items:flex-end;">
-              <div>
-                <span class="badge" style="background:rgba(131,22,27,0.9);color:white;font-weight:800;font-size:0.75rem;text-transform:uppercase;">On Court</span>
-                <div style="color:white;font-weight:800;font-size:0.95rem;margin-top:0.25rem;font-family:var(--font-outfit);">Eastview Community Centre</div>
-              </div>
-            </div>
-          </div>
-
-          <div style="padding:2rem;">
-            <h3 style="font-family:var(--font-outfit);font-size:1.2rem;color:var(--color-naa-navy);margin-bottom:1.25rem;">
-              Program Standards &amp; Inclusions
-            </h3>
-            <ul style="list-style:none;display:flex;flex-direction:column;gap:1rem;margin-bottom:1.5rem;">
-              {program.highlights.map((item) => (
-                <li style="display:flex;align-items:flex-start;gap:0.75rem;font-size:0.9rem;color:#334155;line-height:1.6;">
-                  <span style="color:var(--color-naa-gold);font-weight:900;font-size:1rem;flex-shrink:0;">★</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-            <div style="background:rgba(131,22,27,0.05);border-radius:12px;padding:1.25rem;border-left:4px solid var(--color-naa-maroon);">
-              <div style="font-size:0.8rem;font-family:var(--font-outfit);font-weight:700;color:var(--color-naa-maroon);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.25rem;">
-                Venue
-              </div>
-              <p style="font-size:0.85rem;color:#475569;line-height:1.5;margin:0;">
-                {program.venue}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Photo Action Showcase Gallery -->
-  <section class="section-padding" style="background:#0B192C;color:white;padding:4.5rem 0;" aria-label="Volleyball photo gallery">
-    <div class="container-naa">
-      <div class="reveal" style="text-align:center;margin-bottom:3rem;">
-        <span class="badge" style="background:rgba(245,158,11,0.15);color:var(--color-naa-gold);border:1px solid rgba(245,158,11,0.3);margin-bottom:0.75rem;">Authentic Court Action</span>
-        <h2 style="font-size:clamp(1.8rem,3.5vw,2.6rem);color:white;margin-bottom:0.75rem;">
-          Volleyball in Action &mdash; Technical Court Reps
-        </h2>
-        <p style="color:rgba(255,255,255,0.8);max-width:620px;margin:0 auto;font-size:0.95rem;line-height:1.7;">
-          Focused skill development at Eastview Community Centre. Overhand serve consistency, platform passing angles, and spike approach footwork.
-        </p>
-      </div>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;">
-        <div class="reveal" style="position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,0.3);aspect-ratio:4/3;">
-          <img src="/images/programs/volleyball-action-1.webp" alt="Volleyball athletes setting and hitting drills" style="width:100%;height:100%;object-fit:cover;" loading="lazy" />
-          <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);"></div>
-          <div style="position:absolute;bottom:1rem;left:1.25rem;color:white;font-size:0.85rem;font-weight:700;">Overhand Setting &amp; Net Attacks</div>
-        </div>
-
-        <div class="reveal" style="position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,0.3);aspect-ratio:4/3;">
-          <img src="/images/programs/volleyball-portrait-1.webp" alt="Regina youth volleyball player in forearm passing ready stance" style="width:100%;height:100%;object-fit:cover;" loading="lazy" />
-          <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);"></div>
-          <div style="position:absolute;bottom:1rem;left:1.25rem;color:white;font-size:0.85rem;font-weight:700;">Platform Angle &amp; Serve Receive</div>
-        </div>
-
-        <div class="reveal" style="position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,0.3);aspect-ratio:4/3;">
-          <img src="/images/programs/volleyball-portrait-2.webp" alt="Youth volleyball athlete in jumping approach" style="width:100%;height:100%;object-fit:cover;" loading="lazy" />
-          <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);"></div>
-          <div style="position:absolute;bottom:1rem;left:1.25rem;color:white;font-size:0.85rem;font-weight:700;">3-Contact Team Rallies</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Head Coach -->
-  <section class="section-padding" style="background:#f8fafc;padding:4.5rem 0;" aria-labelledby="coach-heading">
-    <div class="container-naa">
-      <div class="reveal" style="display:flex;flex-wrap:wrap;align-items:center;gap:2rem;max-width:860px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:1.5rem;box-shadow:0 10px 30px rgba(2,31,71,0.07);">
-        <img src="/images/team/kyran-zimmerman-portrait.webp" alt="Kyran J. Zimmerman, Head Coach, National Spike Volleyball" width="900" height="1200" loading="lazy" style="width:200px;max-width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:14px;flex:0 0 auto;margin:0 auto;" />
-        <div style="flex:1 1 280px;min-width:0;">
-          <span class="badge" style="background:rgba(2,31,71,0.08);color:var(--color-naa-navy);margin-bottom:0.75rem;">Meet Your Head Coach</span>
-          <h2 id="coach-heading" style="font-size:clamp(1.5rem,3vw,2rem);margin-bottom:0.25rem;color:var(--color-naa-navy);">Kyran J. Zimmerman</h2>
-          <p style="color:var(--color-naa-maroon);font-weight:700;font-size:0.9rem;margin-bottom:0.9rem;">Head Coach &ndash; Basketball &amp; Volleyball</p>
-          <p style="color:#4b5563;font-size:0.95rem;line-height:1.7;margin-bottom:1rem;">
-            Kyran played club volleyball with RVC (2021&ndash;2023) and Golden Ticket (2023&ndash;2024). He works as a Sport Instructor with the City of Regina at the Sportsplex, coaching athletes of every age and skill level.
-          </p>
-          <a href="/team/" style="color:var(--color-naa-navy);font-weight:700;font-size:0.9rem;text-decoration:none;">Meet the full coaching team &rarr;</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Tuition & What's Included Card -->
-  <section class="section-padding" style="background:#ffffff;" aria-labelledby="tuition-heading">
-    <div class="container-naa">
-      <div class="naa-feature-banner" style="background:linear-gradient(135deg,var(--color-naa-navy) 0%,#0a3a7a 100%);color:white;">
-        <div class="naa-report-split">
-          <div>
-            <span class="badge" style="background:rgba(221,170,64,0.2);color:var(--color-naa-gold);margin-bottom:1rem;">
-              NAA Quality Standard
-            </span>
-            <h2 id="tuition-heading" style="font-size:clamp(1.75rem,3vw,2.4rem);color:white;margin-bottom:1rem;">
-              The NAA Athlete Progress Report
-            </h2>
-            <p style="color:rgba(255,255,255,0.85);font-size:1rem;line-height:1.75;margin-bottom:1.5rem;">
-              Every volleyball athlete receives an end-of-block evaluation tracking passing target accuracy, setting touch consistency, serving percentages, and court communication on an objective coach rubric.
-            </p>
-            <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
-              <div style="display:flex;align-items:center;gap:0.5rem;color:rgba(255,255,255,0.9);font-size:0.88rem;">
-                <span style="color:var(--color-naa-gold);font-weight:700;">✓</span> Respect in Sport certified staff
-              </div>
-              <div style="display:flex;align-items:center;gap:0.5rem;color:rgba(255,255,255,0.9);font-size:0.88rem;">
-                <span style="color:var(--color-naa-gold);font-weight:700;">✓</span> 10% sibling discount
-              </div>
-              <div style="display:flex;align-items:center;gap:0.5rem;color:rgba(255,255,255,0.9);font-size:0.88rem;">
-                <span style="color:var(--color-naa-gold);font-weight:700;">✓</span> Dedicated parent communication feed
-              </div>
-            </div>
-          </div>
-
-          <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:18px;padding:2rem;">
-            <div style="font-family:var(--font-outfit);font-size:1.1rem;font-weight:700;color:var(--color-naa-gold);margin-bottom:1rem;">
-              What's Included in Tuition:
-            </div>
-            <ul style="list-style:none;display:flex;flex-direction:column;gap:0.75rem;">
-              {program.whatsIncluded.map((item) => (
-                <li style="display:flex;align-items:flex-start;gap:0.65rem;font-size:0.88rem;color:rgba(255,255,255,0.85);line-height:1.6;">
-                  <span style="color:var(--color-naa-gold);font-weight:700;">✓</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ Section -->
-  <section class="section-padding" style="background:#f8fafc;" aria-labelledby="faq-heading">
-    <div class="container-naa">
-      <div class="reveal" style="text-align:center;margin-bottom:3rem;">
-        <span class="badge" style="background:rgba(131,22,27,0.08);color:var(--color-naa-maroon);margin-bottom:1rem;">Have Questions?</span>
-        <h2 id="faq-heading" class="gold-accent-center" style="font-size:clamp(1.75rem,3vw,2.4rem);margin-bottom:1rem;">
-          National Spike FAQs
-        </h2>
-      </div>
-
-      <div style="max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:1.25rem;">
-        {program.faqs.map((faq) => (
-          <div class="card reveal" style="padding:1.75rem 2rem;">
-            <h3 style="font-family:var(--font-outfit);font-size:1.05rem;color:var(--color-naa-navy);margin-bottom:0.75rem;">
-              {faq.question}
-            </h3>
-            <p style="color:#4b5563;font-size:0.92rem;line-height:1.7;">
-              {faq.answer}
-            </p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- Other Programs Navigation Strip -->
-  <section class="section-padding" style="background:#ffffff;border-top:1px solid #e2e8f0;" aria-label="Explore other programs">
-    <div class="container-naa">
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+    <!-- Dates and venue -->
+    <section class="vb-section vb-two" aria-labelledby="where-h">
+      <h2 id="where-h">Where and when</h2>
+      <div class="vb-where">
         <div>
-          <span class="badge" style="background:rgba(2,31,71,0.08);color:var(--color-naa-navy);margin-bottom:0.5rem;">Multi-Sport Academy</span>
-          <h2 style="font-size:1.5rem;color:var(--color-naa-navy);">Explore More NAA Sports</h2>
+          <h3>Eastview Community Centre</h3>
+          <p>615 6th Avenue, Regina<br /><a href="https://www.google.com/maps/search/?api=1&query=Eastview+Community+Centre+615+6th+Avenue+Regina" target="_blank" rel="noopener noreferrer">Get directions</a></p>
+          <h3>What to bring</h3>
+          <p>Clean, non-marking indoor court shoes, comfortable athletic clothing and a water bottle. Knee pads are optional but recommended. We supply the balls and nets.</p>
         </div>
-        <a href="/programs/" style="font-family:var(--font-outfit);font-weight:700;color:var(--color-naa-maroon);text-decoration:underline;font-size:0.9rem;">
-          View All 6 Programs &rarr;
-        </a>
+        <div>
+          <h3>Ten Friday sessions</h3>
+          <table class="vb-dates">
+            <tbody>
+              <tr><th scope="row">January</th><td>15, 22, 29</td></tr>
+              <tr><th scope="row">February</th><td>5, 12, 19, 26</td></tr>
+              <tr><th scope="row">March</th><td>5, 12, 19</td></tr>
+            </tbody>
+          </table>
+          <p class="vb-note">Schedule changes and check-in details are posted in the TeamLinkt app.</p>
+        </div>
       </div>
+    </section>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
-        {otherPrograms.map((op) => (
-          <a
-            href={`/programs/${op.slug}/`}
-            class="card"
-            style="padding:1.25rem;text-decoration:none;display:flex;flex-direction:column;gap:0.5rem;border-left:4px solid var(--color-naa-maroon);transition:all 0.2s;"
-          >
-            <div style="font-size:1.5rem;">{op.emoji}</div>
-            <div style="font-family:var(--font-outfit);font-weight:700;font-size:0.95rem;color:var(--color-naa-navy);line-height:1.2;">
-              {op.name}
-            </div>
-            <div style="font-size:0.75rem;color:#64748b;">{op.ages}</div>
-          </a>
+    <!-- Coach -->
+    <section class="vb-section vb-tint" aria-labelledby="coach-h">
+      <div class="vb-inner vb-coach">
+        <img src="/images/team/kyran-zimmerman-portrait.webp" alt="Kyran J. Zimmerman, Head Coach" width="900" height="1125" loading="lazy" />
+        <div>
+          <h2 id="coach-h">Your head coach</h2>
+          <p class="vb-coach-name">Kyran J. Zimmerman</p>
+          <p>Kyran played club volleyball with RVC (2021&ndash;2023) and Golden Ticket (2023&ndash;2024). He works as a Sport Instructor with the City of Regina at the Sportsplex, coaching athletes of every age and skill level.</p>
+          <p>All NAA coaches are police-screened (CRC-VSS), Respect in Sport certified, and work under the Rule of Two. <a href="/team/">Meet the full team</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- What families get -->
+    <section class="vb-section vb-two" aria-labelledby="get-h">
+      <h2 id="get-h">What is included</h2>
+      <ul class="vb-included">
+        {program.whatsIncluded.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+
+    <!-- FAQ -->
+    <section class="vb-section vb-tint" aria-labelledby="faq-h">
+      <div class="vb-inner vb-faq">
+        <h2 id="faq-h">Questions parents ask</h2>
+        {program.faqs.map((faq) => (
+          <details>
+            <summary>{faq.question}</summary>
+            <p>{faq.answer}</p>
+          </details>
         ))}
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Bottom CTA -->
-  <!-- Winter 2027 quick guide -->
-  <section style="background:#ffffff;padding:3rem 0;border-top:1px solid #e2e8f0;" aria-labelledby="quick-guide-heading">
-    <div class="container-naa">
-      <div class="reveal" style="max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem;background:linear-gradient(135deg,var(--color-naa-navy) 0%,#0a3a7a 100%);border-radius:20px;padding:1.75rem;color:white;">
-        <div style="flex:1 1 280px;min-width:0;">
-          <span style="display:inline-block;font-family:var(--font-outfit);font-weight:700;font-size:0.75rem;letter-spacing:0.07em;text-transform:uppercase;color:var(--color-naa-gold);margin-bottom:0.5rem;">Winter 2027 &bull; Quick Guide</span>
-          <h2 id="quick-guide-heading" style="font-size:clamp(1.3rem,3vw,1.7rem);color:white;margin:0 0 0.4rem;">Volleyball 2027 at a glance</h2>
-          <p style="margin:0;color:rgba(255,255,255,0.85);font-size:0.93rem;line-height:1.6;">Tiers, prices, session dates and how to register on one short, phone-friendly page.</p>
-        </div>
-        <a href="/volleyball-2027/" class="btn btn-gold btn-lg" style="flex:0 0 auto;">View Quick Guide &rarr;</a>
+    <!-- Close -->
+    <section class="vb-close">
+      <div>
+        <h2>Ready to sign up?</h2>
+        <p>Registration closes January 11, 2027 at 11:55 PM, and spots are limited.</p>
       </div>
-    </div>
-  </section>
+      <div class="vb-close-actions">
+        <a href="https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-lg">Register on TeamLinkt</a>
+        <a href="/contact/" class="vb-link-light">Questions? Contact us</a>
+      </div>
+    </section>
 
-  <section style="background:var(--color-naa-maroon);color:white;padding:4.5rem 0;text-align:center;">
-    <div class="container-naa">
-      <div class="reveal">
-        <h2 style="font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:800;color:white;margin-bottom:1rem;">
-          Step Onto the Volleyball Court in Regina
-        </h2>
-        <p style="color:rgba(255,255,255,0.85);max-width:560px;margin:0 auto 2rem;line-height:1.7;">
-          Winter 2027 volleyball runs 10 Friday sessions at Eastview Community Centre (Jan 15 – Mar 19). Registration is now open on TeamLinkt.
-        </p>
-        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
-          <a href="https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-lg">Register for Winter 2027 &rarr;</a>
-          <a href="/contact/" class="btn btn-outline btn-lg">Contact Coaching Desk</a>
-        </div>
-      </div>
-    </div>
-  </section>
+    <p class="vb-footnote">
+      Also see: <a href="/volleyball-2027/">the short Winter 2027 guide</a> &middot; <a href="/programs/">all programs</a> &middot; the earlier <a href="/programs/archive/volleyball-winter-2027-university/">University of Regina batch</a> (full).
+    </p>
+  </main>
 
   <Footer />
 </Layout>
+
+<style>
+  .vb { color: #1f2937; background: #fff; }
+  .vb h1, .vb h2, .vb h3 { color: #0B192C; }
+  .vb a:not(.btn) { color: #83161B; }
+
+  /* Hero */
+  .vb-hero { display: grid; grid-template-columns: 1fr; background: #0B192C; color: #fff; padding-top: 7.5rem; }
+  .vb-hero-text { padding: 1.5rem 1.25rem 2.5rem; }
+  .vb-hero-photo { height: 22rem; }
+  .vb-hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+  .vb-crumbs { display: flex; gap: 0.5rem; font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-bottom: 1.75rem; }
+  .vb .vb-crumbs a { color: rgba(255,255,255,0.85); text-decoration: none; }
+  .vb-hero h1 { color: #fff; font-size: clamp(2rem, 4.4vw, 3.25rem); line-height: 1.12; max-width: 17ch; margin: 0 0 1.1rem; font-weight: 800; }
+  .vb-lead { font-size: 1.1rem; line-height: 1.65; color: rgba(255,255,255,0.88); max-width: 36rem; margin: 0 0 1.75rem; }
+  .vb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+  .vb-small { margin: 0.9rem 0 0; font-size: 0.9rem; color: rgba(255,255,255,0.7); }
+
+  /* Facts */
+  .vb-facts { background: #fff; border-bottom: 1px solid #e5e7eb; }
+  .vb-facts dl { display: grid; grid-template-columns: 1fr 1fr; margin: 0 auto; max-width: 80rem; padding: 0; }
+  .vb-facts div { padding: 1.1rem 1.25rem; border-top: 1px solid #e5e7eb; }
+  .vb-facts div:nth-child(-n+2) { border-top: 0; }
+  .vb-facts div:nth-child(even) { border-left: 1px solid #e5e7eb; }
+  .vb-facts dt { font-size: 0.85rem; color: #6b7280; margin-bottom: 0.2rem; }
+  .vb-facts dd { margin: 0; font-weight: 700; color: #0B192C; line-height: 1.35; }
+  .vb-facts dd span { font-weight: 400; color: #4b5563; font-size: 0.9rem; }
+
+  /* Sections */
+  .vb-section { padding: 3.5rem 1.25rem; max-width: 80rem; margin: 0 auto; }
+  .vb-section h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin: 0 0 1rem; line-height: 1.2; }
+  .vb-section h3 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+  .vb-section p { line-height: 1.7; margin: 0 0 1rem; }
+  .vb-tint { max-width: none; background: #f3f5f8; padding: 0; }
+  .vb-tint > .vb-inner { max-width: 80rem; margin: 0 auto; padding: 3.5rem 1.25rem; }
+  .vb-prose { max-width: 40rem; }
+  .vb-intro { max-width: 42rem; color: #374151; }
+  .vb-note { font-size: 0.92rem; color: #4b5563; max-width: 44rem; }
+
+  /* Table */
+  .vb-table-wrap { overflow-x: auto; margin: 0 0 1.25rem; }
+  .vb-table { width: 100%; border-collapse: collapse; background: #fff; min-width: 40rem; }
+  .vb-table th, .vb-table td { text-align: left; padding: 0.9rem 1rem; border-bottom: 1px solid #d9dee5; font-size: 0.98rem; }
+  .vb-table thead th { background: #0B192C; color: #fff; font-weight: 600; font-size: 0.88rem; }
+  .vb-table tbody th { font-weight: 700; color: #0B192C; }
+
+  /* Groups */
+  .vb-groups { display: grid; gap: 2.5rem; margin: 2rem 0; }
+  .vb-groups h3 span { font-weight: 400; color: #6b7280; font-size: 0.95rem; margin-left: 0.35rem; }
+  .vb-groups ul, .vb-skills, .vb-included { padding-left: 1.2rem; margin: 0; }
+  .vb-groups li, .vb-skills li, .vb-included li { margin: 0 0 0.45rem; line-height: 1.6; }
+  .vb-groups ul, .vb-skills, .vb-included { list-style: disc; }
+  .vb-skills-h { margin-top: 1rem; }
+  .vb-skills { columns: 1; max-width: 48rem; }
+
+  /* Photos */
+  .vb-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0 0.5rem; }
+  .vb-photos img { display: block; width: 100%; height: 12rem; object-fit: cover; }
+  .vb-photo-large { grid-column: 1 / -1; height: 16rem !important; }
+
+  /* Where */
+  .vb-where { display: grid; gap: 2rem; }
+  .vb-dates { border-collapse: collapse; margin-bottom: 0.75rem; }
+  .vb-dates th, .vb-dates td { text-align: left; padding: 0.45rem 1.5rem 0.45rem 0; border-bottom: 1px solid #e5e7eb; }
+  .vb-dates th { color: #0B192C; }
+
+  /* Coach */
+  .vb-coach { display: grid; gap: 1.75rem; align-items: start; }
+  .vb-coach img { width: 11rem; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+  .vb-coach-name { font-weight: 700; color: #83161B; margin-bottom: 0.6rem !important; }
+  .vb-coach h2 { margin-bottom: 0.4rem; }
+  .vb-included { max-width: 44rem; }
+
+  /* FAQ */
+  .vb-faq details { border-top: 1px solid #cfd6df; padding: 1rem 0; max-width: 46rem; }
+  .vb-faq details:last-of-type { border-bottom: 1px solid #cfd6df; }
+  .vb-faq summary { cursor: pointer; font-weight: 700; color: #0B192C; line-height: 1.4; }
+  .vb-faq summary:focus-visible { outline: 3px solid #F59E0B; outline-offset: 3px; }
+  .vb-faq details p { margin: 0.75rem 0 0; line-height: 1.7; color: #374151; }
+
+  /* Close */
+  .vb-close { background: #83161B; color: #fff; padding: 3rem 1.25rem; display: grid; gap: 1.5rem; }
+  .vb-close h2 { color: #fff; font-size: clamp(1.6rem, 3vw, 2.1rem); margin: 0 0 0.4rem; }
+  .vb-close p { margin: 0; color: rgba(255,255,255,0.88); }
+  .vb-close-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
+  .vb .vb-link-light { color: #fff; }
+  .vb-footnote { text-align: center; padding: 1.5rem 1.25rem 2.5rem; font-size: 0.92rem; color: #4b5563; margin: 0; }
+
+  @media (min-width: 768px) {
+    .vb-facts dl { grid-template-columns: repeat(4, 1fr); }
+    .vb-facts div, .vb-facts div:nth-child(-n+2) { border-top: 0; }
+    .vb-facts div + div { border-left: 1px solid #e5e7eb; }
+    .vb-photos { grid-template-columns: 2fr 1fr; grid-template-rows: 14rem 14rem; padding: 0 1.25rem; }
+    .vb-photo-large { grid-column: 1; grid-row: 1 / 3; height: 100% !important; }
+    .vb-photos img { height: 100%; }
+    .vb-groups, .vb-where { grid-template-columns: 1fr 1fr; gap: 3rem; }
+    .vb-skills { columns: 2; }
+    .vb-coach { grid-template-columns: 11rem 1fr; gap: 2.5rem; }
+    .vb-close { grid-template-columns: 1fr auto; align-items: center; padding: 3.5rem max(1.25rem, calc((100% - 80rem) / 2 + 1.25rem)); }
+  }
+  @media (min-width: 1024px) {
+    .vb-hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); padding-top: 0; min-height: 40rem; }
+    .vb-hero-text { padding: 9rem 3rem 4rem max(1.25rem, calc((100vw - 80rem) / 2 + 1.25rem)); align-self: center; }
+    .vb-hero-photo { height: auto; }
+    .vb-two { display: grid; grid-template-columns: 1fr 2fr; gap: 3rem; align-items: start; }
+    .vb-two > h2 { position: sticky; top: 7rem; }
+    .vb-section.vb-two { padding-left: 1.25rem; padding-right: 1.25rem; }
+  }
+</style>

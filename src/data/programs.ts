@@ -244,6 +244,7 @@ const activeProgramsRaw: DetailedProgram[] = [
     paymentPlan: true,
     teamLinktUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
     highlights: [
+      'Open to all athletes: co-ed teams',
       'Winter 2027 registration is now open on TeamLinkt (limited spots)',
       '10 sessions · Fridays · Jan 15 – Mar 19, 2027',
       'Spike Juniors (Ages 10–12): Fri 6:00–7:00 PM, $200 CAD · Spike Elite (Ages 13–15): Fri 7:00–8:00 PM, $230 CAD',
