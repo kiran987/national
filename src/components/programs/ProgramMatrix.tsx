@@ -68,7 +68,7 @@ const PROGRAMS_DATA: ProgramItem[] = [
     coachRatio: '1:10 to 1:14 Coach Ratio',
     statusBadge: 'Registration Open',
     statusType: 'open',
-    price: '$195 – $245 / block',
+    price: '$200 – $230 Eastview · $195 – $245 University',
     accentColor: '#83161B',
     image: '/images/programs/volleyball-action-1.webp',
     description: 'Technical indoor volleyball: Forearm platform angles, overhead finger setting, overhand float serving, and 3-step spike approach footwork at the University of Regina Green Gym.',

@@ -49,7 +49,7 @@ The University of Regina batch is full, so we have added a second location.
 - **When:** Fridays, January 15 to March 19, 2027 (ten sessions)
 - **Spike Juniors (ages 8–12):** 6:00–7:00 PM
 - **Spike Elite (ages 13–15):** 7:00–8:00 PM
-- **Fees:** shown when you register on TeamLinkt
+- **Fees:** Spike Juniors $200, Spike Elite $230 (payment options and any extra fees are shown when you register on TeamLinkt)
 - **Registration closes:** January 11, 2027 at 11:55 PM
 
 Eastview dates: January 15, 22, 29; February 5, 12, 19, 26; March 5, 12, 19. Bring a water bottle and non-marking indoor court shoes. Knee pads are optional but recommended.

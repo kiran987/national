@@ -80,9 +80,9 @@ export const SCHEDULE_DATA: ScheduleItem[] = [
     dates: 'Fridays, Jan 15 – Mar 19, 2027 (10 Sessions)',
     coachRatio: '1:10 Ratio',
     status: 'Open',
-    price: 'See TeamLinkt',
+    price: '$200 CAD',
     registerUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
-    notes: 'New Eastview batch. Registration closes Jan 11, 2027. Fees are shown at registration in TeamLinkt.'
+    notes: 'New Eastview batch. Registration closes Jan 11, 2027. Payment options and any extra fees for Eastview are shown at registration in TeamLinkt.'
   },
   {
     id: 'volleyball-2027-eastview-elite',
@@ -97,9 +97,9 @@ export const SCHEDULE_DATA: ScheduleItem[] = [
     dates: 'Fridays, Jan 15 – Mar 19, 2027 (10 Sessions)',
     coachRatio: '1:12 Ratio',
     status: 'Open',
-    price: 'See TeamLinkt',
+    price: '$230 CAD',
     registerUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
-    notes: 'New Eastview batch. Fees are shown at registration in TeamLinkt.'
+    notes: 'New Eastview batch. Payment options and any extra fees for Eastview are shown at registration in TeamLinkt.'
   },
   {
     id: 'volleyball-2027-juniors',

@@ -245,7 +245,7 @@ const activeProgramsRaw: DetailedProgram[] = [
     teamLinktUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
     highlights: [
       'Winter 2027 registration is now open on TeamLinkt',
-      'New Eastview batch: Fridays, Jan 15 – Mar 19, 2027 at Eastview Community Centre, 615 6th Avenue (Juniors 6:00–7:00 PM, Elite 7:00–8:00 PM). Registration closes Jan 11.',
+      'New Eastview batch: Fridays, Jan 15 – Mar 19, 2027 at Eastview Community Centre, 615 6th Avenue (Juniors 6:00–7:00 PM, $200; Elite 7:00–8:00 PM, $230). Registration closes Jan 11 at 11:55 PM.',
       'University of Regina Green Gym batch (Tue & Thu, Jan 26 – Mar 11) is currently full',
       '10 sessions · Tuesdays & Thursdays · Jan 26 – Mar 11, 2027 (no sessions Feb 9–18)',
       'Spike Juniors: Tue & Thu 6:00–7:15 PM (75 min) · Spike Elite: Tue & Thu 6:00–7:30 PM (90 min)',

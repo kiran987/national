@@ -6,6 +6,21 @@ const registerUrl = 'https://app.teamlinkt.com/register/find/nationalathleticsac
 const tiers = [
   {
     name: 'Spike Juniors',
+    ages: 'Ages 8–12 · Eastview',
+    price: 200,
+    times: ['Fridays · 6:00–7:00 PM', '60-minute sessions · 10 sessions'],
+    blurb: 'Beginners welcome. Passing, setting, underhand serving and small-sided games, with lightweight trainer balls and age-adjusted nets.',
+  },
+  {
+    name: 'Spike Elite',
+    ages: 'Ages 13–15 · Eastview',
+    price: 230,
+    times: ['Fridays · 7:00–8:00 PM', '60-minute sessions · 10 sessions'],
+    blurb: 'For players ready to compete. Float serves, spike approach, blocking, defense and full 6v6 play.',
+    featured: true,
+  },
+  {
+    name: 'Spike Juniors',
     ages: 'Ages 8–12 · University of Regina',
     price: 195,
     full: true,
@@ -34,7 +49,7 @@ const faqs = [
   },
   {
     q: 'How much does it cost, and can I pay in installments?',
-    a: 'Tuition is $195 (Juniors) or $245 (Elite). Every athlete also pays a mandatory $30 Training Kit fee, paid in full. Tuition can be split into three installments. Eligible sibling discounts are applied automatically through the TeamLinkt system at checkout.',
+    a: 'Eastview (Fridays): Spike Juniors $200, Spike Elite $230. ${PAY} University of Regina batch (currently full): tuition is $195 (Juniors) or $245 (Elite). Every athlete also pays a mandatory $30 Training Kit fee, paid in full. Tuition can be split into three installments. Eligible sibling discounts are applied automatically through the TeamLinkt system at checkout.',
   },
   {
     q: 'When and where does it run?',
@@ -59,14 +74,15 @@ const faqs = [
   ]}
   registerUrl={registerUrl}
   venues={[
-    { name: 'Eastview Community Centre', address: '615 6th Avenue, Regina', when: 'Fridays, Jan 15 – Mar 19 · 10 sessions', status: 'open', limited: true, note: 'Spike Juniors (ages 8–12) 6:00–7:00 PM. Spike Elite (ages 13–15) 7:00–8:00 PM. Registration closes January 11. Fees are shown at registration in TeamLinkt.' },
+    { name: 'Eastview Community Centre', address: '615 6th Avenue, Regina', when: 'Fridays, Jan 15 – Mar 19 · 10 sessions', status: 'open', limited: true, note: 'Spike Juniors (ages 8–12) 6:00–7:00 PM. Spike Elite (ages 13–15) 7:00–8:00 PM. Registration closes January 11. Juniors $200, Elite $230.' },
     { name: 'University of Regina Green Gym', address: '3737 Wascana Parkway, Regina', when: 'Tuesdays & Thursdays, Jan 26 – Mar 11', status: 'full', note: 'This batch is currently full.' },
   ]}
-  tiersSub="University of Regina batch (currently full). Tuesdays & Thursdays."
+  tiersSub="Eastview Fridays are open. The University of Regina Tuesday and Thursday batch is currently full."
+  installmentsNote={{ title: 'Payment options', text: 'The University of Regina batch (full) allowed tuition in 3 installments with a mandatory $30 Training Kit fee. Payment options and any extra fees for Eastview are shown at registration in TeamLinkt.' }}
   tiers={tiers}
   steps={[
     { title: 'Choose your location', text: 'Eastview runs Fridays: Juniors 6:00–7:00 PM, Elite 7:00–8:00 PM. The University of Regina batch is full.' },
-    { title: 'Register on TeamLinkt', text: 'Tap the button, add your athlete, and pay in full or in three installments.' },
+    { title: 'Register on TeamLinkt', text: 'Tap the button, add your athlete, and complete payment. Payment options are shown at checkout.' },
     { title: 'Get the TeamLinkt app', text: 'Final schedules, group assignments and any cancellations are posted there.' },
   ]}
   dates={[
@@ -96,6 +112,6 @@ const faqs = [
   faqs={faqs}
   programUrl="/programs/volleyball/"
   barTitle="Volleyball 2027"
-  barSub="Eastview Fridays now open"
+  barSub="Eastview Fridays · from $200"
   finalText="Registration for the Eastview batch is open on TeamLinkt."
 />

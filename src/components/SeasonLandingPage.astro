@@ -27,6 +27,7 @@ interface Props {
   facts: { strong: string; span: string; highlight?: boolean }[];
   registerUrl: string;
   tiersSub: string;
+  installmentsNote?: { title: string; text: string };
   venues?: { name: string; address: string; when: string; status: 'open' | 'full'; note: string; limited?: boolean }[];
   extraDates?: { title: string; dates: { month: string; days: string }[]; note: string };
   tiers: Tier[];
@@ -143,8 +144,8 @@ const faqSchema = {
         </div>
         <div class="b27-installments" role="note">
           <span class="b27-inst-badge">Pay Your Way</span>
-          <strong>Split tuition into 3 installments</strong>
-          <p>Available on every tier. The mandatory $30 CAD Training Kit fee is paid in full.</p>
+          <strong>{p.installmentsNote?.title ?? 'Split tuition into 3 installments'}</strong>
+          <p>{p.installmentsNote?.text ?? 'Available on every tier. The mandatory $30 CAD Training Kit fee is paid in full.'}</p>
         </div>
       </div>
     </section>
