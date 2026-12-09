@@ -136,19 +136,25 @@ const sportsEventSchema = {
 
     <!-- In the gym -->
     <section class="vb-gym" aria-labelledby="gym-h">
-      <h2 id="gym-h">What happens in a session</h2>
-      <p>Each session is an hour of drills, small games and match play. We use lighter trainer balls and age-adjusted nets so players learn sound technique before they add power.</p>
-      {program.tiers.map((tier) => (
-        <details class="vb-fold">
-          <summary>{tier.name}</summary>
-          <p>{tier.focus}</p>
-          <ul>
-            {tier.curriculum.map((c) => <li>{c}</li>)}
-          </ul>
-        </details>
-      ))}
-      <h3>Bring</h3>
-      <p>Clean, non-marking indoor court shoes, comfortable athletic clothing and a water bottle. Knee pads are optional but recommended. We supply the balls and nets.</p>
+      <div class="vb-cols">
+        <div>
+          <h2 id="gym-h">What happens in a session</h2>
+          <p>Each session is an hour of drills, small games and match play. We use lighter trainer balls and age-adjusted nets so players learn sound technique before they add power.</p>
+          <h3>Bring</h3>
+          <p>Clean, non-marking indoor court shoes, comfortable athletic clothing and a water bottle. Knee pads are optional but recommended. We supply the balls and nets.</p>
+        </div>
+        <div>
+          {program.tiers.map((tier) => (
+            <details class="vb-fold">
+              <summary>{tier.name}</summary>
+              <p>{tier.focus}</p>
+              <ul>
+                {tier.curriculum.map((c) => <li>{c}</li>)}
+              </ul>
+            </details>
+          ))}
+        </div>
+      </div>
     </section>
 
     <!-- Photos -->
@@ -158,8 +164,9 @@ const sportsEventSchema = {
       <img src="/images/programs/volleyball-portrait-3.webp" alt="A player lining up to pass" loading="lazy" />
     </section>
 
-    <!-- Dates + where -->
-    <section class="vb-where" aria-labelledby="where-h">
+    <!-- Dates, location and coach -->
+    <section class="vb-duo" aria-label="Dates, location and coach">
+    <div class="vb-where">
       <h2 id="where-h">Eastview dates and location</h2>
       <ul class="vb-dates">
         <li><strong>January</strong> 15, 22, 29</li>
@@ -168,10 +175,10 @@ const sportsEventSchema = {
       </ul>
       <p>Eastview Community Centre, 615 6th Avenue, Regina. <a href="https://www.google.com/maps/search/?api=1&query=Eastview+Community+Centre+615+6th+Avenue+Regina" target="_blank" rel="noopener noreferrer">Get directions</a></p>
       <p>Schedule changes and check-in details are posted in the TeamLinkt app.</p>
-    </section>
+    </div>
 
     <!-- Coach -->
-    <section class="vb-coach" aria-labelledby="coach-h">
+    <div class="vb-coach">
       <img src="/images/team/kyran-zimmerman-portrait.webp" alt="Kyran J. Zimmerman, Head Coach" width="900" height="1125" loading="lazy" />
       <div>
         <h2 id="coach-h">Kyran J. Zimmerman</h2>
@@ -179,17 +186,20 @@ const sportsEventSchema = {
         <p>Kyran played club volleyball with RVC (2021&ndash;2023) and Golden Ticket (2023&ndash;2024). He works as a Sport Instructor with the City of Regina at the Sportsplex, coaching athletes of every age and skill level.</p>
         <p>All NAA coaches are police-screened (CRC-VSS), Respect in Sport certified, and work under the Rule of Two. <a href="/team/">Meet the full team</a></p>
       </div>
+    </div>
     </section>
 
     <!-- FAQ -->
     <section class="vb-faq" aria-labelledby="faq-h">
       <h2 id="faq-h">Questions parents ask</h2>
-      {program.faqs.map((faq) => (
-        <details>
-          <summary>{faq.question}</summary>
-          <p>{faq.answer}</p>
-        </details>
-      ))}
+      <div class="vb-faq-list">
+        {program.faqs.map((faq) => (
+          <details>
+            <summary>{faq.question}</summary>
+            <p>{faq.answer}</p>
+          </details>
+        ))}
+      </div>
     </section>
 
     <section class="vb-close">
@@ -214,130 +224,135 @@ const sportsEventSchema = {
 </Layout>
 
 <style>
-  /* Mobile first: this is the phone layout. Wider screens are added at the bottom. */
-  .vb { color: #1f2937; background: #fff; font-size: 1rem; }
+  /* Mobile first and compact. One shared side padding keeps every section on the same left edge. */
+  .vb { --pad: 1rem; color: #1f2937; background: #fff; font-size: 0.97rem; }
   .vb h1, .vb h2, .vb h3 { color: #0B192C; }
   .vb a:not(.btn) { color: #83161B; }
-  .vb p { line-height: 1.65; margin: 0 0 1rem; }
-  .vb h2 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 1rem; }
-  .vb h3 { font-size: 1.1rem; margin: 0; }
-  .vb section { padding: 2.5rem 1.25rem; }
-  .vb .vb-cta { width: 100%; justify-content: center; text-align: center; min-height: 3.25rem; }
-  .vb .vb-block { width: 100%; justify-content: center; min-height: 3rem; }
+  .vb p { line-height: 1.55; margin: 0 0 0.75rem; }
+  .vb h2 { font-size: 1.35rem; line-height: 1.2; margin: 0 0 0.75rem; }
+  .vb h3 { font-size: 1rem; margin: 0; }
+  .vb section { padding: 1.75rem var(--pad); }
+  .vb .vb-cta { width: 100%; justify-content: center; text-align: center; min-height: 3rem; }
+  .vb .vb-block { width: 100%; justify-content: center; min-height: 2.75rem; }
 
   /* Hero */
-  .vb-hero { padding: 0 !important; background: #0B192C; padding-top: 5.5rem !important; }
-  .vb-hero-img { display: block; width: 100%; height: 14rem; object-fit: cover; object-position: center 40%; }
-  .vb-hero-panel { padding: 1.5rem 1.25rem 2rem; color: #fff; }
-  .vb-hero h1 { color: #fff; font-size: 2.1rem; line-height: 1.1; margin: 0 0 0.75rem; font-weight: 800; }
-  .vb-lead { color: rgba(255,255,255,0.9); font-size: 1.1rem; margin-bottom: 1.25rem !important; }
-  .vb-closes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 1rem 0 0 !important; font-size: 0.92rem; color: rgba(255,255,255,0.8); }
+  .vb .vb-hero { padding: 5.25rem 0 0; background: #0B192C; }
+  .vb-hero-img { display: block; width: 100%; height: 11rem; object-fit: cover; object-position: center 40%; }
+  .vb-hero-panel { padding: 1.25rem var(--pad) 1.5rem; color: #fff; }
+  .vb-hero h1 { color: #fff; font-size: 1.85rem; line-height: 1.1; margin: 0 0 0.6rem; font-weight: 800; }
+  .vb-lead { color: rgba(255,255,255,0.9); font-size: 1.02rem; margin-bottom: 1rem !important; }
+  .vb-closes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.8rem 0 0 !important; font-size: 0.88rem; color: rgba(255,255,255,0.8); }
 
   /* Sessions */
   .vb-sessions { background: #f3f5f8; }
-  .vb-session { background: #fff; border: 1px solid #d9dee5; border-top: 4px solid #83161B; padding: 1.25rem; margin: 0 0 1.25rem; }
+  .vb-session { background: #fff; border: 1px solid #d9dee5; border-top: 3px solid #83161B; padding: 1rem; margin: 0 0 1rem; }
   .vb-session.is-full { border-top-color: #9ca3af; background: #f9fafb; }
   .vb-session header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
-  .vb-status { font-weight: 800; font-size: 0.85rem; margin: 0.15rem 0 0 !important; color: #166534; white-space: nowrap; }
-  .is-full .vb-status { color: #fff; background: #4b5563; padding: 0.2rem 0.6rem; border-radius: 4px; }
-  .vb-addr { color: #4b5563; margin: 0.25rem 0 1rem !important; }
-  .vb-session dl { margin: 0 0 1.25rem; }
-  .vb-session dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid #e5e7eb; }
+  .vb-status { font-weight: 800; font-size: 0.82rem; margin: 0.1rem 0 0 !important; color: #166534; white-space: nowrap; }
+  .is-full .vb-status { color: #fff; background: #4b5563; padding: 0.15rem 0.55rem; border-radius: 4px; }
+  .vb-addr { color: #4b5563; margin: 0.15rem 0 0.6rem !important; font-size: 0.92rem; }
+  .vb-session dl { margin: 0 0 0.9rem; }
+  .vb-session dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-top: 1px solid #e5e7eb; font-size: 0.93rem; }
   .vb-session dt { color: #4b5563; }
   .vb-session dd { margin: 0; font-weight: 700; color: #0B192C; text-align: right; }
-  .vb-session dd span { font-weight: 400; font-size: 0.88rem; color: #4b5563; }
-  .vb-fullnote { font-weight: 700; color: #374151; margin-bottom: 0.5rem !important; }
-  .vb-registered { display: inline-block; padding: 0.5rem 0; font-weight: 700; }
+  .vb-session dd span { font-weight: 400; font-size: 0.82rem; color: #4b5563; }
+  .vb-fullnote { font-weight: 700; color: #374151; margin-bottom: 0.25rem !important; font-size: 0.93rem; }
+  .vb-registered { display: inline-block; padding: 0.4rem 0; font-weight: 700; font-size: 0.93rem; }
 
   /* Statement */
-  .vb-statement h2 { font-size: 2rem; line-height: 1.15; }
-  .vb-statement p { font-size: 1.1rem; max-width: 40rem; }
+  .vb-statement h2 { font-size: 1.6rem; line-height: 1.15; }
+  .vb-statement p { font-size: 1rem; }
 
   /* Fees */
   .vb-fees { background: #0B192C; color: #fff; }
   .vb-fees h2 { color: #fff; }
-  .vb-fee { border-top: 1px solid rgba(255,255,255,0.25); padding: 1rem 0 0.25rem; }
-  .vb-fee h3 { color: #fff; font-size: 1.2rem; }
+  .vb-fee { border-top: 1px solid rgba(255,255,255,0.25); padding: 0.75rem 0 0.1rem; }
+  .vb-fee h3 { color: #fff; font-size: 1.1rem; }
   .vb-fee-top { display: flex; justify-content: space-between; align-items: baseline; }
-  .vb-price { font-size: 2rem; font-weight: 800; color: #F59E0B; margin: 0 !important; line-height: 1; }
-  .vb-fee p { color: rgba(255,255,255,0.88); margin-bottom: 0.5rem; }
+  .vb-price { font-size: 1.6rem; font-weight: 800; color: #F59E0B; margin: 0 !important; line-height: 1; }
+  .vb-fee p { color: rgba(255,255,255,0.88); margin-bottom: 0.4rem; font-size: 0.93rem; }
   .vb-fee .vb-pay { color: #fff; font-weight: 600; }
-  .vb-note { font-size: 0.92rem; color: rgba(255,255,255,0.75) !important; margin-top: 1rem !important; }
+  .vb-note { font-size: 0.85rem; color: rgba(255,255,255,0.75) !important; margin-top: 0.75rem !important; }
 
   /* In the gym */
-  .vb-fold { border-top: 1px solid #cfd6df; padding: 0.9rem 0; }
-  .vb-fold:last-of-type { border-bottom: 1px solid #cfd6df; margin-bottom: 1.5rem; }
+  .vb-fold { border-top: 1px solid #cfd6df; padding: 0.25rem 0 0.6rem; }
+  .vb-fold:last-of-type { border-bottom: 1px solid #cfd6df; }
   .vb-fold summary, .vb-faq summary { cursor: pointer; font-weight: 700; color: #0B192C; min-height: 2.75rem; display: flex; align-items: center; }
   .vb-fold summary:focus-visible, .vb-faq summary:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
-  .vb-fold ul { margin: 0; padding-left: 1.2rem; list-style: disc; }
-  .vb-fold li { margin-bottom: 0.4rem; line-height: 1.55; }
-  .vb-gym h3 { margin-bottom: 0.5rem; }
+  .vb-fold ul { margin: 0; padding-left: 1.1rem; list-style: disc; }
+  .vb-fold li { margin-bottom: 0.3rem; line-height: 1.5; font-size: 0.93rem; }
+  .vb-gym h3 { margin-bottom: 0.35rem; }
 
   /* Photos */
-  .vb-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0 !important; }
-  .vb-photos img { display: block; width: 100%; height: 14rem; object-fit: cover; }
-  .vb-photos img:last-child { grid-column: 1 / -1; height: 12rem; }
+  .vb .vb-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; padding: 0; }
+  .vb-photos img { display: block; width: 100%; height: 10rem; object-fit: cover; }
+  .vb-photos img:last-child { grid-column: 1 / -1; height: 9rem; }
 
-  /* Where */
-  .vb-dates { list-style: none; margin: 0 0 1rem; padding: 0; }
-  .vb-dates li { padding: 0.6rem 0; border-top: 1px solid #e5e7eb; }
+  /* Dates, location, coach */
+  .vb-duo { display: grid; gap: 1.5rem; }
+  .vb-dates { list-style: none; margin: 0 0 0.75rem; padding: 0; }
+  .vb-dates li { padding: 0.45rem 0; border-top: 1px solid #e5e7eb; font-size: 0.93rem; }
   .vb-dates li:last-child { border-bottom: 1px solid #e5e7eb; }
-  .vb-dates strong { display: inline-block; min-width: 6.5rem; color: #0B192C; }
-
-  /* Coach */
-  .vb-coach { background: #f3f5f8; }
-  .vb-coach img { width: 8.5rem; aspect-ratio: 4 / 5; object-fit: cover; display: block; margin-bottom: 1rem; }
-  .vb-coach h2 { margin-bottom: 0.15rem; }
-  .vb-role { color: #83161B; font-weight: 700; }
+  .vb-dates strong { display: inline-block; min-width: 6rem; color: #0B192C; }
+  .vb-coach { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; align-items: start; }
+  .vb-coach img { width: 6rem; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+  .vb-coach h2 { margin-bottom: 0.1rem; font-size: 1.2rem; }
+  .vb-role { color: #83161B; font-weight: 700; margin-bottom: 0.4rem !important; }
+  .vb-coach p { font-size: 0.93rem; }
 
   /* FAQ */
-  .vb-faq details { border-top: 1px solid #cfd6df; padding: 0.4rem 0; }
-  .vb-faq details:last-of-type { border-bottom: 1px solid #cfd6df; }
-  .vb-faq details p { margin: 0.25rem 0 0.75rem; color: #374151; }
+  .vb-faq { background: #f3f5f8; }
+  .vb-faq details { border-top: 1px solid #cfd6df; padding: 0.1rem 0; }
+  .vb-faq-list details:last-of-type { border-bottom: 1px solid #cfd6df; }
+  .vb-faq details p { margin: 0.1rem 0 0.7rem; color: #374151; font-size: 0.93rem; }
 
   /* Close */
   .vb-close { background: #83161B; color: #fff; }
   .vb-close h2 { color: #fff; }
   .vb-close p { color: rgba(255,255,255,0.9); }
-  .vb .vb-contact { display: block; text-align: center; margin-top: 1rem; color: #fff; padding: 0.5rem; }
-  .vb-footnote { text-align: center; padding: 1.5rem 1.25rem 6rem; font-size: 0.92rem; margin: 0; }
+  .vb .vb-contact { display: block; text-align: center; margin-top: 0.75rem; color: #fff; padding: 0.4rem; }
+  .vb-footnote { text-align: center; padding: 1rem var(--pad) 5.5rem; font-size: 0.88rem; margin: 0; }
 
-  /* Sticky register bar (phones) */
-  .vb-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom)); background: #0B192C; border-top: 1px solid rgba(255,255,255,0.2); }
-  .vb-bar p { margin: 0; color: #fff; line-height: 1.25; display: flex; flex-direction: column; }
-  .vb-bar span { font-size: 0.82rem; color: rgba(255,255,255,0.75); }
-  .vb-bar .btn { min-height: 2.75rem; }
+  /* Phone register bar */
+  .vb-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.55rem 1rem calc(0.55rem + env(safe-area-inset-bottom)); background: #0B192C; border-top: 1px solid rgba(255,255,255,0.2); }
+  .vb-bar p { margin: 0; color: #fff; line-height: 1.25; display: flex; flex-direction: column; font-size: 0.95rem; }
+  .vb-bar span { font-size: 0.8rem; color: rgba(255,255,255,0.75); }
+  .vb-bar .btn { min-height: 2.6rem; }
 
   @media (min-width: 768px) {
-    .vb section { padding: 3.5rem 2rem; }
-    .vb-hero-img { height: 20rem; }
-    .vb-hero-panel { padding: 2rem; max-width: 44rem; }
+    .vb { --pad: 2rem; }
+    .vb section { padding-top: 2.25rem; padding-bottom: 2.25rem; }
+    .vb-hero-img { height: 16rem; }
+    .vb-hero-panel { max-width: 40rem; }
     .vb .vb-cta { width: auto; }
-    .vb-sessions { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+    .vb-sessions { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; align-items: start; }
     .vb-sessions h2 { grid-column: 1 / -1; margin-bottom: 0; }
     .vb-session { margin: 0; }
-    .vb-fees { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; }
+    .vb-fees { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; }
     .vb-fees h2, .vb-note { grid-column: 1 / -1; }
-    .vb-photos img, .vb-photos img:last-child { height: 18rem; }
-    .vb-photos { grid-template-columns: repeat(3, 1fr); }
+    .vb-photos img, .vb-photos img:last-child { height: 13rem; }
+    .vb .vb-photos { grid-template-columns: repeat(3, 1fr); }
     .vb-photos img:last-child { grid-column: auto; }
-    .vb-coach { display: grid; grid-template-columns: 10rem 1fr; gap: 2rem; align-items: start; }
-    .vb-coach img { width: 10rem; margin: 0; }
+    .vb-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start; }
+    .vb-duo { grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start; }
+    .vb-coach { grid-template-columns: 7rem 1fr; }
+    .vb-coach img { width: 7rem; }
+    .vb-faq-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; align-items: start; }
+    .vb-faq-list details:nth-last-of-type(-n+2) { border-bottom: 1px solid #cfd6df; }
+    .vb-faq-list details:last-of-type { border-bottom: 1px solid #cfd6df; }
   }
 
   @media (min-width: 1024px) {
+    .vb { --pad: max(2rem, calc((100vw - 70rem) / 2)); }
     .vb-bar { display: none; }
-    .vb-footnote { padding-bottom: 2.5rem; }
-    .vb section { padding-left: max(2rem, calc((100vw - 72rem) / 2)); padding-right: max(2rem, calc((100vw - 72rem) / 2)); }
-    .vb-hero { position: relative; padding-top: 0 !important; background: #0B192C; }
-    .vb-hero-img { height: 36rem; }
-    .vb-hero-panel { position: absolute; left: max(2rem, calc((100vw - 72rem) / 2)); bottom: -3rem; width: 34rem; max-width: none; background: #0B192C; padding: 2.5rem; }
-    .vb-hero h1 { font-size: 2.8rem; }
-    .vb-sessions { padding-top: 6.5rem; }
-    .vb-statement { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
-    .vb-statement h2 { font-size: 3rem; margin: 0; }
-    .vb-gym { max-width: 56rem; }
-    .vb-faq, .vb-where { max-width: 56rem; }
+    .vb-footnote { padding-bottom: 1.5rem; }
+    .vb .vb-hero { position: relative; padding-top: 0; }
+    .vb-hero-img { height: 34rem; }
+    .vb-hero-panel { position: absolute; left: var(--pad); bottom: -2.5rem; width: 30rem; max-width: none; background: #0B192C; padding: 1.75rem 2rem; }
+    .vb-hero h1 { font-size: 2.3rem; }
+    .vb .vb-sessions { padding-top: 4rem; }
+    .vb-statement { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; }
+    .vb-statement h2 { font-size: 2.1rem; margin: 0; }
     .vb-close { text-align: center; }
     .vb-close .vb-cta { width: auto; }
   }
