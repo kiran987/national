@@ -6,15 +6,17 @@ const registerUrl = 'https://app.teamlinkt.com/register/find/nationalathleticsac
 const tiers = [
   {
     name: 'Spike Juniors',
-    ages: 'Ages 8–12',
+    ages: 'Ages 8–12 · University of Regina',
     price: 195,
+    full: true,
     times: ['Tue & Thu · 6:00–7:15 PM', '75-minute sessions'],
     blurb: 'Beginners welcome. Passing, setting, underhand serving and small-sided games, with lightweight trainer balls and age-adjusted nets.',
   },
   {
     name: 'Spike Elite',
-    ages: 'Ages 13–16',
+    ages: 'Ages 13–16 · University of Regina',
     price: 245,
+    full: true,
     times: ['Tue & Thu · 6:00–7:30 PM', '90-minute sessions'],
     blurb: 'For players ready to compete. Float serves, spike approach, blocking, defense and full 6v6 play.',
     featured: true,
@@ -36,30 +38,34 @@ const faqs = [
   },
   {
     q: 'When and where does it run?',
-    a: 'Tuesdays and Thursdays at the University of Regina Green Gym, 3737 Wascana Parkway, January 26 to March 11, 2027, with no sessions February 9–18. Final schedules and groups are confirmed in the TeamLinkt app.',
+    a: 'Two locations. The new Eastview batch meets Fridays at Eastview Community Centre, 615 6th Avenue, January 15 to March 19, 2027 (Juniors 6:00–7:00 PM, Elite 7:00–8:00 PM). The University of Regina Green Gym batch, Tuesdays and Thursdays January 26 to March 11, is currently full. Final schedules and groups are confirmed in the TeamLinkt app.',
   },
 ];
 ---
 
 <SeasonLandingPage
   seoTitle="Volleyball 2027 in Regina | National Spike Winter Registration"
-  seoDescription="National Spike Winter 2027 volleyball for ages 8–16 at the University of Regina Green Gym. Tuesdays and Thursdays, Jan 26 – Mar 11. From $195. Registration is open."
+  seoDescription="National Spike Winter 2027 volleyball for ages 8–16 in Regina. New Friday batch at Eastview Community Centre, Jan 15 – Mar 19. The University of Regina batch is currently full. Registration is open."
   brand="spike"
   heroImage="/images/programs/volleyball-action-1.webp"
-  pill="Winter 2027 • Registration Open"
+  pill="Winter 2027 • New Eastview Batch Open"
   titleTop="National Spike"
   titleAccent="Volleyball 2027"
-  lead="Coached volleyball for ages 8–16, twice a week at the University of Regina Green Gym."
+  lead="Coached volleyball for ages 8–16. A new Friday batch is open at Eastview Community Centre. The University of Regina Green Gym batch is currently full."
   facts={[
-    { strong: 'Jan 26 – Mar 11', span: '10 sessions' },
-    { strong: 'Tue & Thu', span: 'Evenings' },
-    { strong: 'From $195', span: 'Split in 3 installments', highlight: true },
+    { strong: 'Eastview Fridays', span: 'Jan 15 – Mar 19', highlight: true },
+    { strong: 'University of Regina', span: 'Currently full' },
+    { strong: 'Closes Jan 23', span: 'Eastview batch' },
   ]}
   registerUrl={registerUrl}
-  tiersSub="Two levels, both Tuesdays & Thursdays."
+  venues={[
+    { name: 'Eastview Community Centre', address: '615 6th Avenue, Regina', when: 'Fridays, Jan 15 – Mar 19 · 10 sessions', status: 'open', note: 'Spike Juniors (ages 10–12) 6:00–7:00 PM. Spike Elite (ages 13–15) 7:00–8:00 PM. Registration closes January 23. Fees are shown at registration in TeamLinkt.' },
+    { name: 'University of Regina Green Gym', address: '3737 Wascana Parkway, Regina', when: 'Tuesdays & Thursdays, Jan 26 – Mar 11', status: 'full', note: 'This batch is currently full.' },
+  ]}
+  tiersSub="University of Regina batch (currently full). Tuesdays & Thursdays."
   tiers={tiers}
   steps={[
-    { title: 'Choose your tier', text: 'Spike Juniors runs 6:00–7:15 PM. Spike Elite runs 6:00–7:30 PM.' },
+    { title: 'Choose your location', text: 'Eastview runs Fridays: Juniors 6:00–7:00 PM, Elite 7:00–8:00 PM. The University of Regina batch is full.' },
     { title: 'Register on TeamLinkt', text: 'Tap the button, add your athlete, and pay in full or in three installments.' },
     { title: 'Get the TeamLinkt app', text: 'Final schedules, group assignments and any cancellations are posted there.' },
   ]}
@@ -68,8 +74,9 @@ const faqs = [
     { month: 'February', days: '2, 4, 23, 25' },
     { month: 'March', days: '2, 4, 9, 11' },
   ]}
-  datesSub="Ten sessions at the U of R Green Gym, 3737 Wascana Parkway."
+  datesSub="University of Regina Green Gym, 3737 Wascana Parkway (currently full)."
   datesNote="No sessions February 9–18."
+  extraDates={{ title: 'Eastview Community Centre, 615 6th Avenue (Fridays)', dates: [{ month: 'January', days: '15, 22, 29' }, { month: 'February', days: '5, 12, 19, 26' }, { month: 'March', days: '5, 12, 19' }], note: 'Ten Friday sessions. Registration closes January 23.' }}
   photos={[
     { src: '/images/programs/volleyball-action-1.webp', alt: 'Youth volleyball players at the net during a rally' },
     { src: '/images/programs/volleyball-portrait-1.webp', alt: 'Volleyball player preparing to pass' },
@@ -89,6 +96,6 @@ const faqs = [
   faqs={faqs}
   programUrl="/programs/volleyball/"
   barTitle="Volleyball 2027"
-  barSub="From $195 · Tue & Thu"
-  finalText="Winter 2027 registration is open on TeamLinkt."
+  barSub="Eastview Fridays now open"
+  finalText="Registration for the Eastview batch is open on TeamLinkt."
 />

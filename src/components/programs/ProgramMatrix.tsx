@@ -63,8 +63,8 @@ const PROGRAMS_DATA: ProgramItem[] = [
     slug: 'volleyball',
     ageBracket: ['U12', 'U16'],
     ageDisplay: 'Ages 8–16 (Juniors & Elite)',
-    location: 'Green Gym, University of Regina (3737 Wascana Pkwy)',
-    schedule: 'Jan 26 – Mar 11 · Tue & Thu · Juniors 6:00–7:15 PM · Elite 6:00–7:30 PM',
+    location: 'Eastview Community Centre (615 6th Ave) · University of Regina Green Gym currently full',
+    schedule: 'Eastview: Fridays Jan 15 – Mar 19 · Juniors 6:00–7:00 PM · Elite 7:00–8:00 PM',
     coachRatio: '1:10 to 1:14 Coach Ratio',
     statusBadge: 'Registration Open',
     statusType: 'open',
@@ -74,8 +74,8 @@ const PROGRAMS_DATA: ProgramItem[] = [
     description: 'Technical indoor volleyball: Forearm platform angles, overhead finger setting, overhand float serving, and 3-step spike approach footwork at the University of Regina Green Gym.',
     logistics: [
       'Winter 2027: registration is open on TeamLinkt',
-      'Jan 26 – Mar 11, 2027: 10 sessions · Tuesdays & Thursdays',
-      'Spike Juniors 6:00–7:15 PM (75 min) · Spike Elite 6:00–7:30 PM (90 min)'
+      'New Eastview batch: 10 Fridays, Jan 15 – Mar 19, 2027 (registration closes Jan 23)',
+      'University of Regina Tue & Thu batch (Jan 26 – Mar 11) is currently full'
     ],
     teamLinktUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
     isFeatured: true

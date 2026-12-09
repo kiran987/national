@@ -10,10 +10,10 @@ export const GymScheduleTable: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   const seasons = [
-    { label: 'Winter 2027 (U of R Green Gym · Starts Jan 2027)', value: 'Winter 2027' }
+    { label: 'Winter 2027 (U of R Green Gym · Eastview Community Centre)', value: 'Winter 2027' }
   ];
   const sports = ['All', 'Badminton', 'Volleyball'];
-  const days = ['All', 'Thursday', 'Friday & Tuesday', 'Thursday & Friday', 'Tuesday & Thursday'];
+  const days = ['All', 'Friday', 'Thursday', 'Friday & Tuesday', 'Thursday & Friday', 'Tuesday & Thursday'];
 
   const filteredItems = useMemo(() => {
     return SCHEDULE_DATA.filter((item) => {
@@ -45,7 +45,7 @@ export const GymScheduleTable: React.FC = () => {
               Gym Locations &amp; Session Times
             </h2>
             <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl">
-              Winter 2027 programs at the University of Regina Green Gym. Registration is open now.
+              Winter 2027 programs at the University of Regina Green Gym and Eastview Community Centre. Registration is open now. The University of Regina volleyball batches are currently full.
             </p>
           </div>
 
@@ -250,6 +250,8 @@ export const GymScheduleTable: React.FC = () => {
                                 ? 'bg-rose-50 text-rose-700 border border-rose-200'
                                 : item.status === 'Filling Fast'
                                 ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                                : item.status === 'Full'
+                                ? 'bg-slate-200 text-slate-800 border border-slate-300'
                                 : item.status === 'Open'
                                 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                                 : item.status === 'Starting Soon'
@@ -266,7 +268,11 @@ export const GymScheduleTable: React.FC = () => {
 
                         {/* Register Button */}
                         <td className="py-4 px-4 sm:px-6 text-right whitespace-nowrap">
-                          {!item.registerUrl ? (
+                          {item.status === 'Full' ? (
+                            <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200">
+                              Currently full
+                            </span>
+                          ) : !item.registerUrl ? (
                             <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200">
                               Opens Nov 1
                             </span>

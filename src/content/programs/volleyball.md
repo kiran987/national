@@ -23,7 +23,9 @@ blockPrice: 195
 hourlyRate: 0
 paymentPlan: true
 highlights:
-  - 'Registration opens now open on TeamLinkt'
+  - 'Registration is open on TeamLinkt'
+  - 'New Eastview batch: Fridays, Jan 15 – Mar 19, 2027 at Eastview Community Centre, 615 6th Avenue (Juniors 6:00–7:00 PM, Elite 7:00–8:00 PM)'
+  - 'University of Regina Green Gym batch (Tue & Thu) is currently full'
   - 'Jan 26 – Mar 11, 2027 · Selected Tuesdays & Thursdays'
   - 'Spike Juniors: Tue & Thu 6:00–7:15 PM (75 min) · Spike Elite: Tue & Thu 6:00–7:30 PM (90 min)'
   - 'Venue: Green Gym, Centre for Kinesiology and Health Studies (University of Regina)'
@@ -77,9 +79,9 @@ faqs:
   - question: What ball weight is used for younger athletes?
     answer: We use Mikasa lightweight/soft-touch youth training volleyballs for younger players to encourage proper technique and prevent arm soreness, transitioning to regulation balls for older cohorts.
   - question: Where are National Spike sessions held?
-    answer: 'Sessions are held at Green Gym, Centre for Kinesiology and Health Studies, University of Regina, 3737 Wascana Parkway, Regina, SK S4S 0A2.'
+    answer: 'Two locations: Eastview Community Centre, 615 6th Avenue, Regina (new Friday batch, open for registration) and Green Gym, Centre for Kinesiology and Health Studies, University of Regina, 3737 Wascana Parkway (Tuesday and Thursday batch, currently full).'
   - question: What is the weekly schedule for National Spike?
-    answer: 'Winter 2027 sessions run Tuesdays & Thursdays from January 26 to March 11, 2027 with Spike Juniors at 6:00–7:15 PM and Spike Elite at 6:00–7:30 PM. Registration is now open on TeamLinkt.'
+    answer: 'The Eastview batch runs Fridays from January 15 to March 19, 2027 (Juniors 6:00–7:00 PM, Elite 7:00–8:00 PM). The University of Regina batch, currently full, runs Tuesdays & Thursdays from January 26 to March 11, 2027 with Spike Juniors at 6:00–7:15 PM and Spike Elite at 6:00–7:30 PM. Registration is now open on TeamLinkt.'
   - question: How are schedules and updates communicated to families?
     answer: 'Families are required to use the TeamLinkt app for all schedules, location details, roster updates, and program announcements.'
 ---

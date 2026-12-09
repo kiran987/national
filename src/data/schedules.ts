@@ -10,7 +10,7 @@ export interface ScheduleItem {
   timeSlot: string;
   dates: string;
   coachRatio: string;
-  status: 'Open' | 'Filling Fast' | 'Few Spots Left' | 'Starting Soon' | 'In Session';
+  status: 'Open' | 'Full' | 'Filling Fast' | 'Few Spots Left' | 'Starting Soon' | 'In Session';
   price: string;
   registerUrl?: string;
   notes?: string;
@@ -68,6 +68,40 @@ export const SCHEDULE_DATA: ScheduleItem[] = [
     notes: 'Registration is open. 40–45 min of on-court coaching per session. Dates: Jan 26, 28, Feb 2, 4, 23, 25, Mar 2, 4, 9, 11. Footwork ladders, clears & smash tactics. Open, mixed-level class. Mandatory $30 Training Kit fee, paid in full (no installments). Tuition can be split into 3 installments.'
   },
   {
+    id: 'volleyball-2027-eastview-juniors',
+    sport: 'Volleyball',
+    season: 'Winter 2027',
+    tier: 'Spike Juniors · Eastview',
+    ageGroup: 'Ages 10–12',
+    facility: 'Eastview Community Centre',
+    address: '615 6th Avenue, Regina, SK',
+    day: 'Friday',
+    timeSlot: '6:00 PM – 7:00 PM (60 mins)',
+    dates: 'Fridays, Jan 15 – Mar 19, 2027 (10 Sessions)',
+    coachRatio: '1:10 Ratio',
+    status: 'Open',
+    price: 'See TeamLinkt',
+    registerUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
+    notes: 'New Eastview batch. Registration closes Jan 23, 2027. Fees are shown at registration in TeamLinkt.'
+  },
+  {
+    id: 'volleyball-2027-eastview-elite',
+    sport: 'Volleyball',
+    season: 'Winter 2027',
+    tier: 'Spike Elite · Eastview',
+    ageGroup: 'Ages 13–15',
+    facility: 'Eastview Community Centre',
+    address: '615 6th Avenue, Regina, SK',
+    day: 'Friday',
+    timeSlot: '7:00 PM – 8:00 PM (60 mins)',
+    dates: 'Fridays, Jan 15 – Mar 19, 2027 (10 Sessions)',
+    coachRatio: '1:12 Ratio',
+    status: 'Open',
+    price: 'See TeamLinkt',
+    registerUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
+    notes: 'New Eastview batch. Fees are shown at registration in TeamLinkt.'
+  },
+  {
     id: 'volleyball-2027-juniors',
     sport: 'Volleyball',
     season: 'Winter 2027',
@@ -79,7 +113,7 @@ export const SCHEDULE_DATA: ScheduleItem[] = [
     timeSlot: '6:00 PM – 7:15 PM (75 mins)',
     dates: 'Jan 26 – Mar 11, 2027 (10 Sessions · no sessions Feb 9–18)',
     coachRatio: '1:10 Ratio',
-    status: 'Open',
+    status: 'Full',
     price: '$195 CAD',
     registerUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
     notes: 'Registration is open. Low-impact Mikasa trainer balls & adjusted net heights. Dates: Jan 26, 28, Feb 2, 4, 23, 25, Mar 2, 4, 9, 11. Mandatory $30 Training Kit fee, paid in full (no installments). Tuition can be split into 3 installments.'
@@ -96,7 +130,7 @@ export const SCHEDULE_DATA: ScheduleItem[] = [
     timeSlot: '6:00 PM – 7:30 PM (90 mins)',
     dates: 'Jan 26 – Mar 11, 2027 (10 Sessions · no sessions Feb 9–18)',
     coachRatio: '1:12 Ratio',
-    status: 'Open',
+    status: 'Full',
     price: '$245 CAD',
     registerUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
     notes: 'Registration is open. Float serves, spike approach footwork & 6v6 play. Dates: Jan 26, 28, Feb 2, 4, 23, 25, Mar 2, 4, 9, 11. Mandatory $30 Training Kit fee, paid in full (no installments). Tuition can be split into 3 installments.'
