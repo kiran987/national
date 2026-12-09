@@ -63,7 +63,6 @@ export const AthleticHero: React.FC = () => {
 
   const partners = [
     { name: 'Respect in Sport SK', label: 'Certified Staff' },
-    { name: 'Sask Sport Inc.', label: 'Safe Sport Aligned' },
     { name: 'Regina Police Service', label: 'CRC-VSS Screened' },
     { name: 'Coaching Assoc. of Canada', label: 'NCCP Aligned' },
     { name: 'CAC Rule of Two', label: 'Safe Environment' }

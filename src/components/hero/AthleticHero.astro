@@ -69,7 +69,6 @@ const sports = [
 
 const partners = [
   { name: 'Respect in Sport SK', label: 'Certified Staff' },
-  { name: 'Sask Sport Inc.', label: 'Safe Sport Aligned' },
   { name: 'Regina Police Service', label: 'CRC-VSS Screened' },
   { name: 'Coaching Assoc. of Canada', label: 'NCCP Aligned' },
   { name: 'CAC Rule of Two', label: 'Safe Environment' }
@@ -317,7 +316,7 @@ const initial = sports[0];
       <p class="text-center text-xs font-bold uppercase tracking-wider text-slate-400 mb-5">
         Trusted Saskatchewan Safe Sport &amp; Community Standards
       </p>
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {partners.map((p) => (
           <div class="flex flex-col items-center justify-center p-3 rounded-xl bg-slate-800/40 border border-slate-800 hover:border-slate-700 transition-colors text-center">
             <span class="text-xs font-extrabold text-white leading-tight">{p.name}</span>
