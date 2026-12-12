@@ -152,7 +152,7 @@ export const newSportPages: Record<string, NewSportPage> = {
   'table-tennis': {
     slug: 'table-tennis',
     eyebrow: 'Racket Sports Academy',
-    statusChip: 'Winter · January 2027',
+    statusChip: 'Coming Soon',
     accent: '#ef4444',
     accentDeep: '#0b2a22',
     heroImage: '/images/programs/tabletennis-hero.webp',
@@ -161,7 +161,7 @@ export const newSportPages: Record<string, NewSportPage> = {
       'National Spin Table Tennis is built around speed, spin and smart footwork. Four to five foldable tables, two players per table and an eight-week progression take players from clean flat drives to serve-plus-third-ball attacks and real match play. Graduates join our Table Tennis Club for tournaments, social events and after-hours play.',
     statusText: 'Dates and venue will be announced soon. The fee is $32 per student per 75-minute session ($256 for the full 8 weeks). Join the notify list and you will hear first.',
     facts: [
-      { label: 'Launch', value: 'Jan 2027', note: 'Winter season' },
+      { label: 'Launch', value: 'Coming Soon', note: 'Dates to be announced' },
       { label: 'Program Length', value: '8 Weeks', note: '1 session per week' },
       { label: 'Session', value: '75 min', note: 'Drills, footwork, match play' },
       { label: 'Group Size', value: '8–10', note: '4–5 tables · 2 players per table' },
@@ -205,7 +205,7 @@ export const newSportPages: Record<string, NewSportPage> = {
       { src: '/images/programs/tabletennis-2.webp', alt: 'Table tennis paddles and a ball', caption: 'Spin, speed & control' },
     ],
     faqs: [
-      { question: 'When does National Spin Table Tennis start?', answer: 'The program launches in the Winter season, January 2027. Exact dates and venue will be announced before registration opens.' },
+      { question: 'When does National Spin Table Tennis start?', answer: 'The program is coming soon. Dates and venue will be announced before registration opens.' },
       { question: 'What are the age divisions?', answer: 'A Youth Division for ages 7–15 and an Open / Adult Division for ages 16+, with 8–10 players per session and two players per table.' },
       { question: 'How long is each session?', answer: 'Eight weekly sessions of 75 minutes, ending with the National Spin Winter Cup.' },
       { question: 'How much does it cost?', answer: 'The fee is $32 per student per 75-minute session, which comes to $256 for the full 8-week program.' },
@@ -215,7 +215,7 @@ export const newSportPages: Record<string, NewSportPage> = {
     ],
     metaTitle: 'National Spin Table Tennis | Youth & Adult Table Tennis in Regina, SK | NAA',
     metaDescription:
-      'National Spin Table Tennis: an 8-week program for youth (7–15) and adults (16+) in Regina, SK. 8–10 players per session, two per table. Launching January 2027.',
+      'National Spin Table Tennis: an 8-week program for youth (7–15) and adults (16+) in Regina, SK. 8–10 players per session, two per table. Coming soon.',
   },
 
   snowboarding: {
@@ -341,7 +341,7 @@ export const newSportPrograms: DetailedProgram[] = [
     bgColor: 'rgba(127,29,29,0.08)',
     image: '/images/programs/tabletennis-hero.webp',
     description:
-      'An 8-week table tennis program launching January 2027 for youth (7–15) and open / adult (16+) divisions, with 8–10 players per session and two per table.',
+      'An 8-week table tennis program, coming soon, for youth (7–15) and open / adult (16+) divisions, with 8–10 players per session and two per table.',
     longDescription: newSportPages['table-tennis'].intro,
     ages: 'Youth 7–15 · Open / Adult 16+',
     ratio: '8–10 players per session · 4–5 tables, 2 per table',
@@ -350,7 +350,7 @@ export const newSportPrograms: DetailedProgram[] = [
     sessionsPerWeek: '1× / week · 75 min',
     blockWeeks: 8,
     highlights: [
-      'Launching Winter, January 2027',
+      'Coming soon',
       '8–10 players per session · 4–5 tables, two players per table',
       '$32 per student per 75-minute session ($256 for 8 weeks)',
       'Graduates join our Table Tennis Club: tournaments, social events, after-hours play',

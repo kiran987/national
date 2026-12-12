@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import BrandLogo from '../../components/BrandLogo.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -51,6 +52,12 @@ const catColors: Record<string, {bg: string, text: string, dot: string}> = {
 function getCatStyle(cat: string) {
   return catColors[cat] || { bg: 'rgba(0,0,0,0.05)', text: '#555', dot: '#999' };
 }
+
+const articleText = `${post.data.title} ${post.body ?? ''}`;
+const brands = ([
+  /National Smash Open/i.test(articleText) ? 'smash-open' : /National Smash/i.test(articleText) ? 'smash' : null,
+  /National Spike/i.test(articleText) ? 'spike' : null,
+].filter(Boolean)) as ('smash' | 'smash-open' | 'spike')[];
 
 const wordCount = post.body ? post.body.split(/\s+/).length : 0;
 const readTime = Math.max(1, Math.ceil(wordCount / 220));
@@ -136,6 +143,11 @@ const blogSchema = [
 
         <!-- Main Content Column -->
         <article class="article-content">
+          {brands.length > 0 && (
+            <div style="display:flex;flex-wrap:wrap;gap:1.25rem 2rem;margin-bottom:1.75rem;">
+              {brands.map((b) => <BrandLogo brand={b} width={260} margin="0" eager />)}
+            </div>
+          )}
           <Content />
         </article>
 

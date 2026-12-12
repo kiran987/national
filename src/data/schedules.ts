@@ -10,7 +10,7 @@ export interface ScheduleItem {
   timeSlot: string;
   dates: string;
   coachRatio: string;
-  status: 'Open' | 'Filling Fast' | 'Few Spots Left' | 'Starting Soon' | 'In Session';
+  status: 'Open' | 'Full' | 'Filling Fast' | 'Few Spots Left' | 'Starting Soon' | 'In Session';
   price: string;
   registerUrl?: string;
   notes?: string;
@@ -68,38 +68,38 @@ export const SCHEDULE_DATA: ScheduleItem[] = [
     notes: 'Registration is open. 40–45 min of on-court coaching per session. Dates: Jan 26, 28, Feb 2, 4, 23, 25, Mar 2, 4, 9, 11. Footwork ladders, clears & smash tactics. Open, mixed-level class. Mandatory $30 Training Kit fee, paid in full (no installments). Tuition can be split into 3 installments.'
   },
   {
-    id: 'volleyball-2027-juniors',
+    id: 'volleyball-2027-eastview-juniors',
     sport: 'Volleyball',
     season: 'Winter 2027',
-    tier: 'Spike Juniors',
-    ageGroup: 'Ages 8–12',
-    facility: 'Green Gym, CKHS (University of Regina)',
-    address: '3737 Wascana Parkway, Regina, SK S4S 0A2',
-    day: 'Tuesday & Thursday',
-    timeSlot: '6:00 PM – 7:15 PM (75 mins)',
-    dates: 'Jan 26 – Mar 11, 2027 (10 Sessions · no sessions Feb 9–18)',
+    tier: 'Spike Juniors · Eastview',
+    ageGroup: 'Ages 10–12',
+    facility: 'Eastview Community Centre',
+    address: '615 6th Avenue, Regina, SK',
+    day: 'Friday',
+    timeSlot: '6:00 PM – 7:00 PM (60 mins)',
+    dates: 'Fridays, Jan 15 – Mar 19, 2027 (10 Sessions)',
     coachRatio: '1:10 Ratio',
     status: 'Open',
-    price: '$195 CAD',
+    price: '$200 CAD',
     registerUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
-    notes: 'Registration is open. Low-impact Mikasa trainer balls & adjusted net heights. Dates: Jan 26, 28, Feb 2, 4, 23, 25, Mar 2, 4, 9, 11. Mandatory $30 Training Kit fee, paid in full (no installments). Tuition can be split into 3 installments.'
+    notes: 'New Eastview batch. Registration closes Jan 11, 2027. Pay in full or in 3 installments: $70 now, then $65 on Jan 29 and Feb 19.'
   },
   {
-    id: 'volleyball-2027-elite',
+    id: 'volleyball-2027-eastview-elite',
     sport: 'Volleyball',
     season: 'Winter 2027',
-    tier: 'Spike Elite',
-    ageGroup: 'Ages 13–16',
-    facility: 'Green Gym, CKHS (University of Regina)',
-    address: '3737 Wascana Parkway, Regina, SK S4S 0A2',
-    day: 'Tuesday & Thursday',
-    timeSlot: '6:00 PM – 7:30 PM (90 mins)',
-    dates: 'Jan 26 – Mar 11, 2027 (10 Sessions · no sessions Feb 9–18)',
+    tier: 'Spike Elite · Eastview',
+    ageGroup: 'Ages 13–15',
+    facility: 'Eastview Community Centre',
+    address: '615 6th Avenue, Regina, SK',
+    day: 'Friday',
+    timeSlot: '7:00 PM – 8:00 PM (60 mins)',
+    dates: 'Fridays, Jan 15 – Mar 19, 2027 (10 Sessions)',
     coachRatio: '1:12 Ratio',
     status: 'Open',
-    price: '$245 CAD',
+    price: '$230 CAD',
     registerUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
-    notes: 'Registration is open. Float serves, spike approach footwork & 6v6 play. Dates: Jan 26, 28, Feb 2, 4, 23, 25, Mar 2, 4, 9, 11. Mandatory $30 Training Kit fee, paid in full (no installments). Tuition can be split into 3 installments.'
+    notes: 'New Eastview batch. Pay in full or in 3 installments: $80 now, then $75 on Jan 29 and Feb 19.'
   },
 
   // ── Winter 2027 · Smash Pro (6:00 PM – 7:30 PM · Tue & Thu) ──

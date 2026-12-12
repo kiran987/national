@@ -6,16 +6,16 @@ const registerUrl = 'https://app.teamlinkt.com/register/find/nationalathleticsac
 const tiers = [
   {
     name: 'Spike Juniors',
-    ages: 'Ages 8–12',
-    price: 195,
-    times: ['Tue & Thu · 6:00–7:15 PM', '75-minute sessions'],
+    ages: 'Ages 10–12 · Eastview',
+    price: 200,
+    times: ['Fridays · 6:00–7:00 PM', '60-minute sessions · 10 sessions'],
     blurb: 'Beginners welcome. Passing, setting, underhand serving and small-sided games, with lightweight trainer balls and age-adjusted nets.',
   },
   {
     name: 'Spike Elite',
-    ages: 'Ages 13–16',
-    price: 245,
-    times: ['Tue & Thu · 6:00–7:30 PM', '90-minute sessions'],
+    ages: 'Ages 13–15 · Eastview',
+    price: 230,
+    times: ['Fridays · 7:00–8:00 PM', '60-minute sessions · 10 sessions'],
     blurb: 'For players ready to compete. Float serves, spike approach, blocking, defense and full 6v6 play.',
     featured: true,
   },
@@ -24,51 +24,58 @@ const tiers = [
 const faqs = [
   {
     q: 'Is my child ready if they have never played?',
-    a: 'Yes. Spike Juniors (ages 8–12) is built for players who are new to volleyball or still learning the fundamentals. Spike Elite (ages 13–16) is for players ready to compete.',
+    a: 'Yes. Spike Juniors (ages 10–12) is built for players who are new to volleyball or still learning the fundamentals. Spike Elite (ages 13–15) is for players ready to compete.',
   },
   {
     q: 'What should my child wear and bring?',
-    a: 'Clean, non-marking indoor court shoes, comfortable athletic clothing and a water bottle. Knee pads are strongly recommended for comfort and safety. Mikasa trainer balls and age-adjusted nets are set up for every practice.',
+    a: 'Clean, non-marking indoor court shoes, comfortable athletic clothing and a water bottle. Knee pads are optional but recommended. Mikasa trainer balls and age-adjusted nets are set up for every practice.',
   },
   {
-    q: 'How much does it cost, and can I pay in installments?',
-    a: 'Tuition is $195 (Juniors) or $245 (Elite). Every athlete also pays a mandatory $30 Training Kit fee, paid in full. Tuition can be split into three installments. Eligible sibling discounts are applied automatically through the TeamLinkt system at checkout.',
+    q: 'How much does it cost?',
+    a: 'Spike Juniors is $200 and Spike Elite is $230 for 10 Friday sessions. Pay in full or in 3 installments. Spike Juniors: $70 now, then $65 on Jan 29 and Feb 19. Spike Elite: $80 now, then $75 on Jan 29 and Feb 19.',
   },
   {
     q: 'When and where does it run?',
-    a: 'Tuesdays and Thursdays at the University of Regina Green Gym, 3737 Wascana Parkway, January 26 to March 11, 2027, with no sessions February 9–18. Final schedules and groups are confirmed in the TeamLinkt app.',
+    a: 'Fridays at Eastview Community Centre, 615 6th Avenue, Regina, from January 15 to March 19, 2027. Spike Juniors runs 6:00–7:00 PM and Spike Elite runs 7:00–8:00 PM. Registration closes January 11, 2027 at 11:55 PM. Final schedules and groups are confirmed in the TeamLinkt app.',
   },
 ];
 ---
 
 <SeasonLandingPage
   seoTitle="Volleyball 2027 in Regina | National Spike Winter Registration"
-  seoDescription="National Spike Winter 2027 volleyball for ages 8–16 at the University of Regina Green Gym. Tuesdays and Thursdays, Jan 26 – Mar 11. From $195. Registration is open."
+  seoDescription="National Spike Winter 2027 volleyball for ages 10–15 in Regina. Fridays at Eastview Community Centre, Jan 15 – Mar 19, from $200. Limited spots. Registration closes Jan 11."
+  brand="spike"
   heroImage="/images/programs/volleyball-action-1.webp"
   pill="Winter 2027 • Registration Open"
   titleTop="National Spike"
   titleAccent="Volleyball 2027"
-  lead="Coached volleyball for ages 8–16, twice a week at the University of Regina Green Gym."
+  lead="Open to all athletes, with co-ed teams. Coached volleyball for ages 10–15, Fridays at Eastview Community Centre."
   facts={[
-    { strong: 'Jan 26 – Mar 11', span: '10 sessions' },
-    { strong: 'Tue & Thu', span: 'Evenings' },
-    { strong: 'From $195', span: 'Split in 3 installments', highlight: true },
+    { strong: 'Eastview Fridays', span: 'Jan 15 – Mar 19', highlight: true },
+    { strong: 'Co-ed teams', span: 'Open to all athletes' },
+    { strong: 'From $200', span: 'Juniors $200 · Elite $230' },
+    { strong: 'Closes Jan 11', span: 'Eastview batch' },
   ]}
   registerUrl={registerUrl}
-  tiersSub="Two levels, both Tuesdays & Thursdays."
+  venues={[
+    { name: 'Eastview Community Centre', address: '615 6th Avenue, Regina', when: 'Fridays, Jan 15 – Mar 19 · 10 sessions', status: 'open', limited: true, note: 'Spike Juniors (ages 10–12) 6:00–7:00 PM. Spike Elite (ages 13–15) 7:00–8:00 PM. Registration closes January 11. Juniors $200, Elite $230.' },
+    { name: 'University of Regina Green Gym', address: '3737 Wascana Parkway, Regina', when: 'Tuesdays & Thursdays, Jan 26 – Mar 11', status: 'full', note: 'This batch is currently full.', href: '/programs/archive/volleyball-winter-2027-university/' },
+  ]}
+  tiersSub="Fridays at Eastview Community Centre."
+  installmentsNote={{ title: 'Pay in full or in 3 installments', text: 'Spike Juniors: $70 now, then $65 on Jan 29 and Feb 19. Spike Elite: $80 now, then $75 on Jan 29 and Feb 19.' }}
   tiers={tiers}
   steps={[
-    { title: 'Choose your tier', text: 'Spike Juniors runs 6:00–7:15 PM. Spike Elite runs 6:00–7:30 PM.' },
-    { title: 'Register on TeamLinkt', text: 'Tap the button, add your athlete, and pay in full or in three installments.' },
+    { title: 'Choose your tier', text: 'Eastview runs Fridays: Juniors 6:00–7:00 PM, Elite 7:00–8:00 PM.' },
+    { title: 'Register on TeamLinkt', text: 'Tap the button, add your athlete, and pay in full or in 3 installments.' },
     { title: 'Get the TeamLinkt app', text: 'Final schedules, group assignments and any cancellations are posted there.' },
   ]}
   dates={[
-    { month: 'January', days: '26, 28' },
-    { month: 'February', days: '2, 4, 23, 25' },
-    { month: 'March', days: '2, 4, 9, 11' },
+    { month: 'January', days: '15, 22, 29' },
+    { month: 'February', days: '5, 12, 19, 26' },
+    { month: 'March', days: '5, 12, 19' },
   ]}
-  datesSub="Ten sessions at the U of R Green Gym, 3737 Wascana Parkway."
-  datesNote="No sessions February 9–18."
+  datesSub="Ten Friday sessions at Eastview Community Centre, 615 6th Avenue."
+  datesNote="Registration closes January 11, 2027 at 11:55 PM."
   photos={[
     { src: '/images/programs/volleyball-action-1.webp', alt: 'Youth volleyball players at the net during a rally' },
     { src: '/images/programs/volleyball-portrait-1.webp', alt: 'Volleyball player preparing to pass' },
@@ -88,6 +95,6 @@ const faqs = [
   faqs={faqs}
   programUrl="/programs/volleyball/"
   barTitle="Volleyball 2027"
-  barSub="From $195 · Tue & Thu"
+  barSub="Eastview Fridays · from $200"
   finalText="Winter 2027 registration is open on TeamLinkt."
 />

@@ -29,7 +29,7 @@ const hero = p.image || p.gallery?.[0];
         <nav aria-label="Breadcrumb" class="arc-crumbs">
           <a href="/">Home</a><span>&rsaquo;</span><a href="/programs/">Programs</a><span>&rsaquo;</span><a href="/programs/archive/">Archive</a><span>&rsaquo;</span><span class="cur">{entry.sport} · {entry.season}</span>
         </nav>
-        <span class="arc-chip"><span class="dot"></span>Archived · {entry.season}</span>
+        <span class="arc-chip"><span class="dot"></span>{entry.chip ?? `Archived · ${entry.season}`}</span>
         <h1 id="arc-title">{p.name}</h1>
         <p class="arc-sub">{p.subtitle}</p>
       </div>
@@ -37,8 +37,8 @@ const hero = p.image || p.gallery?.[0];
 
     <div class="container-naa arc-notice" role="note">
       <div>
-        <strong>This program has been archived.</strong>
-        Registration is closed and this page is kept for reference only. Details below are as they were during {entry.season}.
+        <strong>{entry.noticeTitle ?? 'This program has been archived.'}</strong>
+        {entry.intro ?? `Registration is closed and this page is kept for reference only. Details below are as they were during ${entry.season}.`}
       </div>
       <a href={entry.currentUrl} class="arc-btn">{entry.currentLabel} &rarr;</a>
     </div>

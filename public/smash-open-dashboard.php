@@ -235,7 +235,7 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
 </head>
 <body>
 <header><div class="wrap">
-  <div class="brand"><span class="logos"><img src="/images/naa-logo-sm.webp" alt="National Athletics Academy" class="crest"><img src="/images/national-smash-logo.webp" alt="National Smash Badminton" class="smash"></span><span>Saturday, February 27, 2027 &middot; Green and Gold Gym, University of Regina</span></div>
+  <div class="brand"><span class="logos"><img src="/images/naa-logo-sm.webp" alt="National Athletics Academy" class="crest"><img src="/images/smash-open-2027-logo.webp" alt="National Smash Open 2027" class="smash"></span><span>Saturday, February 27, 2027 &middot; Green and Gold Gym, University of Regina</span></div>
   <div class="head">
     <div>
       <h1>National Smash Open 2027<?php if ($user !== null): $open = smash_is_open(defined('SMASH_REGISTRATION_OPEN') && SMASH_REGISTRATION_OPEN === true); ?><span class="live<?= $open ? '' : ' off' ?>">Registration <?= $open ? 'open' : 'closed' ?></span><?php endif; ?></h1>

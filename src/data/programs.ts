@@ -231,26 +231,26 @@ const activeProgramsRaw: DetailedProgram[] = [
       '/images/programs/volleyball-portrait-3.webp',
     ],
     description:
-      'Comprehensive indoor volleyball instruction covering forearm platform passing, overhead setting precision, overhand serve consistency, spike approach footwork, and team defensive rotation with age-adjusted net heights at the University of Regina Green Gym.',
+      'Comprehensive indoor volleyball instruction covering forearm platform passing, overhead setting precision, overhand serve consistency, spike approach footwork, and team defensive rotation with age-adjusted net heights at Eastview Community Centre.',
     longDescription:
-      'Volleyball demands explosive agility, exceptional hand-eye coordination, and split-second teamwork. The NAA Volleyball Academy provides Regina youth with a technical foundation that standard school physical education cannot match. Led by screened, Safe Sport–trained coaches (including NCCP Volleyball Canada trained leadership), players master ball control mechanics in structured drills and small-sided modified games at the University of Regina Green Gym.',
-    ages: 'Ages 8–16 (Spike Juniors: 8–12, Spike Elite: 13–16)',
-    venue: 'Green Gym, Centre for Kinesiology and Health Studies, University of Regina, 3737 Wascana Parkway, Regina, SK S4S 0A2',
-    seasonDuration: 'Winter 2027: Jan 26 – Mar 11, 2027 (10 Sessions · Tuesdays & Thursdays)',
-    sessionsPerWeek: '2× / week · Spike Juniors 6:00–7:15 PM (75 min) · Spike Elite 6:00–7:30 PM (90 min)',
-    blockWeeks: 7,
-    blockPrice: 195,
+      'Volleyball demands explosive agility, exceptional hand-eye coordination, and split-second teamwork. The NAA Volleyball Academy provides Regina youth with a technical foundation that standard school physical education cannot match. Led by screened, Safe Sport–trained coaches (including NCCP Volleyball Canada trained leadership), players master ball control mechanics in structured drills and small-sided modified games at Eastview Community Centre.',
+    ages: 'Ages 10–15 (Spike Juniors: 10–12, Spike Elite: 13–15)',
+    venue: 'Eastview Community Centre, 615 6th Avenue, Regina, SK',
+    seasonDuration: 'Winter 2027: Jan 15 – Mar 19, 2027 (10 Sessions · Fridays)',
+    sessionsPerWeek: '1× / week · Spike Juniors 6:00–7:00 PM · Spike Elite 7:00–8:00 PM (60 min)',
+    blockWeeks: 10,
+    blockPrice: 200,
     hourlyRate: 0,
     paymentPlan: true,
     teamLinktUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
     highlights: [
-      'Winter 2027 registration is now open on TeamLinkt',
-      '10 sessions · Tuesdays & Thursdays · Jan 26 – Mar 11, 2027 (no sessions Feb 9–18)',
-      'Spike Juniors: Tue & Thu 6:00–7:15 PM (75 min) · Spike Elite: Tue & Thu 6:00–7:30 PM (90 min)',
-      'Venue: Green Gym, Centre for Kinesiology and Health Studies, University of Regina',
-      'Spike Juniors (Ages 8–12): $195 CAD · Spike Elite (Ages 13–16): $245 CAD',
-      'Mandatory Training Kit Fee: $30 CAD per athlete, in addition to program tuition',
-      'Tuition can be split into 3 installments (the Training Kit fee is paid in full, no installments)',
+      'Open to all athletes: co-ed teams',
+      'Winter 2027 registration is now open on TeamLinkt (limited spots)',
+      '10 sessions · Fridays · Jan 15 – Mar 19, 2027',
+      'Spike Juniors (Ages 10–12): Fri 6:00–7:00 PM, $200 CAD · Spike Elite (Ages 13–15): Fri 7:00–8:00 PM, $230 CAD',
+      'Venue: Eastview Community Centre, 615 6th Avenue, Regina',
+      'Registration closes January 11, 2027 at 11:55 PM',
+      'Pay in full or in 3 installments (Juniors $70 now, then $65 on Jan 29 and Feb 19; Elite $80 now, then $75 on Jan 29 and Feb 19)',
       'Age-adjusted net heights and lightweight Mikasa trainer balls for optimal learning',
       'Screened, Safe Sport–trained coaches emphasizing injury-safe landing mechanics',
       'Dedicated focus on the 3-contact rally principle (Pass, Set, Attack)',
@@ -268,9 +268,9 @@ const activeProgramsRaw: DetailedProgram[] = [
     tiers: [
       {
         name: 'Spike Juniors',
-        badge: 'Ages 8–12 · 75-min sessions · $195 CAD',
-        ages: 'Ages 8–12',
-        format: '10 sessions · Tue & Thu · 6:00–7:15 PM · $195 CAD',
+        badge: 'Ages 10–12 · 60-min sessions · $200 CAD',
+        ages: 'Ages 10–12',
+        format: '10 sessions · Fridays · 6:00–7:00 PM · $200 CAD',
         focus:
           'Movement to the ball, solid forearm platform passing, overhead setting touch, underhand & intro overhand serving, and modified Tripleball gameplay.',
         ratio: '1:10 to 1:12 Coach Ratio',
@@ -283,9 +283,9 @@ const activeProgramsRaw: DetailedProgram[] = [
       },
       {
         name: 'Spike Elite',
-        badge: 'Ages 13–16 · 90-min sessions · $245 CAD',
-        ages: 'Ages 13–16',
-        format: '10 sessions · Tue & Thu · 6:00–7:30 PM · $245 CAD',
+        badge: 'Ages 13–15 · 60-min sessions · $230 CAD',
+        ages: 'Ages 13–15',
+        format: '10 sessions · Fridays · 7:00–8:00 PM · $230 CAD',
         focus:
           'Overhand float serving, spike approach timing, block positioning, defensive digging, offensive transition, and full 6v6 competitive play.',
         ratio: '1:12 to 1:14 Coach Ratio',
@@ -298,12 +298,11 @@ const activeProgramsRaw: DetailedProgram[] = [
       },
     ],
     whatsIncluded: [
-      'Spike Juniors (Ages 8–12): $195 CAD · 10 sessions',
-      'Spike Elite (Ages 13–16): $245 CAD · 10 sessions',
-      '10 Training Sessions at the University of Regina Green Gym',
-      'Tuesdays & Thursdays, Jan 26 – Mar 11, 2027 (Spike Juniors 6:00–7:15 PM · Spike Elite 6:00–7:30 PM)',
-      'Mandatory Training Kit Fee: $30 CAD per athlete (in addition to tuition)',
-      'Tuition can be split into 3 installments (the Training Kit fee is paid in full, no installments)',
+      'Spike Juniors (Ages 10–12): $200 CAD · 10 sessions',
+      'Spike Elite (Ages 13–15): $230 CAD · 10 sessions',
+      '10 Training Sessions at Eastview Community Centre',
+      'Fridays, Jan 15 – Mar 19, 2027 (Spike Juniors 6:00–7:00 PM · Spike Elite 7:00–8:00 PM)',
+      'Pay in full or in 3 installments (Juniors $70 now, then $65 on Jan 29 and Feb 19; Elite $80 now, then $75 on Jan 29 and Feb 19)',
       'Screened, Safe Sport–trained coach instruction, scrimmages & regulation adjusted net facilities',
       'End-of-block NAA Volleyball Progress Report',
       'Dedicated team communications & schedule updates via the TeamLinkt app',
@@ -312,12 +311,12 @@ const activeProgramsRaw: DetailedProgram[] = [
       {
         question: 'What does Winter 2027 cost, and can I pay in installments?',
         answer:
-          'Spike Juniors is $195 CAD and Spike Elite is $245 CAD for 10 sessions. Every athlete also pays a mandatory $30 CAD Training Kit fee. Tuition can be split into 3 installments (the Training Kit fee is paid in full, no installments).',
+          'Spike Juniors is $200 CAD and Spike Elite is $230 CAD for 10 sessions. Pay in full or in 3 installments. Spike Juniors: $70 now, then $65 on Jan 29 and Feb 19. Spike Elite: $80 now, then $75 on Jan 29 and Feb 19.',
       },
       {
         question: 'When and where does Winter 2027 volleyball run?',
         answer:
-          'Tuesdays and Thursdays from Jan 26 to Mar 11 (no sessions Feb 9–18) at the University of Regina Green Gym. Spike Juniors runs 6:00–7:15 PM (75 minutes) and Spike Elite runs 6:00–7:30 PM (90 minutes). Registration is now open on TeamLinkt.',
+          'Fridays from January 15 to March 19, 2027 at Eastview Community Centre, 615 6th Avenue, Regina. Spike Juniors runs 6:00–7:00 PM and Spike Elite runs 7:00–8:00 PM. Registration closes January 11, 2027 at 11:55 PM on TeamLinkt.',
       },
       {
         question: 'Are knee pads required for volleyball?',
@@ -327,7 +326,7 @@ const activeProgramsRaw: DetailedProgram[] = [
       {
         question: 'My child has never played volleyball before. Can they join?',
         answer:
-          'Yes! Our Spike Juniors tier (Ages 8–12) welcomes complete beginners. We use low-impact training balls so athletes learn proper technique without discomfort.',
+          'Yes! Our Spike Juniors tier (Ages 10–12) welcomes complete beginners. We use low-impact training balls so athletes learn proper technique without discomfort.',
       },
       {
         question: 'How does the Family & Multi-Child Discount work?',

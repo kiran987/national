@@ -3,19 +3,19 @@ title: "National Spike Winter 2027 Volleyball Registration Is Open: Juniors & El
 slug: "spike-winter-2027-volleyball-registration-open"
 date: "2026-11-02"
 author: "National Athletics Academy"
-excerpt: "National Spike Winter 2027 registration is open for ages 8–16. Tuesdays and Thursdays at the U of R Green Gym. See times, prices and how to register."
+excerpt: "National Spike Winter 2027 registration is open for ages 10–15. Fridays at Eastview Community Centre, January 15 to March 19. Limited spots. See times, prices and how to register."
 category: "Announcements"
 tags: ["registration", "winter 2027", "volleyball", "national spike", "spike juniors", "spike elite"]
 featured: true
 ---
 
-Registration for **National Spike Winter 2027** is now open on TeamLinkt. Two tiers, two evenings a week and ten sessions of structured coaching: Spike Juniors for ages 8 to 12, and Spike Elite for ages 13 to 16, all at the University of Regina Green Gym.
+Registration for **National Spike Winter 2027** is now open on TeamLinkt. Two tiers and ten Friday sessions of structured coaching at Eastview Community Centre: Spike Juniors for ages 10 to 12, and Spike Elite for ages 13 to 15. Spots are limited.
 
 <div class="post-facts">
-<div class="post-fact"><span class="k">Dates</span><span class="v">Jan 26 – Mar 11</span><span class="n">2027, ten sessions</span></div>
-<div class="post-fact"><span class="k">Days</span><span class="v">Tue &amp; Thu</span><span class="n">Evenings</span></div>
-<div class="post-fact"><span class="k">Venue</span><span class="v">Green Gym</span><span class="n">U of R, 3737 Wascana Parkway</span></div>
-<div class="post-fact"><span class="k">From</span><span class="v">$195</span><span class="n">3 installments available</span></div>
+<div class="post-fact"><span class="k">Dates</span><span class="v">Jan 15 – Mar 19</span><span class="n">2027, ten sessions</span></div>
+<div class="post-fact"><span class="k">Day</span><span class="v">Fridays</span><span class="n">Evenings</span></div>
+<div class="post-fact"><span class="k">Venue</span><span class="v">Eastview</span><span class="n">615 6th Avenue, Regina</span></div>
+<div class="post-fact"><span class="k">From</span><span class="v">$200</span><span class="n">Closes Jan 11</span></div>
 </div>
 
 <div class="post-photos wide">
@@ -27,15 +27,15 @@ Registration for **National Spike Winter 2027** is now open on TeamLinkt. Two ti
 Each tier has its own group, its own time slot and a curriculum matched to age and experience.
 
 <div class="post-tiers">
-<div class="post-tier"><span class="ages">Ages 8–12</span><span class="name">Spike Juniors</span><span class="price">$195<small>CAD</small></span><span class="meta">Tue &amp; Thu · 10 sessions<br />6:00–7:15 PM · 75-minute sessions<br />Beginners welcome</span></div>
-<div class="post-tier pro"><span class="ages">Ages 13–16</span><span class="name">Spike Elite</span><span class="price">$245<small>CAD</small></span><span class="meta">Tue &amp; Thu · 10 sessions<br />6:00–7:30 PM · 90-minute sessions<br />Float serves, spike approach &amp; 6v6 play</span></div>
+<div class="post-tier"><span class="ages">Ages 10–12</span><span class="name">Spike Juniors</span><span class="price">$200<small>CAD</small></span><span class="meta">Fridays · 10 sessions<br />6:00–7:00 PM<br />Beginners welcome</span></div>
+<div class="post-tier pro"><span class="ages">Ages 13–15</span><span class="name">Spike Elite</span><span class="price">$230<small>CAD</small></span><span class="meta">Fridays · 10 sessions<br />7:00–8:00 PM<br />Float serves, spike approach &amp; 6v6 play</span></div>
 </div>
 
-### Spike Juniors (Ages 8–12)
+### Spike Juniors (Ages 10–12)
 
 Built for players who are new to volleyball or still learning the fundamentals. Athletes work on moving to the ball, a solid forearm platform for passing, soft overhead setting touch, and underhand serving that grows into an overhand serve. Lightweight Mikasa trainer balls and age-adjusted net heights keep early learning comfortable, and modified small-sided games mean everyone touches the ball often.
 
-### Spike Elite (Ages 13–16)
+### Spike Elite (Ages 13–15)
 
 For players ready to compete. Elite sessions cover overhand float serving, spike approach timing and takeoff, block positioning, defensive digging, offensive transition and full 6v6 play, with an emphasis on communication and the three-contact rally of **pass, set, attack**.
 
@@ -50,28 +50,27 @@ For players ready to compete. Elite sessions cover overhand float serving, spike
 
 ## Session Dates
 
-Spike Winter 2027 runs ten sessions on Tuesdays and Thursdays:
+Spike Winter 2027 runs ten sessions on Fridays at Eastview Community Centre, 615 6th Avenue, Regina:
 
-- **January:** 26, 28
-- **February:** 2, 4, 23, 25
-- **March:** 2, 4, 9, 11
+- **January:** 15, 22, 29
+- **February:** 5, 12, 19, 26
+- **March:** 5, 12, 19
 
-There are **no sessions from February 9 to 18**.
+Registration closes **January 11, 2027 at 11:55 PM**.
 
 ## What It Costs
 
 | Item | Cost |
 | --- | --- |
-| Spike Juniors tuition (ages 8–12) | $195 CAD |
-| Spike Elite tuition (ages 13–16) | $245 CAD |
-| Mandatory Training Kit fee | $30 CAD per athlete |
+| Spike Juniors tuition (ages 10–12) | $200 CAD |
+| Spike Elite tuition (ages 13–15) | $230 CAD |
 
-Tuition can be split into **three installments**. The $30 Training Kit fee is paid in full and is not part of the installment plan. Any eligible sibling discount is applied automatically through the TeamLinkt system at checkout.
+You can pay in full or in **three installments**. Spike Juniors: $70 now, then $65 on January 29 and February 19. Spike Elite: $80 now, then $75 on January 29 and February 19.
 
 ## What to Bring
 
 <div class="post-callout">
-<p><strong>Clean, non-marking indoor court shoes</strong>, comfortable athletic clothing and a water bottle are all that is required. <strong>Knee pads are strongly recommended</strong> for comfort and safety.</p>
+<p><strong>Clean, non-marking indoor court shoes</strong>, comfortable athletic clothing and a water bottle are all that is required. <strong>Knee pads are optional but recommended</strong> for comfort and safety.</p>
 <p>Mikasa trainer balls and age-adjusted nets are set up for every practice.</p>
 </div>
 
@@ -82,7 +81,7 @@ Tuition can be split into **three installments**. The $30 Training Kit fee is pa
 
 ## How to Register
 
-1. **Choose your tier.** Spike Juniors is 6:00–7:15 PM and Spike Elite is 6:00–7:30 PM, both Tuesdays and Thursdays.
+1. **Choose your tier.** Spike Juniors is 6:00–7:00 PM and Spike Elite is 7:00–8:00 PM, both on Fridays.
 2. **Register on TeamLinkt.** Use the button below and complete the registration for your athlete.
 3. **Get the TeamLinkt app.** Schedules, court check-in and any cancellations are posted there.
 
@@ -90,12 +89,8 @@ Groups are kept small by coach-to-athlete ratios, so register early to secure yo
 
 <div class="post-cta">
 <span class="title">Spike Winter 2027 registration is open</span>
-<p>Jan 26 – Mar 11 · Tuesdays &amp; Thursdays · U of R Green Gym</p>
+<p>Jan 15 – Mar 19 · Fridays · Eastview Community Centre · Limited spots</p>
 <a class="post-btn" href="https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602" target="_blank" rel="noopener noreferrer">Register for Spike Winter 2027 →</a>
 </div>
 
-## More Than One Athlete in the Family?
-
-[National Smash Winter 2027](/blog/smash-winter-2027-badminton-registration-open/) badminton runs at the same gym on the same Tuesday and Thursday evenings, so siblings can train in different sports on the same night.
-
-Full details are on the [National Spike program page](/programs/volleyball/). Questions? [Contact us](/contact/) and we will help you choose the right tier.
+Full details are on the [National Spike program page](/programs/volleyball/). The earlier University of Regina Tuesday and Thursday batch is full; its details are [archived here](/programs/archive/volleyball-winter-2027-university/). Questions? [Contact us](/contact/) and we will help you choose the right tier.

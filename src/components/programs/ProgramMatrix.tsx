@@ -62,20 +62,20 @@ const PROGRAMS_DATA: ProgramItem[] = [
     category: 'active',
     slug: 'volleyball',
     ageBracket: ['U12', 'U16'],
-    ageDisplay: 'Ages 8–16 (Juniors & Elite)',
-    location: 'Green Gym, University of Regina (3737 Wascana Pkwy)',
-    schedule: 'Jan 26 – Mar 11 · Tue & Thu · Juniors 6:00–7:15 PM · Elite 6:00–7:30 PM',
+    ageDisplay: 'Ages 10–15 (Juniors & Elite)',
+    location: 'Eastview Community Centre (615 6th Ave), Regina',
+    schedule: 'Eastview: Fridays Jan 15 – Mar 19 · Juniors 6:00–7:00 PM · Elite 7:00–8:00 PM',
     coachRatio: '1:10 to 1:14 Coach Ratio',
     statusBadge: 'Registration Open',
     statusType: 'open',
-    price: '$195 – $245 / block',
+    price: '$200 – $230 / block',
     accentColor: '#83161B',
     image: '/images/programs/volleyball-action-1.webp',
     description: 'Technical indoor volleyball: Forearm platform angles, overhead finger setting, overhand float serving, and 3-step spike approach footwork at the University of Regina Green Gym.',
     logistics: [
       'Winter 2027: registration is open on TeamLinkt',
-      'Jan 26 – Mar 11, 2027: 10 sessions · Tuesdays & Thursdays',
-      'Spike Juniors 6:00–7:15 PM (75 min) · Spike Elite 6:00–7:30 PM (90 min)'
+      '10 Fridays, Jan 15 – Mar 19, 2027 (registration closes Jan 11)',
+      'Spike Juniors 6:00–7:00 PM · Spike Elite 7:00–8:00 PM'
     ],
     teamLinktUrl: 'https://app.teamlinkt.com/register/find/nationalathleticsacademy?cid=81602',
     isFeatured: true
@@ -117,7 +117,7 @@ const PROGRAMS_DATA: ProgramItem[] = [
     ageBracket: ['U8', 'U12', 'U16', 'Adult'],
     ageDisplay: 'Youth 7–15 · Open / Adult 16+',
     location: 'Venue to be announced',
-    schedule: 'Launching Jan 2027 · 8 weeks · 75 min',
+    schedule: 'Coming soon · 8 weeks · 75 min',
     coachRatio: '8–10 players · 4–5 tables, 2 per table',
     statusBadge: 'Coming Soon',
     statusType: 'soon',
@@ -349,6 +349,16 @@ export const ProgramMatrix: React.FC = () => {
 
                 {/* Top Header Strip */}
                 <div className="p-6 pb-4 border-b border-slate-100">
+                  {(prog.id === 'badminton' || prog.id === 'volleyball') && (
+                    <img
+                      src={`/images/${prog.id === 'badminton' ? 'smash' : 'spike'}-logo.webp`}
+                      alt=""
+                      width={900}
+                      height={288}
+                      loading="lazy"
+                      className="w-56 max-w-full h-auto mb-4"
+                    />
+                  )}
                   {!prog.image && (
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <span

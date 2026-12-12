@@ -13,20 +13,20 @@ color: '#83161B'
 accentColor: '#DDAA40'
 bgColor: 'rgba(131,22,27,0.08)'
 description: 'Comprehensive indoor volleyball instruction covering forearm platform passing, overhead setting precision, overhand serve consistency, spike approach footwork, and team defensive rotation with age-adjusted net heights.'
-ages: 'Ages 8–16 (Spike Juniors: 8–12, Spike Elite: 13–16)'
+ages: 'Ages 10–15 (Spike Juniors: 10–12, Spike Elite: 13–15)'
 ratio: '1:10 to 1:14 Coach-to-Athlete Ratio'
-venue: 'Green Gym, Centre for Kinesiology and Health Studies, University of Regina, 3737 Wascana Parkway, Regina, SK S4S 0A2'
-seasonDuration: 'Jan 26 – Mar 11, 2027 (10 Sessions) · Tuesdays & Thursdays'
-sessionsPerWeek: '2× / week · Spike Juniors 6:00–7:15 PM (75 min) · Spike Elite 6:00–7:30 PM (90 min)'
-blockWeeks: 7
-blockPrice: 195
+venue: 'Eastview Community Centre, 615 6th Avenue, Regina, SK'
+seasonDuration: 'Jan 15 – Mar 19, 2027 (10 Sessions) · Fridays'
+sessionsPerWeek: '1× / week · Spike Juniors 6:00–7:00 PM · Spike Elite 7:00–8:00 PM (60 min)'
+blockWeeks: 10
+blockPrice: 200
 hourlyRate: 0
 paymentPlan: true
 highlights:
-  - 'Registration opens now open on TeamLinkt'
-  - 'Jan 26 – Mar 11, 2027 · Selected Tuesdays & Thursdays'
-  - 'Spike Juniors: Tue & Thu 6:00–7:15 PM (75 min) · Spike Elite: Tue & Thu 6:00–7:30 PM (90 min)'
-  - 'Venue: Green Gym, Centre for Kinesiology and Health Studies (University of Regina)'
+  - 'Registration is open on TeamLinkt (limited spots)'
+  - 'Fridays, Jan 15 – Mar 19, 2027 at Eastview Community Centre, 615 6th Avenue'
+  - 'Spike Juniors: Fri 6:00–7:00 PM, $200 CAD · Spike Elite: Fri 7:00–8:00 PM, $230 CAD'
+  - 'Registration closes January 11, 2027 at 11:55 PM'
   - Age-adjusted net heights and lightweight Mikasa trainer balls for optimal learning
   - Screened, Safe Sport–trained coaches emphasizing injury-safe landing mechanics
   - Dedicated focus on the 3-contact rally principle (Pass, Set, Attack)
@@ -41,9 +41,9 @@ skillsFocus:
   - Rotational Rules, Free-Ball Transition & Rally Management
 tiers:
   - name: Spike Juniors
-    badge: 'Ages 8–12 · 75 min · $195 CAD'
-    ages: Ages 8–12
-    format: '75 min · $195 CAD'
+    badge: 'Ages 10–12 · 60 min · $200 CAD'
+    ages: Ages 10–12
+    format: '60 min · $200 CAD'
     focus: Movement to the ball, solid forearm platform passing, overhead setting touch, underhand & intro overhand serving, and modified Tripleball gameplay.
     ratio: '1:10 to 1:12 Coach Ratio'
     curriculum:
@@ -52,9 +52,9 @@ tiers:
       - Consistent underhand and introductory overhand serving form
       - Tripleball format to maximize multi-contact rallies and touches
   - name: Spike Elite
-    badge: 'Ages 13–16 · 90 min · $245 CAD'
-    ages: Ages 13–16
-    format: '90 min · $245 CAD'
+    badge: 'Ages 13–15 · 60 min · $230 CAD'
+    ages: Ages 13–15
+    format: '60 min · $230 CAD'
     focus: Overhand float serving, spike approach timing, block positioning, defensive digging, offensive transition, and full 6v6 competitive play.
     ratio: '1:12 to 1:14 Coach Ratio'
     curriculum:
@@ -63,8 +63,8 @@ tiers:
       - Perimeter and rotational defensive schemes with vocal calling
       - Full matchplay, referee etiquette, and game tactical management
 whatsIncluded:
-  - 'Spike Juniors (Ages 8–12): $195 CAD · 10 sessions (75 min)'
-  - 'Spike Elite (Ages 13–16): $245 CAD · 10 sessions (90 min)'
+  - 'Spike Juniors (Ages 10–12): $200 CAD · 10 sessions (60 min)'
+  - 'Spike Elite (Ages 13–15): $230 CAD · 10 sessions (60 min)'
   - Official NAA National Spike Training Shirt
   - Screened, Safe Sport–trained coach instruction, scrimmages & regulation adjusted net facilities
   - End-of-block NAA Volleyball Progress Report
@@ -73,13 +73,13 @@ faqs:
   - question: Are knee pads required for volleyball?
     answer: Volleyball knee pads are strongly recommended for safety and comfort during floor defense and dive progressions. Clean, non-marking indoor court shoes and comfortable athletic wear are mandatory.
   - question: My child has never played volleyball before. Can they join?
-    answer: 'Yes! Our Spike Juniors tier (Ages 8–12) welcomes complete beginners. We use low-impact training balls so athletes learn proper hand and arm positioning without discomfort.'
+    answer: 'Yes! Our Spike Juniors tier (Ages 10–12) welcomes complete beginners. We use low-impact training balls so athletes learn proper hand and arm positioning without discomfort.'
   - question: What ball weight is used for younger athletes?
     answer: We use Mikasa lightweight/soft-touch youth training volleyballs for younger players to encourage proper technique and prevent arm soreness, transitioning to regulation balls for older cohorts.
   - question: Where are National Spike sessions held?
-    answer: 'Sessions are held at Green Gym, Centre for Kinesiology and Health Studies, University of Regina, 3737 Wascana Parkway, Regina, SK S4S 0A2.'
+    answer: 'Sessions are held at Eastview Community Centre, 615 6th Avenue, Regina.'
   - question: What is the weekly schedule for National Spike?
-    answer: 'Winter 2027 sessions run Tuesdays & Thursdays from January 26 to March 11, 2027 with Spike Juniors at 6:00–7:15 PM and Spike Elite at 6:00–7:30 PM. Registration is now open on TeamLinkt.'
+    answer: 'Winter 2027 sessions run Fridays from January 15 to March 19, 2027, with Spike Juniors at 6:00–7:00 PM and Spike Elite at 7:00–8:00 PM. Registration closes January 11, 2027 at 11:55 PM on TeamLinkt.'
   - question: How are schedules and updates communicated to families?
     answer: 'Families are required to use the TeamLinkt app for all schedules, location details, roster updates, and program announcements.'
 ---

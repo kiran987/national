@@ -570,7 +570,7 @@ smash_mark_paid($db, $y['reference']);
 $all = [$unpaid, smash_confirmation($db, $x['reference']), ...smash_pair_mails($db, $y['reference']),
     smash_waitlist_mail($db, ['reference' => $x['reference'], 'event' => 'U15OD', 'paid' => true, 'fee' => 20])];
 foreach (array_merge($all, [['html' => smash_invite_html(['player' => 'A B', 'partner' => 'C D', 'event' => 'E', 'fee' => 20, 'guardian' => '', 'phone' => '3065550100', 'email' => 'a@example.com', 'link' => 'https://example.com'])], ['html' => smash_reminder_html(['headline' => 'h', 'greeting' => 'g', 'intro' => 'i', 'bullets' => [], 'closing' => 'c', 'link' => '', 'button' => ''])]]) as $i => $mail) {
-    check("email $i shows both logos", [true, true], [str_contains($mail['html'], 'images/naa-logo-opt.png'), str_contains($mail['html'], 'images/national-smash-logo-email.png')]);
+    check("email $i shows both logos", [true, true], [str_contains($mail['html'], 'images/naa-logo-opt.png'), str_contains($mail['html'], 'images/smash-open-2027-logo-email.png')]);
 }
 foreach ($all as $i => $mail) {
     $text = $mail['subject'] . $mail['body'] . strip_tags($mail['html']);

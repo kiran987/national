@@ -8,6 +8,7 @@ const sports = [
     tag: 'HARDWOOD GYM',
     sport: 'Badminton',
     title: 'National Smash Badminton',
+    logo: '/images/smash-logo.webp',
     image: '/images/programs/badminton-action-1.webp',
     status: 'Registration Open',
     badge: 'Winter 2027 · Registration Open',
@@ -23,13 +24,14 @@ const sports = [
     tag: 'HARDWOOD GYM',
     sport: 'Volleyball',
     title: 'National Spike Volleyball',
+    logo: '/images/spike-logo.webp',
     image: '/images/programs/volleyball-action-1.webp',
     status: 'Registration Open',
-    badge: 'Winter 2027 · Registration Open',
-    schedule: 'Jan 26 – Mar 11 · Tue & Thu · Juniors 6:00–7:15 PM · Elite 6:00–7:30 PM',
-    venue: 'Green Gym, University of Regina (3737 Wascana Pkwy)',
-    highlights: '10 sessions · Spike Juniors 75 min · Spike Elite 90 min · tuition in 3 installments',
-    price: '$195 – $245 CAD',
+    badge: 'New Eastview Batch · Limited Spots',
+    schedule: 'Eastview: Fridays Jan 15 – Mar 19 · Juniors 6:00–7:00 PM · Elite 7:00–8:00 PM',
+    venue: 'Eastview Community Centre (615 6th Ave) · University of Regina batch currently full',
+    highlights: '10 Friday sessions · Spike Juniors $200 · Spike Elite $230 · University of Regina batch currently full',
+    price: 'Eastview $200 – $230 CAD',
     link: '/programs/volleyball/',
     iconSvg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 12a10 10 0 0 0 8.66-5"></path><path d="M12 12a10 10 0 0 0-8.66-5"></path><path d="M12 12a10 10 0 0 0 0 10"></path><path d="M6.5 3.5a10 10 0 0 0 11 0"></path><path d="M2.5 14a10 10 0 0 0 5.5 8"></path><path d="M21.5 14a10 10 0 0 1-5.5 8"></path></svg>`
   },
@@ -46,7 +48,7 @@ const sports = [
     highlights: 'Strictly capped at 10 students per cohort · NAA Rapid Chess Showcase',
     price: 'Pricing announced soon',
     link: '/programs/chess/',
-    iconSvg: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="3"/><path d="M9 21h6M10 21l1-7M14 21l-1-7M8.5 14h7"/></svg>`
+    iconSvg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="3"/><path d="M9 9.5h6"/><path d="M10.5 9.5c0 4-1 6.5-3 8h9c-2-1.5-3-4-3-8"/><path d="M6 21.5v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2z"/></svg>`
   },
   {
     key: 'snowboarding',
@@ -61,13 +63,12 @@ const sports = [
     highlights: 'Strict age batches · 100 min of on-snow coaching · weekly personal goals',
     price: 'Pricing announced soon',
     link: '/programs/snowboarding/',
-    iconSvg: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>`
+    iconSvg: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14.5" cy="4" r="2"/><path d="M5 8.500l5-.500 3.500 3 4.500.500"/><path d="M13 8.500l-2.500 5.500 4 2-.500 4"/><path d="M10.500 14l-3.500 4.500"/><path d="M2.500 17c.300 1 1.100 1.500 2.300 1.800l13.700 3c1.500.300 2.600-.100 3-1.100"/></svg>`
   }
 ];
 
 const partners = [
   { name: 'Respect in Sport SK', label: 'Certified Staff' },
-  { name: 'Sask Sport Inc.', label: 'Safe Sport Aligned' },
   { name: 'Regina Police Service', label: 'CRC-VSS Screened' },
   { name: 'Coaching Assoc. of Canada', label: 'NCCP Aligned' },
   { name: 'CAC Rule of Two', label: 'Safe Environment' }
@@ -212,6 +213,11 @@ const initial = sports[0];
           </div>
         </div>
 
+        {/* Program wordmark for the selected sport */}
+        <div id="hero-brand-plate" class="mb-3 rounded-2xl bg-white px-4 py-2.5 shadow-xl">
+          <img id="hero-brand-logo" src={initial.logo} alt={initial.title} width="900" height="288" class="w-52 sm:w-60 h-auto" />
+        </div>
+
         {/* Real Athlete Photography Container */}
         <div class="w-full relative rounded-3xl overflow-hidden border-2 border-slate-700/80 shadow-2xl bg-slate-900 group">
           <img
@@ -310,7 +316,7 @@ const initial = sports[0];
       <p class="text-center text-xs font-bold uppercase tracking-wider text-slate-400 mb-5">
         Trusted Saskatchewan Safe Sport &amp; Community Standards
       </p>
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {partners.map((p) => (
           <div class="flex flex-col items-center justify-center p-3 rounded-xl bg-slate-800/40 border border-slate-800 hover:border-slate-700 transition-colors text-center">
             <span class="text-xs font-extrabold text-white leading-tight">{p.name}</span>
@@ -349,6 +355,15 @@ const initial = sports[0];
         if (photo) {
           photo.src = s.image;
           photo.alt = s.title + ' in Regina';
+        }
+        const plate = document.getElementById('hero-brand-plate');
+        const logo = document.getElementById('hero-brand-logo');
+        if (plate && logo) {
+          plate.hidden = !s.logo;
+          if (s.logo) {
+            logo.src = s.logo;
+            logo.alt = s.title;
+          }
         }
         if (badgeText) badgeText.textContent = s.badge;
         if (priceText) priceText.textContent = s.price;

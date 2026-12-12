@@ -18,7 +18,7 @@ export const CoachVerificationBadge: React.FC<TrustBadgeProps> = ({ variant = 'g
       )
     },
     {
-      title: 'Sask Sport & Respect in Sport Certified',
+      title: 'Respect in Sport Certified',
       desc: '100% compliance with Saskatchewan safe sport guidelines, anti-bullying protocols, and athlete welfare.',
       badge: 'Provincial Standard',
       icon: (

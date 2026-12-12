@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import BrandLogo from '../../components/BrandLogo.astro';
 import {
   activePrograms,
   comingSoonPrograms,
@@ -104,6 +105,9 @@ const milestoneIcons: Record<string, string> = {
                   </span>
                 </div>
 
+                {(prog.slug === 'badminton' || prog.slug === 'volleyball') && (
+                  <BrandLogo brand={prog.slug === 'badminton' ? 'smash' : 'spike'} width={280} margin="0 0 0.9rem" />
+                )}
                 <div style="margin-bottom:0.5rem;">
                   <h3 style="font-size:clamp(1.5rem,2.5vw,2rem);color:var(--color-naa-navy);margin:0;">
                     {prog.name}
@@ -182,7 +186,7 @@ const milestoneIcons: Record<string, string> = {
                   <div style="font-size:1.1rem;font-weight:800;color:var(--color-naa-maroon);margin-top:0.2rem;">
                     {
                       prog.id === 'badminton' ? '$150 – $295 / block' :
-                      prog.id === 'volleyball' ? '$195 – $245 / block' :
+                      prog.id === 'volleyball' ? '$200 – $230 / block' :
                       prog.id === 'basketball' ? '$205 – $225 / block' :
                       prog.id === 'national-shield' ? '$100 CAD total (Starting Soon)' :
                       prog.blockPrice > 0 ? `$${prog.blockPrice} / block` : 'Contact Us'

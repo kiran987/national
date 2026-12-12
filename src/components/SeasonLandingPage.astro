@@ -2,6 +2,8 @@
 // Mobile-first one-page "season landing page" shared by /badminton-2027/ and /volleyball-2027/.
 import Layout from '../layouts/Layout.astro';
 import Header from './Header.astro';
+import BrandLogo from './BrandLogo.astro';
+import LimitedSpots from './LimitedSpots.astro';
 import Footer from './Footer.astro';
 
 interface Tier {
@@ -11,10 +13,12 @@ interface Tier {
   times: string[];
   blurb: string;
   featured?: boolean;
+  full?: boolean;
 }
 interface Props {
   seoTitle: string;
   seoDescription: string;
+  brand: 'smash' | 'spike';
   heroImage: string;
   pill: string;
   titleTop: string;
@@ -23,6 +27,9 @@ interface Props {
   facts: { strong: string; span: string; highlight?: boolean }[];
   registerUrl: string;
   tiersSub: string;
+  installmentsNote?: { title: string; text: string };
+  venues?: { name: string; address: string; when: string; status: 'open' | 'full'; note: string; limited?: boolean; href?: string }[];
+  extraDates?: { title: string; dates: { month: string; days: string }[]; note: string };
   tiers: Tier[];
   steps: { title: string; text: string }[];
   dates: { month: string; days: string }[];
@@ -59,7 +66,10 @@ const faqSchema = {
       <img class="b27-hero-img" src={p.heroImage} alt="" aria-hidden="true" fetchpriority="high" />
       <div class="b27-hero-shade"></div>
       <div class="container-naa b27-hero-inner">
+       <div class="b27-hero-copy">
+        <BrandLogo brand={p.brand} width={300} plate eager />
         <span class="b27-pill">{p.pill}</span>
+        {p.venues?.some((v) => v.limited) && <div class="b27-limited"><LimitedSpots /></div>}
         <h1>{p.titleTop}<br /><span>{p.titleAccent}</span></h1>
         <p class="b27-lead">{p.lead}</p>
 
@@ -71,8 +81,40 @@ const faqSchema = {
 
         <a href={p.registerUrl} target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-lg b27-cta">Register on TeamLinkt &rarr;</a>
         <a href="#tiers" class="b27-link">See tiers &amp; times &darr;</a>
+       </div>
+       <figure class="b27-hero-side">
+         <img src={(p.photos[1] ?? p.photos[0]).src} alt={(p.photos[1] ?? p.photos[0]).alt} loading="eager" />
+         {p.venues && (
+           <figcaption>
+             {p.venues.map((v) => (
+               <span class={`b27-side-row is-${v.status}`}><strong>{v.name}</strong><em>{v.status === 'open' ? 'Registration open' : 'Currently full'}</em></span>
+             ))}
+           </figcaption>
+         )}
+       </figure>
       </div>
     </section>
+
+    {p.venues && (
+      <section class="b27-section" aria-labelledby="venues-h">
+        <div class="container-naa">
+          <h2 id="venues-h">Choose Your Location</h2>
+          <div class="b27-venues">
+            {p.venues.map((v) => (
+              <article class={`b27-venue is-${v.status}`}>
+                <span class="b27-venue-tag">{v.status === 'open' ? 'Registration open' : 'Currently full'}</span>
+                {v.limited && <LimitedSpots tone="light" />}
+                <h3>{v.name}</h3>
+                <p class="b27-venue-addr">{v.address}</p>
+                <strong>{v.when}</strong>
+                <p>{v.note}</p>
+                {v.href && <a class="b27-venue-link" href={v.href}>See this batch's details &rarr;</a>}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
 
     <!-- Tiers -->
     <section id="tiers" class="b27-section b27-light" aria-labelledby="tiers-h">
@@ -93,14 +135,18 @@ const faqSchema = {
               <ul class="b27-times">
                 {t.times.map((x) => <li>{x}</li>)}
               </ul>
-              <a href={p.registerUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary b27-tier-btn">Register {t.name} &rarr;</a>
+              {t.full ? (
+                <span class="b27-tier-full">Currently full</span>
+              ) : (
+                <a href={p.registerUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary b27-tier-btn">Register {t.name} &rarr;</a>
+              )}
             </article>
           ))}
         </div>
         <div class="b27-installments" role="note">
           <span class="b27-inst-badge">Pay Your Way</span>
-          <strong>Split tuition into 3 installments</strong>
-          <p>Available on every tier. The mandatory $30 CAD Training Kit fee is paid in full.</p>
+          <strong>{p.installmentsNote?.title ?? 'Split tuition into 3 installments'}</strong>
+          <p>{p.installmentsNote?.text ?? 'Available on every tier. The mandatory $30 CAD Training Kit fee is paid in full.'}</p>
         </div>
       </div>
     </section>
@@ -128,6 +174,17 @@ const faqSchema = {
           ))}
         </div>
         <p class="b27-note b27-note-dark">{p.datesNote}</p>
+        {p.extraDates && (
+          <>
+            <h3 class="b27-extra-h">{p.extraDates.title}</h3>
+            <div class="b27-dates">
+              {p.extraDates.dates.map((d) => (
+                <div class="b27-date"><span>{d.month}</span><strong>{d.days}</strong></div>
+              ))}
+            </div>
+            <p class="b27-note b27-note-dark">{p.extraDates.note}</p>
+          </>
+        )}
       </div>
     </section>
 
@@ -232,6 +289,22 @@ const faqSchema = {
   .b27-dark .b27-sub { color: rgba(255,255,255,0.7); }
   .b27-note { margin: 1.25rem 0 0; font-size: 0.85rem; color: #64748b; line-height: 1.6; }
   .b27-note-dark { color: rgba(255,255,255,0.85); font-weight: 600; }
+  .b27-tier-full { display: block; text-align: center; padding: 0.8rem 1rem; border-radius: 10px; background: #e2e8f0; color: #475569; font-weight: 700; }
+  .b27-venue-link { display: inline-block; margin-top: 0.5rem; color: var(--color-naa-navy); font-weight: 700; font-size: 0.88rem; }
+  .b27-limited { margin: 0 0 1rem; }
+  .b27-venue .limited-spots { margin-left: 0.4rem; }
+  .b27-extra-h { margin: 2rem 0 0.75rem; color: #fff; font-size: 1.15rem; }
+  .b27-venues { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .b27-venue { border: 2px solid #e2e8f0; border-radius: 16px; padding: 1.25rem; background: #fff; }
+  .b27-venue.is-open { border-color: #16a34a; }
+  .b27-venue.is-full { background: #f8fafc; }
+  .b27-venue h3 { margin: 0.5rem 0 0.15rem; color: #021F47; font-size: 1.15rem; }
+  .b27-venue p { margin: 0.35rem 0 0; color: #475569; font-size: 0.9rem; line-height: 1.5; }
+  .b27-venue .b27-venue-addr { color: #64748b; margin-bottom: 0.5rem; }
+  .b27-venue strong { color: #0B192C; font-size: 0.95rem; }
+  .b27-venue-tag { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font: 800 0.7rem var(--font-outfit); letter-spacing: 0.05em; text-transform: uppercase; }
+  .is-open .b27-venue-tag { background: #dcfce7; color: #166534; }
+  .is-full .b27-venue-tag { background: #e2e8f0; color: #475569; }
 
   /* Tiers */
   .b27-tiers { display: grid; gap: 1rem; }
@@ -313,6 +386,17 @@ const faqSchema = {
   }
 
   /* Tablet and up */
+  .b27-hero-side { display: none; margin: 0; }
+  @media (min-width: 1024px) {
+    .b27-hero-inner { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 3.5rem; align-items: center; }
+    .b27-hero-side { display: block; position: relative; border-radius: 22px; overflow: hidden; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+    .b27-hero-side img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+    .b27-hero-side figcaption { position: absolute; left: 0.9rem; right: 0.9rem; bottom: 0.9rem; display: grid; gap: 0.4rem; }
+    .b27-side-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.65rem 0.9rem; border-radius: 12px; background: rgba(1,15,36,0.88); color: #fff; font-size: 0.9rem; }
+    .b27-side-row em { font-style: normal; font: 800 0.7rem var(--font-outfit); letter-spacing: 0.05em; text-transform: uppercase; }
+    .b27-side-row.is-open em { color: #4ade80; }
+    .b27-side-row.is-full em { color: #cbd5e1; }
+  }
   @media (min-width: 768px) {
     .b27-hero { padding: 10rem 0 5rem; }
     .b27-section { padding: 4.5rem 0; }

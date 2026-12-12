@@ -2,6 +2,7 @@
 import Layout from '../../../layouts/Layout.astro';
 import Header from '../../../components/Header.astro';
 import Footer from '../../../components/Footer.astro';
+import BrandLogo from '../../../components/BrandLogo.astro';
 import { activePrograms, comingSoonPrograms } from '../../../data/programs';
 
 const program = comingSoonPrograms.find((p) => p.slug === 'tournaments')!;
@@ -94,7 +95,7 @@ const otherPrograms = activePrograms;
             {program.longDescription}
           </p>
           <p style="color:#4b5563;font-size:0.95rem;line-height:1.75;margin-bottom:2rem;">
-            Every tournament fixture features certified referees, electronic scoreboards, real-time live digital scorekeeping, awards ceremonies, and strict adherence to the Sask Sport Respect in Sport code of conduct.
+            Every tournament fixture features certified referees, electronic scoreboards, real-time live digital scorekeeping, awards ceremonies, and strict adherence to the Respect in Sport code of conduct.
           </p>
 
           <h3 style="font-family:var(--font-outfit);font-size:1.15rem;color:var(--color-naa-navy);margin-bottom:1rem;">
@@ -149,6 +150,7 @@ const otherPrograms = activePrograms;
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem;">
         <a href="/programs/tournaments/badminton/national-smash-open-2027/" class="card reveal" style="display:block;padding:2rem;text-decoration:none;border-left:5px solid var(--color-naa-maroon);">
           <div style="display:flex;flex-direction:column;gap:0.6rem;">
+            <BrandLogo brand="smash-open" width={260} margin="0 0 0.25rem" />
             <div style="font-size:0.8rem;font-family:var(--font-outfit);font-weight:700;color:var(--color-naa-maroon);text-transform:uppercase;letter-spacing:0.05em;">🏸 Winter Championship &bull; Sat, Feb 27, 2027 (8:00 AM – 6:00 PM)</div>
             <h3 style="font-size:1.45rem;color:var(--color-naa-navy);margin:0;">National Smash Open 2027</h3>
             <p style="font-size:0.9rem;color:#475569;margin:0;line-height:1.6;">1-Day Open Championship &bull; 8 Courts &bull; 20 Brackets &bull; Youth (U11–U19) &amp; Adult Open. Registration is open.</p>
@@ -159,6 +161,7 @@ const otherPrograms = activePrograms;
 
         <a href="/programs/tournaments/badminton/" class="card reveal" style="display:block;padding:2rem;text-decoration:none;border-left:5px solid var(--color-naa-gold);">
           <div style="display:flex;flex-direction:column;gap:0.6rem;">
+            <BrandLogo brand="smash" width={230} margin="0 0 0.25rem" />
             <div style="font-size:0.8rem;font-family:var(--font-outfit);font-weight:700;color:#926508;text-transform:uppercase;letter-spacing:0.05em;">☀️ Summer 2-Day Championship &bull; June 19–20, 2027</div>
             <h3 style="font-size:1.45rem;color:var(--color-naa-navy);margin:0;">National Smash Summer Open 2027</h3>
             <p style="font-size:0.9rem;color:#475569;margin:0;line-height:1.6;">2-Day Prestigious Championship (Sat 8:00 AM–7:30 PM &middot; Sun 8:00 AM–6:00 PM). Registration opens March 1, 2027.</p>
@@ -193,6 +196,7 @@ const otherPrograms = activePrograms;
               <span style="font-size:0.85rem;font-weight:700;color:var(--color-naa-navy);font-family:var(--font-outfit);text-align:right;">Youth U11–U19 &amp; Adult Open</span>
             </div>
 
+            <BrandLogo brand="smash" width={220} margin="0 0 0.75rem" />
             <h3 style="font-size:1.3rem;color:var(--color-naa-navy);margin-bottom:0.5rem;">Badminton Tournaments</h3>
 
             <p style="font-size:0.85rem;color:#64748b;font-weight:600;font-family:var(--font-outfit);margin-bottom:1rem;">
