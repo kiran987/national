@@ -2,6 +2,7 @@
 import Layout from '../../../../../layouts/Layout.astro';
 import Header from '../../../../../components/Header.astro';
 import Footer from '../../../../../components/Footer.astro';
+import RecaptchaNotice from '../../../../../components/RecaptchaNotice.astro';
 
 const highlights = [
   {
@@ -882,6 +883,67 @@ const eventSchema = {
   </section>
 
   <!-- ═══════════════════════════════════════════════════════
+       7b. QUESTIONS ABOUT THE TOURNAMENT (goes to the tournament mailbox)
+  ════════════════════════════════════════════════════════════ -->
+  <section id="questions" class="py-14 sm:py-16 bg-white border-t border-slate-200" aria-labelledby="questions-heading">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-8">
+        <span class="badge bg-[#0B192C]/10 text-[#0B192C] mb-2">Need help?</span>
+        <h2 id="questions-heading" class="text-2xl sm:text-3xl font-extrabold text-[#0B192C]">Questions About the Tournament?</h2>
+        <p class="text-sm text-slate-600 mt-2">Ask about divisions, doubles partners, payment or the day itself. Our tournament team will reply by email.</p>
+      </div>
+
+      <div id="enquiry-success" class="form-success" role="alert">
+        ✅ Thank you. Your question has been sent, and we will reply by email.
+      </div>
+
+      <form id="enquiry-form" method="POST" action="/tournament-enquiry.php" novalidate style="display:flex;flex-direction:column;gap:1.1rem;">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="enq-name" class="form-label">Your name <span style="color:var(--color-naa-maroon);">*</span></label>
+            <input type="text" id="enq-name" name="name" class="form-input" required autocomplete="name" maxlength="80" placeholder="First and last name" />
+            <span class="form-error" id="enq-err-name" aria-live="polite"></span>
+          </div>
+          <div class="form-group">
+            <label for="enq-email" class="form-label">Email <span style="color:var(--color-naa-maroon);">*</span></label>
+            <input type="email" id="enq-email" name="email" class="form-input" required autocomplete="email" maxlength="120" placeholder="you@example.com" />
+            <span class="form-error" id="enq-err-email" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="enq-phone" class="form-label">Phone (optional)</label>
+            <input type="tel" id="enq-phone" name="phone" class="form-input" autocomplete="tel" maxlength="20" placeholder="(306) 555-0100" />
+            <span class="form-error" id="enq-err-phone" aria-live="polite"></span>
+          </div>
+          <div class="form-group">
+            <label for="enq-topic" class="form-label">Topic <span style="color:var(--color-naa-maroon);">*</span></label>
+            <select id="enq-topic" name="topic" class="form-input form-select" required>
+              <option value="">Select a topic…</option>
+              <option>Registration</option>
+              <option>Divisions and age groups</option>
+              <option>Doubles partners</option>
+              <option>Payment</option>
+              <option>Schedule and venue</option>
+              <option>Waiver and photos</option>
+              <option>Other</option>
+            </select>
+            <span class="form-error" id="enq-err-topic" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="enq-message" class="form-label">Your question <span style="color:var(--color-naa-maroon);">*</span></label>
+          <textarea id="enq-message" name="message" class="form-input form-textarea" rows="5" required maxlength="2000" placeholder="Tell us what you would like to know…"></textarea>
+          <span class="form-error" id="enq-err-message" aria-live="polite"></span>
+        </div>
+        <p class="text-xs text-slate-500" style="margin:0;">Please do not include card numbers or your child's date of birth in this message.</p>
+        <button type="submit" class="btn btn-primary btn-lg" id="enq-submit" style="width:100%;">Send question</button>
+        <RecaptchaNotice action="tournament_enquiry" />
+      </form>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
        8. COLLAPSIBLE POLICIES & DISCLAIMERS (ABOVE FOOTER)
   ════════════════════════════════════════════════════════════ -->
   <section class="py-14 sm:py-16 bg-slate-100 border-t border-slate-200" aria-labelledby="policies-heading">
@@ -962,3 +1024,51 @@ const eventSchema = {
     display: none;
   }
 </style>
+
+<script>
+  import { executeRecaptcha } from '../../../../../utils/recaptcha';
+
+  const form = document.getElementById('enquiry-form') as HTMLFormElement | null;
+  const success = document.getElementById('enquiry-success') as HTMLElement;
+  const field = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const say = (id: string, text: string) => { document.getElementById(id)!.textContent = text; };
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    document.querySelectorAll('#enquiry-form .form-error').forEach((el) => (el.textContent = ''));
+    const name = field('enq-name').value.trim();
+    const email = field('enq-email').value.trim();
+    const phone = field('enq-phone').value.trim();
+    const topic = field('enq-topic').value;
+    const message = field('enq-message').value.trim();
+
+    let ok = true;
+    if (!name || !name.includes(' ')) { say('enq-err-name', 'Please enter your first and last name.'); ok = false; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('enq-err-email', 'Please enter a valid email.'); ok = false; }
+    if (phone && phone.replace(/\D/g, '').length < 10) { say('enq-err-phone', 'Enter 10 digits, or leave this empty.'); ok = false; }
+    if (!topic) { say('enq-err-topic', 'Please choose a topic.'); ok = false; }
+    if (message.length < 10) { say('enq-err-message', 'Please write your question (at least 10 characters).'); ok = false; }
+    if (!ok) return;
+
+    const button = document.getElementById('enq-submit') as HTMLButtonElement;
+    button.textContent = 'Sending…';
+    button.disabled = true;
+    try {
+      const data = new FormData(form);
+      data.set('g-recaptcha-response', await executeRecaptcha('tournament_enquiry'));
+      const response = await fetch('/tournament-enquiry.php', { method: 'POST', body: data });
+      const result = await response.json().catch(() => ({}));
+      if (response.ok && result.success !== false) {
+        form.style.display = 'none';
+        success.classList.add('show');
+        success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      throw new Error((result.errors && result.errors[0]) || result.error || result.message || '');
+    } catch (error) {
+      button.textContent = 'Send question';
+      button.disabled = false;
+      say('enq-err-message', (error as Error).message || 'Something went wrong. Please email info@naacanada.org.');
+    }
+  });
+</script>

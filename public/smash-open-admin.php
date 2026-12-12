@@ -47,15 +47,11 @@ if ($command === 'paid') {
 }
 if ($command === 'pair') {
     require __DIR__ . '/mail-common.php';
-    $mails = smash_pair_mails($db, $ref);
-    foreach ($mails as $mail) {
-        if (!naa_send_mail($mail['subject'], $mail['body'], NAA_MAIL_TO, 0.0, $mail['to'], false, $mail['html'])) {
-            echo "Not sent: {$mail['subject']}\n";
-            exit(1);
-        }
-    }
-    echo $mails ? count($mails) . " pair confirmations sent for $ref\n" : "Nothing to send: both partners need to be registered and paid\n";
-    exit($mails ? 0 : 1);
+    $due = count(smash_pair_mails($db, $ref));
+    $sent = smash_send_pair_mails($db, $ref);
+    echo $due === 0 ? "Nothing to send: both partners need to be registered and paid\n"
+        : ($sent === $due ? "$sent pair confirmations sent for $ref, with a copy to the office\n" : "Only $sent of $due pair confirmations were sent for $ref\n");
+    exit($due > 0 && $sent === $due ? 0 : 1);
 }
 
 if ($command === 'confirm') {

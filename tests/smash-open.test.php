@@ -569,6 +569,9 @@ $y = save($db, junior(['first_name' => 'Ben', 'last_name' => 'Lee', 'singles' =>
 smash_mark_paid($db, $y['reference']);
 $all = [$unpaid, smash_confirmation($db, $x['reference']), ...smash_pair_mails($db, $y['reference']),
     smash_waitlist_mail($db, ['reference' => $x['reference'], 'event' => 'U15OD', 'paid' => true, 'fee' => 20])];
+foreach (array_merge($all, [['html' => smash_invite_html(['player' => 'A B', 'partner' => 'C D', 'event' => 'E', 'fee' => 20, 'guardian' => '', 'phone' => '3065550100', 'email' => 'a@example.com', 'link' => 'https://example.com'])], ['html' => smash_reminder_html(['headline' => 'h', 'greeting' => 'g', 'intro' => 'i', 'bullets' => [], 'closing' => 'c', 'link' => '', 'button' => ''])]]) as $i => $mail) {
+    check("email $i shows both logos", [true, true], [str_contains($mail['html'], 'images/naa-logo-opt.png'), str_contains($mail['html'], 'images/national-smash-logo-email.png')]);
+}
 foreach ($all as $i => $mail) {
     $text = $mail['subject'] . $mail['body'] . strip_tags($mail['html']);
     check("email $i shows an Entry ID", true, (bool)preg_match('/NSO-150[12]/', $text) && str_contains($text, 'Entry ID'));

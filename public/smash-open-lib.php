@@ -929,7 +929,7 @@ function smash_send_waitlist_mail(PDO $db): void
         $lines[] = smash_entry_id($db, $m['reference']) . ': ' . smash_config()['events'][$m['event']]['name']
             . ($m['paid'] ? " - PAID \${$m['fee']}, refund it if no spot opens" : ' - not paid');
     }
-    naa_send_mail('[Smash Open] Doubles entries moved to the waitlist', implode("\n", $lines) . "\n", NAA_MAIL_TO, 0.0, 'admin@naacanada.org');
+    naa_send_mail('[Smash Open] Doubles entries moved to the waitlist', implode("\n", $lines) . "\n", NAA_MAIL_TO, 0.0, SMASH_OFFICE_EMAIL);
 }
 
 /** Dollars received above what the entry owes (it paid on a page opened before a move to the waitlist). */
@@ -953,17 +953,100 @@ function smash_promote(PDO $db, string $ref): bool
     });
 }
 
+/** The one mailbox that receives every tournament notice, enquiry and copy. */
+const SMASH_OFFICE_EMAIL = 'tournaments@naacanada.org';
+
+/** A copy of an email sent to a family, for the office to keep. @param array $mail to, subject, body, html */
+function smash_office_copy(array $mail): array
+{
+    $note = "Sent to: {$mail['to']}";
+    $banner = '<div style="margin:0 0 10px;padding:9px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;font:13px/1.5 Arial,sans-serif;color:#7c2d12;">Copy for the office. '
+        . htmlspecialchars($note, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</div>';
+    $html = preg_replace('/<body[^>]*>/i', '$0' . $banner, (string)$mail['html'], 1, $replaced);
+    return [
+        'to' => SMASH_OFFICE_EMAIL,
+        'subject' => '[Copy] ' . $mail['subject'],
+        'body' => "$note\n\n{$mail['body']}",
+        'html' => $replaced ? $html : $banner . $mail['html'],
+    ];
+}
+
+/** Send the pair confirmations for an entry, each with a copy for the office. Returns how many were sent. */
+function smash_send_pair_mails(PDO $db, string $ref): int
+{
+    $sent = 0;
+    foreach (smash_pair_mails($db, $ref) as $mail) {
+        if (!naa_send_mail($mail['subject'], $mail['body'], NAA_MAIL_TO, 0.0, $mail['to'], false, $mail['html'])) {
+            error_log("Smash Open: pair email failed for $ref");
+            continue;
+        }
+        $sent++;
+        $copy = smash_office_copy($mail);
+        naa_send_mail($copy['subject'], $copy['body'], NAA_MAIL_TO, 0.0, $copy['to'], false, $copy['html']);
+    }
+    return $sent;
+}
+
+/** What the tournament page's enquiry form may be about. */
+function smash_enquiry_topics(): array
+{
+    return ['Registration', 'Divisions and age groups', 'Doubles partners', 'Payment', 'Schedule and venue', 'Waiver and photos', 'Other'];
+}
+
+/** @return array{errors: string[], clean: array} The enquiry form, checked. Clean values never carry line breaks except in the message. */
+function smash_enquiry_validate(array $in): array
+{
+    $get = static fn(string $k): string => is_string($in[$k] ?? null) ? $in[$k] : '';
+    $line = static fn(string $s): string => trim(preg_replace('/[\x00-\x1f\x7f\s]+/u', ' ', $s));
+    $c = [
+        'name' => mb_substr($line($get('name')), 0, 80),
+        'email' => mb_substr($line($get('email')), 0, 120),
+        'phone' => mb_substr($line($get('phone')), 0, 30),
+        'topic' => $line($get('topic')),
+        'message' => trim(preg_replace('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/', '', str_replace("\r\n", "\n", $get('message')))),
+    ];
+    $errors = [];
+    if (!smash_valid_name($c['name'])) {
+        $errors[] = 'Enter your name.';
+    }
+    if (!filter_var($c['email'], FILTER_VALIDATE_EMAIL)) {
+        $errors[] = 'Enter a valid email address.';
+    }
+    if ($c['phone'] !== '' && !smash_valid_phone($c['phone'])) {
+        $errors[] = 'Enter a 10-digit phone number, or leave it empty.';
+    }
+    if (!in_array($c['topic'], smash_enquiry_topics(), true)) {
+        $errors[] = 'Choose a topic.';
+    }
+    if (mb_strlen($c['message']) < 10 || mb_strlen($c['message']) > 2000) {
+        $errors[] = 'Write your question (10 to 2000 characters).';
+    }
+    if (preg_match_all('~https?://|www\.~i', $c['message']) > 2) {
+        $errors[] = 'Please leave out the links.';
+    }
+    return ['errors' => $errors, 'clean' => $c];
+}
+
+/** The office's email about an enquiry; replying goes to the person who asked. */
+function smash_enquiry_mail(array $c): array
+{
+    return [
+        'to' => SMASH_OFFICE_EMAIL,
+        'reply' => $c['email'],
+        'subject' => "[Smash Open enquiry] {$c['topic']} - {$c['name']}",
+        'body' => implode("\n", ['New question from the National Smash Open 2027 page', '', 'FROM',
+            "Name: {$c['name']}", "Email: {$c['email']}", 'Phone: ' . ($c['phone'] === '' ? 'Not given' : $c['phone']), '',
+            'ABOUT', "Topic: {$c['topic']}", '', 'Message:', $c['message']]) . "\n",
+    ];
+}
+
 /** Everything that goes out when an entry turns paid. */
 function smash_send_paid_mail(PDO $db, string $ref, bool $invite = true): void
 {
     // First, so the confirmation shows each event's current place.
     smash_send_waitlist_mail($db);
     smash_send_entry_mail($db, $ref, $invite);
-    foreach (smash_pair_mails($db, $ref) as $mail) {
-        if (!naa_send_mail($mail['subject'], $mail['body'], NAA_MAIL_TO, 0.0, $mail['to'], false, $mail['html'])) {
-            error_log("Smash Open: pair email failed for $ref");
-        }
-    }
+    smash_send_pair_mails($db, $ref);
 }
 
 /** Confirmation to the payer, plus (unless held back) the invitation to a named partner who has not registered. */

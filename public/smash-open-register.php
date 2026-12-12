@@ -90,8 +90,8 @@ if (function_exists('fastcgi_finish_request')) {
     fastcgi_finish_request();
 }
 
-// Full registration details to the admin mailbox; replying goes to the person who pays.
-if (!naa_send_mail("[Smash Open entry] {$saved['entry_id']}", smash_notice_body($entry, $saved), $payer, $score, 'admin@naacanada.org')) {
+// Full registration details to the tournament mailbox; replying goes to the person who pays.
+if (!naa_send_mail("[Smash Open entry] {$saved['entry_id']}", smash_notice_body($entry, $saved), $payer, $score, SMASH_OFFICE_EMAIL)) {
     error_log("Smash Open: admin email failed for {$saved['reference']} (entry is saved)");
 }
 

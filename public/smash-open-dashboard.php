@@ -121,11 +121,11 @@ if ($payment) {
         $db = smash_db('sqlite:' . $path);
         $flash = smash_record_etransfer($db, $_POST, $name, $today);
         if ($flash['ok']) {
-            // Every record is also reported to the office, so a wrong or unexpected one is noticed.
+            // Every record is also reported to the tournament mailbox, so a wrong or unexpected one is noticed.
             $row = smash_payments($db)[0];
             naa_send_mail('[Smash Open] e-Transfer recorded for ' . smash_id_of($row),
                 "e-Transfer recorded on the dashboard\n\nEntry ID: " . smash_id_of($row) . "\nReference: {$row['transfer_ref']}\nReceived: {$row['paid_on']}\n"
-                . 'Amount: $' . number_format($row['cents'] / 100, 2) . "\nRecorded by: $name\n\n{$flash['message']}\n", NAA_MAIL_TO, 0.0, 'admin@naacanada.org');
+                . 'Amount: $' . number_format($row['cents'] / 100, 2) . "\nRecorded by: $name\n\n{$flash['message']}\n", NAA_MAIL_TO, 0.0, SMASH_OFFICE_EMAIL);
             if ($flash['paid']) {
                 // A card entry paid this way never had its partner invited.
                 smash_send_paid_mail($db, $flash['ref'], $flash['was'] === 'card');

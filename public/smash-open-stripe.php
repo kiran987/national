@@ -25,7 +25,7 @@ if (in_array($event['type'] ?? '', $done, true) && ($session['payment_status'] ?
             $extra = smash_overpaid($db, $ref, (int)$session['amount_total']);
             if ($extra > 0) {
                 $id = smash_entry_id($db, $ref);
-                naa_send_mail("[Smash Open] Refund \$$extra for $id", "Refund needed\n\n$id paid \$$extra more than it owes, because an event moved to the waitlist.\nRefund it in Stripe.\n", NAA_MAIL_TO, 0.0, 'admin@naacanada.org');
+                naa_send_mail("[Smash Open] Refund \$$extra for $id", "Refund needed\n\n$id paid \$$extra more than it owes, because an event moved to the waitlist.\nRefund it in Stripe.\n", NAA_MAIL_TO, 0.0, SMASH_OFFICE_EMAIL);
             }
             smash_send_paid_mail($db, $ref);
         }
