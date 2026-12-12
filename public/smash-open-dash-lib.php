@@ -46,10 +46,11 @@ function smash_dashboard(PDO $db): array
     return $out;
 }
 
-/** First initial and last name, e.g. "D. Kiran". */
+/** First name and last initial, e.g. "Dhruv K.". */
 function smash_short_name(string $first, string $last): string
 {
-    return mb_strtoupper(mb_substr(trim($first), 0, 1)) . '. ' . trim($last);
+    $initial = mb_substr(trim($last), 0, 1);
+    return trim($first) . ($initial === '' ? '' : ' ' . mb_strtoupper($initial) . '.');
 }
 
 /**
@@ -60,7 +61,8 @@ function smash_dashboard_entries(PDO $db): array
 {
     $typed = static function (string $full): string {
         $words = preg_split('/\s+/u', trim($full));
-        return smash_short_name($words[0], (string)end($words));
+        $last = count($words) > 1 ? (string)array_pop($words) : '';
+        return smash_short_name(implode(' ', $words), $last);
     };
     $out = [];
     foreach (smash_config()['events'] as $id => $ev) {

@@ -50,7 +50,7 @@ $ms = array_values(array_filter(smash_dashboard($db), static fn($d) => $d['id'] 
 check('a paid singles entry is completed', [1, 0, 0, 12, 'singles'], [$ms['completed'], $ms['waiting'], $ms['pending'], $ms['cap'], $ms['type']]);
 check('the counts carry no names', false, str_contains(json_encode(smash_dashboard($db)), 'Player'));
 
-// Entry rows: first initial and last name only
+// Entry rows: first name and last initial only
 $db = $db2 = smash_db('sqlite::memory:');
 $one = $add('Ann', ['last_name' => 'Lee', 'doubles' => 'MD', 'partner_name' => 'Bobby Ray']);
 $two = $add('Bobby', ['last_name' => 'Ray', 'doubles' => 'MD', 'partner_name' => 'Ann Lee']);
@@ -62,13 +62,13 @@ foreach ([$one, $two, $solo, $lone] as $ref) {
 smash_query($db2, 'UPDATE registrations SET paid_at = NULL WHERE reference = ?', [$solo]);
 $rows = smash_dashboard_entries($db2);
 $pick = static fn(string $section, string $event) => array_values(array_filter($rows, static fn($r) => $r['section'] === $section && $r['event'] === $event));
-check('a complete pair is one row with both short names', [['A. Lee', 'B. Ray']], array_column($pick('completed', 'MD'), 'names'));
+check('a complete pair is one row with both short names', [['Ann L.', 'Bobby R.']], array_column($pick('completed', 'MD'), 'names'));
 check('and both Entry IDs', [['NSO-1501', 'NSO-1502']], array_column($pick('completed', 'MD'), 'refs'));
-check('waiting row says who is awaited', [[['D. Rao'], 'Waiting for E. Stone']], array_map(static fn($r) => [$r['names'], $r['note']], $pick('waiting', 'MD')));
-check('unpaid player wanting a match', [[['C. Ng'], 'Needs a partner match', 'Unpaid, card', true]], array_map(static fn($r) => [$r['names'], $r['note'], $r['payment'], $r['optout']], $pick('pending', 'MD')));
+check('waiting row says who is awaited', [[['Deepak R.'], 'Waiting for Evan S.']], array_map(static fn($r) => [$r['names'], $r['note']], $pick('waiting', 'MD')));
+check('unpaid player wanting a match', [[['Cassandra N.'], 'Needs a partner match', 'Unpaid, card', true]], array_map(static fn($r) => [$r['names'], $r['note'], $r['payment'], $r['optout']], $pick('pending', 'MD')));
 check('unpaid singles is listed too', 1, count($pick('pending', 'MS')));
 $json = json_encode($rows);
-check('no full first names, contacts, birth dates or clubs', false, (bool)preg_match('/Cassandra|Deepak|Evan|Bobby|Ann"|example\.com|306555|1995-05-05|Hidden Club/', $json));
+check('no full last names, contacts, birth dates or clubs', false, (bool)preg_match('/\bLee\b|\bRay\b|\bRao\b|\bStone\b|example\.com|306555|1995-05-05|Hidden Club/', $json));
 
 $db = smash_db('sqlite::memory:');
 // Recording an e-Transfer (admin only)

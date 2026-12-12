@@ -1,5 +1,5 @@
 <?php
-// National Smash Open 2027 organizer dashboard: registrations per division. Players appear as initial and last name only.
+// National Smash Open 2027 organizer dashboard: registrations per division. Players appear as first name and last initial only.
 require_once __DIR__ . '/mail-common.php'; // loads private/naa_config.php
 require_once __DIR__ . '/smash-open-lib.php';
 require_once __DIR__ . '/smash-open-dash-lib.php';
