@@ -417,6 +417,13 @@ foreach ($mails as $i => $mail) {
 }
 check('each pair mail carries that family\'s own reference', [true, true], [str_contains($mails[0]['body'] ?? '', $two['entry_id']), str_contains($mails[1]['body'] ?? '', $one['entry_id'])]);
 check('and not the other\'s', false, str_contains($mails[0]['body'] ?? '', $one['entry_id']));
+$office = smash_pair_office_mails($mails);
+check('the office gets one mail for the pair, not two', 1, count($office));
+check('sent to the office mailbox', SMASH_OFFICE_EMAIL, $office[0]['to']);
+foreach (['Asha Rao', 'Ben Lee', 'U15 Open Doubles', $one['entry_id'], $two['entry_id'], 'other@example.com', 'parent@example.com'] as $expected) {
+    check("the one office mail shows $expected", true, str_contains($office[0]['body'], $expected) && str_contains(strip_tags($office[0]['html']), $expected));
+}
+check('no office mail when no family mail went out', [], smash_pair_office_mails([]));
 smash_cancel($db, $one['reference']);
 check('no pair mail once a partner cancels', [], smash_pair_mails($db, $two['reference']));
 

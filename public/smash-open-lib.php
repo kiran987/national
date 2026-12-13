@@ -736,6 +736,7 @@ function smash_pair_mails(PDO $db, string $ref): array
                 $partner = "{$with['first_name']} {$with['last_name']}";
                 $mails[] = [
                     'to' => smash_contact($to)[0],
+                    'pair' => ['event' => $event, 'entry_id' => smash_id_of($to), 'player' => $player],
                     'subject' => "Doubles pair confirmed: $event (" . smash_id_of($to) . ')',
                     'body' => implode("\n", ["$player and $partner are successfully registered for $event at National Smash Open 2027.", '',
                         'Entry ID: ' . smash_id_of($to), "Event: $event", "Player: $player", "Partner: $partner", 'Payment: received from both players', '',
@@ -971,20 +972,47 @@ function smash_office_copy(array $mail): array
     ];
 }
 
-/** Send the pair confirmations for an entry, each with a copy for the office. Returns how many were sent. */
+/**
+ * The office's notice of a completed pair: one email per doubles event, however many families were written to.
+ * @param array $mails family emails from smash_pair_mails
+ */
+function smash_pair_office_mails(array $mails): array
+{
+    $pairs = [];
+    foreach ($mails as $mail) {
+        $pairs[$mail['pair']['event']][] = $mail;
+    }
+    $office = [];
+    foreach ($pairs as $event => $families) {
+        usort($families, static fn(array $a, array $b) => strnatcmp($a['pair']['entry_id'], $b['pair']['entry_id']));
+        $ids = array_column(array_column($families, 'pair'), 'entry_id');
+        $players = array_column(array_column($families, 'pair'), 'player');
+        $lines = array_map(static fn(array $m) => "{$m['pair']['player']} - {$m['pair']['entry_id']} - {$m['to']}", $families);
+        $office[] = smash_office_copy([
+            'to' => implode(', ', array_column($families, 'to')),
+            'subject' => "Doubles pair confirmed: $event (" . implode(', ', $ids) . ')',
+            'body' => implode("\n", array_merge(["A doubles pair is complete for $event at National Smash Open 2027.", ''], $lines, ['', 'Payment: received from both players'])) . "\n",
+            'html' => smash_pair_html(['reference' => implode(' and ', $ids), 'player' => $players[0], 'partner' => $players[1] ?? '', 'event' => $event]),
+        ]);
+    }
+    return $office;
+}
+
+/** Send the pair confirmations for an entry, then one notice to the office. Returns how many families were written to. */
 function smash_send_pair_mails(PDO $db, string $ref): int
 {
-    $sent = 0;
+    $sent = [];
     foreach (smash_pair_mails($db, $ref) as $mail) {
         if (!naa_send_mail($mail['subject'], $mail['body'], NAA_MAIL_TO, 0.0, $mail['to'], false, $mail['html'])) {
             error_log("Smash Open: pair email failed for $ref");
             continue;
         }
-        $sent++;
-        $copy = smash_office_copy($mail);
+        $sent[] = $mail;
+    }
+    foreach (smash_pair_office_mails($sent) as $copy) {
         naa_send_mail($copy['subject'], $copy['body'], NAA_MAIL_TO, 0.0, $copy['to'], false, $copy['html']);
     }
-    return $sent;
+    return count($sent);
 }
 
 /** What the tournament page's enquiry form may be about. */

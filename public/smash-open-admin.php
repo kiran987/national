@@ -50,7 +50,7 @@ if ($command === 'pair') {
     $due = count(smash_pair_mails($db, $ref));
     $sent = smash_send_pair_mails($db, $ref);
     echo $due === 0 ? "Nothing to send: both partners need to be registered and paid\n"
-        : ($sent === $due ? "$sent pair confirmations sent for $ref, with a copy to the office\n" : "Only $sent of $due pair confirmations were sent for $ref\n");
+        : ($sent === $due ? "$sent pair confirmations sent for $ref, with one notice to the office\n" : "Only $sent of $due pair confirmations were sent for $ref\n");
     exit($due > 0 && $sent === $due ? 0 : 1);
 }
 
