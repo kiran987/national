@@ -1,6 +1,7 @@
 <?php
 // NAA Registration Interest Form Handler
 require_once __DIR__ . '/mail-common.php';
+require_once __DIR__ . '/enquiry-lib.php';
 
 naa_require_post();
 naa_rate_limit('reg', 10);
@@ -52,5 +53,6 @@ $notes
 
 EOT;
 
+naa_record_enquiry('Registration interest', "$parent_first $parent_last", $email, $phone, $body);
 $sent = naa_send_mail("[NAA Registration] $athlete_name (age $athlete_age) - $parent_first $parent_last", $body, $email, $score);
 naa_respond_sent($sent, 'Registration interest received.');

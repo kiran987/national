@@ -1,6 +1,7 @@
 <?php
 // NAA Program Enquiry Handler
 require_once __DIR__ . '/mail-common.php';
+require_once __DIR__ . '/enquiry-lib.php';
 
 naa_require_post();
 naa_rate_limit('enquiry', 10);
@@ -44,5 +45,6 @@ $message
 
 EOT;
 
+naa_record_enquiry('Program', "$first_name $last_name", $email, $phone, $body);
 $sent = naa_send_mail("[NAA Program Enquiry] $program - $first_name $last_name", $body, $email, $score);
 naa_respond_sent($sent, 'Enquiry received.');

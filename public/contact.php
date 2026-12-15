@@ -1,6 +1,7 @@
 <?php
 // NAA Contact Form Handler
 require_once __DIR__ . '/mail-common.php';
+require_once __DIR__ . '/enquiry-lib.php';
 
 naa_require_post();
 naa_rate_limit('contact', 5);
@@ -35,5 +36,6 @@ $message
 
 EOT;
 
+naa_record_enquiry('Contact', "$first_name $last_name", $email, $phone, $body);
 $sent = naa_send_mail("[NAA Contact] $subject - from $first_name $last_name", $body, $email, $score);
 naa_respond_sent($sent, 'Message received.');

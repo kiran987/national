@@ -5,6 +5,7 @@
  * ISC Entity #: 102242108
  */
 require_once __DIR__ . '/mail-common.php';
+require_once __DIR__ . '/enquiry-lib.php';
 
 // Non-AJAX GET visits go home.
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
@@ -45,6 +46,7 @@ $body .= "Athlete Age Group: {$ageRange}\n";
 $body .= "Selected Programs: {$selectedPrograms}\n";
 $body .= "Notes: {$notes}\n";
 
+naa_record_enquiry('Early access', "$firstName $lastName", $email, $phone, $body);
 $sent = naa_send_mail("New Program Notification Request: {$firstName} {$lastName}", $body, $email, $score);
 
 if ($isAjax) {

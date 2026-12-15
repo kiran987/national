@@ -1,6 +1,7 @@
 <?php
 // NAA Sponsorship Enquiry Handler
 require_once __DIR__ . '/mail-common.php';
+require_once __DIR__ . '/enquiry-lib.php';
 
 naa_require_post();
 naa_rate_limit('sponsor', 5);
@@ -34,5 +35,6 @@ $message
 
 EOT;
 
+naa_record_enquiry('Sponsorship', "$contact_name ($company_name)", $email, $phone, $body);
 $sent = naa_send_mail("[NAA Sponsorship] Inquiry from $company_name ($tier)", $body, $email, $score);
 naa_respond_sent($sent, 'Thank you for partnering with National Athletics Academy! Our team will review your inquiry and connect within 1 business day.');

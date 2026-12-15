@@ -3,6 +3,7 @@
 require_once __DIR__ . '/mail-common.php'; // loads private/naa_config.php
 require_once __DIR__ . '/smash-open-lib.php';
 require_once __DIR__ . '/smash-open-dash-lib.php';
+require_once __DIR__ . '/enquiry-lib.php';
 
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
@@ -31,6 +32,7 @@ foreach ($users as $number => $hash) {
 
 $message = '';
 $payment = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['record']);
+$marking = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['unsubscribe']);
 // A damaged key file must not quietly turn the second step off.
 if (is_file($totpFile) && !$totp) {
     $users = $keys = [];
@@ -51,7 +53,7 @@ $signIn = static function (string $number) use ($cookie, $keys, $secret, $self, 
 };
 $waiting = smash_dash_user((string)($_COOKIE['so_step'] ?? ''), $keys, $stepSecret, time());
 
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !$payment) {
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !$payment && !$marking) {
     if (isset($_POST['logout'])) {
         $cookie('', 1);
         $cookie('', 1, 'so_step');
@@ -131,6 +133,30 @@ if ($payment) {
                 smash_send_paid_mail($db, $flash['ref'], $flash['was'] === 'card');
             }
         }
+    }
+}
+// Enquiries hold families' contact details, so only the administrator sees, exports or changes them.
+$enquiryView = $isAdmin && ($_GET['view'] ?? '') === 'enquiries';
+if ($marking) {
+    if (!$isAdmin || !hash_equals(smash_dash_csrf($session, $secret), (string)($_POST['proof'] ?? '')) || !is_string($_POST['unsubscribe'])) {
+        http_response_code(403);
+        $flash = ['ok' => false, 'message' => 'You are not signed in as the administrator, or the page was out of date. Nothing was changed.'];
+    } else {
+        naa_set_unsubscribed(naa_enquiry_db(), $_POST['unsubscribe'], ($_POST['off'] ?? '') === '1');
+        header("Location: $self?view=enquiries", true, 303);
+        exit;
+    }
+}
+if ($enquiryView) {
+    $enquiries = naa_enquiries(naa_enquiry_db());
+    $registered = naa_registered_emails(smash_db('sqlite:' . $path));
+    $search = is_string($_GET['q'] ?? null) ? mb_substr($_GET['q'], 0, 80) : '';
+    $missing = isset($_GET['missing']);
+    if (($_GET['export'] ?? '') === 'csv') {
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="naa-enquiries-' . $today . '.csv"');
+        echo "\xEF\xBB\xBF" . naa_enquiry_csv(naa_filter_enquiries($enquiries, $registered, $search, $missing), $registered);
+        exit;
     }
 }
 $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -221,6 +247,13 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
   .flash{margin:0;padding:12px 14px;border-radius:12px;border:1px solid;font-weight:600}
   .good{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
   .bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+  .check{display:flex;align-items:center;gap:6px;font-size:13px}
+  .tags form{margin:0 0 0 auto}
+  .btn.small{padding:4px 10px;font-size:12px}
+  .said{grid-column:1/-1;font-size:13px}
+  .said summary{cursor:pointer;color:#64748b}
+  .said pre{margin:8px 0 0;padding:10px;background:#f8fafc;border-radius:8px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+  .row .meta a{overflow-wrap:anywhere}
   .login{max-width:360px;margin:32px auto;padding:20px}
   .login label{display:block;margin-bottom:12px;font-weight:600;font-size:14px}
   .login input{display:block;width:100%;margin-top:4px;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:17px}
@@ -244,11 +277,12 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
     <?php if ($user !== null): ?>
     <div class="account">
       <span class="me"><span class="avatar" aria-hidden="true"><?= $e(mb_strtoupper(mb_substr($name, 0, 1))) ?></span><span>Welcome, <strong><?= $e($name) ?></strong><small><?= $isAdmin ? 'Administrator' : 'View only' ?></small></span></span>
-      <?php if ($isAdmin):
+      <?php if ($isAdmin && !$enquiryView):
           $unpaid = (int)smash_db('sqlite:' . $path)->query('SELECT COUNT(*) FROM registrations WHERE paid_at IS NULL AND cancelled_at IS NULL AND amount > 0')->fetchColumn(); ?>
       <button type="button" class="btn primary" id="open-record">Record e-Transfer <span class="badge"><?= $unpaid ?></span></button>
       <?php endif; ?>
-      <form method="post" action="<?= $self ?>"><a class="btn" href="<?= $self ?>">Refresh</a> <button class="btn" name="logout" value="1">Sign out</button></form>
+      <?php if ($isAdmin): ?><a class="btn" href="<?= $self ?><?= $enquiryView ? '' : '?view=enquiries' ?>"><?= $enquiryView ? 'Back to registrations' : 'Enquiries' ?></a><?php endif; ?>
+      <form method="post" action="<?= $self ?>"><a class="btn" href="<?= $self ?><?= $enquiryView ? '?view=enquiries' : '' ?>">Refresh</a> <button class="btn" name="logout" value="1">Sign out</button></form>
     </div>
     <?php endif; ?>
   </div>
@@ -282,6 +316,8 @@ document.querySelectorAll('[data-digits]').forEach((box) => box.addEventListener
   box.value = digits.slice(0, max);
 }));
 </script>
+<?php elseif ($enquiryView): ?>
+<main class="wrap"><?= naa_enquiries_html($enquiries, $registered, smash_dash_csrf($session, $secret), $self, $search, $missing) ?></main>
 <?php else:
     $db = smash_db('sqlite:' . $path);
     // View only: from here the database refuses any change.
