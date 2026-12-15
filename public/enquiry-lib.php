@@ -41,7 +41,7 @@ function naa_record_enquiry(string $form, string $name, string $email, string $p
 /** Newest first, each marked if the address has unsubscribed. */
 function naa_enquiries(PDO $db): array
 {
-    return $db->query('SELECT e.*, u.email IS NOT NULL AS unsubscribed FROM enquiries e LEFT JOIN unsubscribed u USING (email) ORDER BY e.id DESC')->fetchAll();
+    return $db->query('SELECT e.*, u.email IS NOT NULL AS unsubscribed FROM enquiries e LEFT JOIN unsubscribed u USING (email) ORDER BY e.created_at DESC, e.id DESC')->fetchAll();
 }
 
 function naa_set_unsubscribed(PDO $db, string $email, bool $off): void
@@ -108,7 +108,8 @@ function naa_enquiries_html(array $rows, array $registered, string $proof, strin
         . '<a class="btn primary" href="' . $e("$self?$query&export=csv") . '">Export CSV</a></form>'
         . '<section class="card list"><h2><span>Enquiries</span><span>' . count($shown) . '</span></h2>';
     foreach ($shown as $r) {
-        $when = (new DateTimeImmutable($r['created_at']))->format('M j, Y g:i A');
+        // Imported enquiries know the day only.
+        $when = (new DateTimeImmutable($r['created_at']))->format(strlen($r['created_at']) === 10 ? 'M j, Y' : 'M j, Y g:i A');
         $contact = '<a href="mailto:' . $e($r['email']) . '">' . $e($r['email']) . '</a>' . ($r['phone'] !== '' ? ' &middot; ' . $e($r['phone']) : '');
         $html .= '<div class="row"><div><div class="who">' . $e($r['name']) . '</div><div class="meta">' . $contact . '</div></div>'
             . '<div><div>' . $e($r['form']) . '</div><div class="meta">' . $e($when) . '</div></div>'

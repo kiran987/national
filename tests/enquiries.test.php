@@ -24,6 +24,12 @@ check('all are kept, newest first', ['Second message', '=HYPERLINK("http://evil.
 check('the email is stored in lower case', 'sam@example.com', $rows[2]['email']);
 check('when it arrived is noted', true, strtotime($rows[0]['created_at']) !== false);
 
+// Enquiries imported from a mailbox know the day only, and sit in date order among the rest
+$db->prepare('INSERT INTO enquiries (created_at, form, name, email, phone, details) VALUES (?,?,?,?,?,?)')->execute(['2020-01-05', 'Contact', 'Old Enquirer', 'old@example.com', '', 'Imported']);
+check('an older imported enquiry stays at the bottom', 'old@example.com', naa_enquiries($db)[3]['email']);
+check('and shows the day without a time', true, str_contains(naa_enquiries_html(naa_enquiries($db), [], 'p', '/x', '', false), 'Jan 5, 2020<'));
+$db->exec("DELETE FROM enquiries WHERE email = 'old@example.com'");
+
 // A problem saving must never stop the email going out
 ini_set('error_log', $file . '.log');
 check('a save that fails reports false instead of breaking', false, naa_record_enquiry('Contact', 'A B', 'a@example.com', '', 'x', __DIR__ . '/no-such-folder/e.sqlite'));
