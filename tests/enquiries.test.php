@@ -61,10 +61,17 @@ check('each change carries the form proof', true, substr_count($html, 'value="pr
 check('offers the export', true, str_contains($html, 'view=enquiries&amp;export=csv'));
 
 // Every public form keeps a copy
-foreach (['contact.php', 'program-enquiry.php', 'registration.php', 'sponsor-enquiry.php', 'send-mail.php', 'tournament-enquiry.php'] as $handler) {
+foreach (['contact.php', 'program-enquiry.php', 'registration.php', 'sponsor-enquiry.php', 'send-mail.php', 'tournament-enquiry.php', 'coach-apply.php'] as $handler) {
     $source = (string)file_get_contents(__DIR__ . "/../public/$handler");
     $saved = strpos($source, 'naa_record_enquiry(');
     check("$handler saves before it sends", true, $saved !== false && $saved > strpos($source, 'naa_require_captcha(') && $saved < strpos($source, 'naa_send_mail('));
+}
+// No form handler may be left out, including ones added later
+foreach (glob(__DIR__ . '/../public/*.php') as $path) {
+    $source = (string)file_get_contents($path);
+    if (str_contains($source, 'naa_require_captcha(') && !str_contains($source, 'function naa_require_captcha') && basename($path) !== 'smash-open-register.php') {
+        check(basename($path) . ' keeps a copy', true, str_contains($source, 'naa_record_enquiry('));
+    }
 }
 // And only the administrator can see them
 $dash = (string)file_get_contents(__DIR__ . '/../public/smash-open-dashboard.php');

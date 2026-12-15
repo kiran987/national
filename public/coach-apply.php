@@ -1,6 +1,7 @@
 <?php
 // NAA Coach Application Handler
 require_once __DIR__ . '/mail-common.php';
+require_once __DIR__ . '/enquiry-lib.php';
 
 naa_require_post();
 naa_rate_limit('coach', 5);
@@ -52,5 +53,6 @@ $message
 
 EOT;
 
+naa_record_enquiry('Coach application', "$first_name $last_name", $email, $phone, $body);
 $sent = naa_send_mail("[NAA Coach Application] $first_name $last_name - $sports_str", $body, $email, $score);
 naa_respond_sent($sent, 'Application received.');

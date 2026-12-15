@@ -113,7 +113,7 @@ function naa_enquiries_html(array $rows, array $registered, string $proof, strin
         $html .= '<div class="row"><div><div class="who">' . $e($r['name']) . '</div><div class="meta">' . $contact . '</div></div>'
             . '<div><div>' . $e($r['form']) . '</div><div class="meta">' . $e($when) . '</div></div>'
             . '<div class="tags">'
-            . (isset($registered[$r['email']]) ? '<span class="pill completed">Registered</span>' : '<span class="pill pending">Not registered</span>')
+            . (isset($registered[$r['email']]) ? '<span class="pill completed">Registered for Smash Open</span>' : '<span class="pill pending">Not registered for Smash Open</span>')
             . ($r['unsubscribed'] ? '<span class="pill optout">Unsubscribed</span>' : '')
             . '<form method="post" action="' . $e($self) . '"><input type="hidden" name="proof" value="' . $e($proof) . '">'
             . '<input type="hidden" name="off" value="' . ($r['unsubscribed'] ? '0' : '1') . '">'

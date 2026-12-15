@@ -268,11 +268,11 @@ $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
 </head>
 <body>
 <header><div class="wrap">
-  <div class="brand"><span class="logos"><img src="/images/naa-logo-sm.webp" alt="National Athletics Academy" class="crest"><img src="/images/smash-open-2027-logo.webp" alt="National Smash Open 2027" class="smash"></span><span>Saturday, February 27, 2027 &middot; Green and Gold Gym, University of Regina</span></div>
+  <div class="brand"><span class="logos"><img src="/images/naa-logo-sm.webp" alt="National Athletics Academy" class="crest"><?php if (!$enquiryView): ?><img src="/images/smash-open-2027-logo.webp" alt="National Smash Open 2027" class="smash"><?php endif; ?></span><span><?= $enquiryView ? 'National Athletics Academy' : 'Saturday, February 27, 2027 &middot; Green and Gold Gym, University of Regina' ?></span></div>
   <div class="head">
     <div>
-      <h1>National Smash Open 2027<?php if ($user !== null): $open = smash_is_open(defined('SMASH_REGISTRATION_OPEN') && SMASH_REGISTRATION_OPEN === true); ?><span class="live<?= $open ? '' : ' off' ?>">Registration <?= $open ? 'open' : 'closed' ?></span><?php endif; ?></h1>
-      <p class="sub">Registration dashboard<?php if ($user !== null): ?> &middot; updated <?= $e((new DateTimeImmutable('now', new DateTimeZone('America/Regina')))->format('M j, g:i A')) ?><?php endif; ?></p>
+      <h1><?= $enquiryView ? 'Website enquiries' : 'National Smash Open 2027' ?><?php if ($user !== null && !$enquiryView): $open = smash_is_open(defined('SMASH_REGISTRATION_OPEN') && SMASH_REGISTRATION_OPEN === true); ?><span class="live<?= $open ? '' : ' off' ?>">Registration <?= $open ? 'open' : 'closed' ?></span><?php endif; ?></h1>
+      <p class="sub"><?= $enquiryView ? 'All website forms' : 'Registration dashboard' ?><?php if ($user !== null): ?> &middot; updated <?= $e((new DateTimeImmutable('now', new DateTimeZone('America/Regina')))->format('M j, g:i A')) ?><?php endif; ?></p>
     </div>
     <?php if ($user !== null): ?>
     <div class="account">
