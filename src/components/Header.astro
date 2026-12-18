@@ -163,6 +163,10 @@ const currentPath = Astro.url.pathname;
       </div>
 
       <!-- Blog -->
+      <a href="/schedule/" class="nav-link" aria-current={currentPath.startsWith('/schedule') ? 'page' : undefined}>
+        Schedule
+      </a>
+
       <a href="/blog/" class="nav-link" aria-current={currentPath.startsWith('/blog') ? 'page' : undefined}>
         Blog
       </a>
@@ -289,6 +293,10 @@ const currentPath = Astro.url.pathname;
   <nav class="flex flex-col gap-2" aria-label="Mobile navigation">
     <a href="/" class="font-display font-bold text-[1.1rem] text-white/90 py-2.5 border-b border-white/10">
       Home
+    </a>
+
+    <a href="/schedule/" class="font-display font-bold text-[1.1rem] text-white/90 py-2.5 border-b border-white/10">
+      Class Schedule
     </a>
 
     <!-- Sport Academies in Exact Order -->

@@ -6,7 +6,6 @@ import AthleticHero from '../components/hero/AthleticHero.astro';
 import BrandLogo from '../components/BrandLogo.astro';
 import CoachVerificationBadge from '../components/trust/CoachVerificationBadge.astro';
 import { ProgramMatrix } from '../components/programs/ProgramMatrix';
-import { GymScheduleTable } from '../components/schedules/GymScheduleTable';
 import AthletePathwayRail from '../components/pathway/AthletePathwayRail.astro';
 import { comingSoonPrograms, upcomingSports } from '../data/programs';
 import { coaches, leadership } from '../data/coaches';
@@ -168,7 +167,6 @@ const faqs = [
   <!-- ═══════════════════════════════════════════════════════
        5. LIVE GYM LOCATION & SESSION TIME MATRIX
   ════════════════════════════════════════════════════════════ -->
-  <GymScheduleTable client:visible />
 
   <!-- ═══════════════════════════════════════════════════════
        PRACTICAL PARENT GUIDE: WHAT TO BRING, PARKING & DOORS
