@@ -1,0 +1,26 @@
+---
+// SaskTel sponsors National Smash Open 2027. The badge is used as supplied by SaskTel.
+// White card matching the event logo plate, so the two read as one lockup.
+interface Props { center?: boolean; margin?: string }
+const { center = false, margin = '0 0 1.25rem' } = Astro.props;
+---
+<a
+  class="sponsor-card"
+  href="https://www.sasktel.com/"
+  target="_blank"
+  rel="sponsored noopener"
+  style={`margin:${margin};${center ? 'margin-left:auto;margin-right:auto;' : ''}`}
+>
+  <span class="sponsor-label">Proudly sponsored by</span>
+  <img src="/images/sasktel-sponsor.webp" alt="SaskTel" width="640" height="228" />
+</a>
+
+<style>
+  .sponsor-card {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1.5rem;
+    width: 472px; max-width: 100%; padding: 1rem; background: #fff; border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  }
+  .sponsor-label { font-family: var(--font-outfit); font-weight: 800; font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-naa-navy); }
+  .sponsor-card img { width: 230px; max-width: 100%; height: auto; }
+</style>

@@ -3,6 +3,7 @@ import Layout from '../../../../../layouts/Layout.astro';
 import Header from '../../../../../components/Header.astro';
 import Footer from '../../../../../components/Footer.astro';
 import BrandLogo from '../../../../../components/BrandLogo.astro';
+import Sponsor from '../../../../../components/Sponsor.astro';
 import RecaptchaNotice from '../../../../../components/RecaptchaNotice.astro';
 
 const highlights = [
@@ -183,7 +184,8 @@ const eventSchema = {
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         <!-- Left Column: Headlines & CTA -->
         <div class="lg:col-span-7">
-          <BrandLogo brand="smash-open" width={440} plate eager />
+          <BrandLogo brand="smash-open" width={440} plate eager margin="0 0 0.75rem" />
+          <Sponsor />
           <div class="inline-flex flex-wrap items-center gap-2 bg-amber-400/15 border border-amber-400/40 rounded-full px-3.5 py-1.5 mb-5">
             <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span class="font-outfit font-bold text-xs sm:text-xs text-amber-300 tracking-wider uppercase">
@@ -864,6 +866,7 @@ const eventSchema = {
   ════════════════════════════════════════════════════════════ -->
   <section class="bg-gradient-to-r from-[#83161B] via-[#6e1116] to-[#0B192C] text-white py-14 sm:py-16 text-center">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+      <Sponsor center margin="0 0 2rem" />
       <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/40 mb-4">
         First-Come, First-Served
       </span>

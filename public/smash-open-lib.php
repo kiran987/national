@@ -535,6 +535,7 @@ function smash_confirmation(PDO $db, string $ref, bool $partnerInvited = true, b
         $lines[] = 'If we cannot match you with a partner, your doubles fee is refunded in full.';
     }
     $lines[] = 'Full refund minus a $5 fee if you cancel in writing before February 15, 2027. No refunds after the draws are published.';
+    array_push($lines, '', SMASH_SPONSOR_LINE);
 
     return [
         'to' => $r['consent_type'] === 'PARENT_GUARDIAN' ? $r['guardian_email'] : $r['email'],
@@ -597,7 +598,7 @@ function smash_partner_invite(PDO $db, string $ref): ?array
     }
     array_push($lines, '', 'TOURNAMENT DAY', 'Date: Saturday, February 27, 2027',
         'Tournament Location: Green and Gold Gym, University of Regina', '',
-        'If you do not know this player or do not want to take part, ignore this email. Nothing is entered for you.');
+        'If you do not know this player or do not want to take part, ignore this email. Nothing is entered for you.', '', SMASH_SPONSOR_LINE);
 
     return [
         'to' => $r['partner_email'],
@@ -741,7 +742,7 @@ function smash_pair_mails(PDO $db, string $ref): array
                     'body' => implode("\n", ["$player and $partner are successfully registered for $event at National Smash Open 2027.", '',
                         'Entry ID: ' . smash_id_of($to), "Event: $event", "Player: $player", "Partner: $partner", 'Payment: received from both players', '',
                         'TOURNAMENT DAY', 'Date: Saturday, February 27, 2027', 'Tournament Location: Green and Gold Gym, University of Regina',
-                        'Address: 3737 Wascana Parkway, Regina, SK', 'Check-in: from 7:30 AM', 'Draws: published February 20, 2027']) . "\n",
+                        'Address: 3737 Wascana Parkway, Regina, SK', 'Check-in: from 7:30 AM', 'Draws: published February 20, 2027', '', SMASH_SPONSOR_LINE]) . "\n",
                     'html' => smash_pair_html(['reference' => smash_id_of($to), 'player' => $player, 'partner' => $partner, 'event' => $event]),
                 ];
             }
@@ -814,7 +815,7 @@ function smash_reminder_mails(array $r): array
         if ($link !== '') {
             array_push($lines, "$button: $link", '');
         }
-        array_push($lines, 'Event Date: Saturday, February 27, 2027', 'Tournament Location: Green and Gold Gym, University of Regina', '', $closing);
+        array_push($lines, 'Event Date: Saturday, February 27, 2027', 'Tournament Location: Green and Gold Gym, University of Regina', '', $closing, '', SMASH_SPONSOR_LINE);
         return [
             'to' => $to, 'subject' => $subject, 'body' => str_replace('**', '', implode("\n", $lines)) . "\n",
             'html' => smash_reminder_html(compact('headline', 'greeting', 'intro', 'bullets', 'closing', 'link', 'button')),
@@ -904,7 +905,7 @@ function smash_waitlist_mail(PDO $db, array $moved): array
         . "\n\nOther events entered are not affected.";
     $closing = 'Questions about the tournament? Reply to this email or contact the organizer at info@naacanada.org.';
     $body = implode("\n", [$headline, '', $greeting, '', $intro, '', 'Entry ID: ' . smash_id_of($r),
-        'Event Date: Saturday, February 27, 2027', 'Tournament Location: Green and Gold Gym, University of Regina', '', $closing]);
+        'Event Date: Saturday, February 27, 2027', 'Tournament Location: Green and Gold Gym, University of Regina', '', $closing, '', SMASH_SPONSOR_LINE]);
     return [
         'to' => smash_contact($r)[0],
         'subject' => "National Smash Open 2027: $name moved to the waitlist (" . smash_id_of($r) . ')',
